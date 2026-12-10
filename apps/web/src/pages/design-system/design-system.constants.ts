@@ -1,0 +1,14 @@
+export const SPECIMEN_CHOICES = [
+  { value: 'email', label: 'Email' },
+  { value: 'chat', label: 'Chat' },
+  { value: 'call', label: 'Call' },
+] as const
+
+export const SPECIMEN_COUNTRIES = [
+  { value: 'GH', label: 'Ghana' },
+  { value: 'KE', label: 'Kenya' },
+  { value: 'NG', label: 'Nigeria' },
+  { value: 'ZA', label: 'South Africa' },
+  { value: 'GB', label: 'United Kingdom' },
+  { value: 'US', label: 'United States' },
+] as const

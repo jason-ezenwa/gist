@@ -1,0 +1,26 @@
+/* The brand's colours and typeface. index.css reads from these. */
+
+/* Geist, OFL, from Fontsource. */
+@import "@fontsource/geist/400.css";
+@import "@fontsource/geist/500.css";
+@import "@fontsource/geist/600.css";
+@import "@fontsource/geist/700.css";
+
+:root {
+  /* Primary: buttons that act, focus rings, the mark. */
+  --brand-primary: #1a1a1a;
+  --brand-primary-hover: #333333;
+  --brand-on-primary: #ffffff;
+
+  /* Secondary: avatars, meters, output tiles, ready pills and the brand button. */
+  --brand-secondary: #c6f432;
+  --brand-on-secondary: #1a1a1a;
+  --brand-secondary-tint: #e9f7b0;
+  /* Text and marks on the tint: the lime itself is too light to read there. */
+  --brand-secondary-ink: #1a1a1a;
+}
+
+@theme {
+  --font-sans: "Geist", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
