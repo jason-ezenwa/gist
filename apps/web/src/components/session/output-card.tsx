@@ -38,7 +38,7 @@ function OutputCardScore({ className, ...props }: ComponentProps<'span'>) {
   return (
     <span
       data-slot="output-card-score"
-      className={cn('flex size-10 shrink-0 items-center justify-center rounded-md bg-brand text-tile text-brand-foreground', className)}
+      className={cn('flex size-10 shrink-0 items-center justify-center rounded-md bg-muted text-tile text-foreground', className)}
       {...props}
     />
   )

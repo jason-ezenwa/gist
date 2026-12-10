@@ -83,7 +83,7 @@ export function ColorSection() {
   return (
     <Section
       title="Colour"
-      description="The palette sits under semantic tokens. Components and screens only use the semantic layer."
+      description="The palette sits under semantic tokens. Components and screens only use the semantic layer. Ink fills the main action, beige the secondary ones, warm paper the cards. Lime marks only highlighted lines and the chapter you are about to start."
     >
       <div className="flex flex-col gap-6">
         {palettes.map((palette) => (

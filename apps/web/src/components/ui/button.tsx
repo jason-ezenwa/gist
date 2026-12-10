@@ -12,7 +12,7 @@ const buttonVariants = cva(
         primary:
           "bg-primary text-primary-foreground hover:bg-primary-hover",
         secondary:
-          "border-border bg-secondary text-secondary-foreground hover:border-border-strong hover:bg-secondary-hover aria-expanded:border-border-strong aria-expanded:bg-secondary-hover",
+          "bg-secondary text-secondary-foreground hover:bg-secondary-hover aria-expanded:bg-secondary-hover",
         ghost:
           "text-muted-foreground hover:bg-accent hover:text-accent-foreground aria-expanded:bg-accent aria-expanded:text-accent-foreground",
         destructive:

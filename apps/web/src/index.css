@@ -17,8 +17,8 @@
   /* Surfaces, back to front */
   --plaster: #f6f5f3;
   --panel: #faf9f7;
-  --paper: #ffffff;
-  --page: #ffffff;
+  --paper: #fbfaf8;
+  --page: #fbfaf8;
 
   /* Lines */
   --line: #e5e2dd;
@@ -66,8 +66,8 @@
   --primary-hover: var(--brand-primary-hover);
   --primary-foreground: var(--brand-on-primary);
 
-  --secondary: var(--paper);
-  --secondary-hover: var(--panel);
+  --secondary: var(--line-soft);
+  --secondary-hover: var(--line);
   --secondary-foreground: var(--ink);
 
   --muted: var(--line-soft);
@@ -305,7 +305,7 @@
 @utility text-doc-title {
   font-size: 1.0625rem;
   line-height: 1.375rem;
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: -0.01em;
 }
 
@@ -367,7 +367,7 @@
 @utility text-section {
   font-size: 1.375rem;
   line-height: 1.75rem;
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: -0.02em;
 
   @media (width >= 48rem) {
@@ -388,7 +388,7 @@
 @utility text-headline {
   font-size: 1.25rem;
   line-height: 1.2;
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: -0.02em;
 
   @media (width >= 40rem) {
@@ -396,12 +396,12 @@
   }
 }
 
-/* The product name beside the mark. */
+/* The product name, set in lowercase with its lime dot. */
 @utility text-wordmark {
-  font-size: 0.9375rem;
-  line-height: 1.25rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  font-size: 1.25rem;
+  line-height: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.04em;
 }
 
 /* Typed text in inputs and textareas. */
