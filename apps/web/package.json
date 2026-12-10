@@ -1,7 +1,7 @@
 {
   "name": "web",
   "private": true,
-  "license": "MIT",
+  "license": "AGPL-3.0-only",
   "version": "0.0.0",
   "type": "module",
   "scripts": {
@@ -16,10 +16,11 @@
   "dependencies": {
     "@ai-sdk/react": "^4.0.184",
     "@date-fns/utc": "^2.1.1",
+    "@fontsource/geist": "^5.3.1",
     "@fontsource/geist-mono": "^5.3.0",
+    "@gist/contracts": "workspace:*",
     "@hookform/resolvers": "^7.0.8",
     "@phosphor-icons/react": "^2.1.10",
-    "@gist/contracts": "workspace:*",
     "@tailwindcss/vite": "^4.3.5",
     "@tanstack/react-query": "^5.108.3",
     "ai": "^7.0.179",

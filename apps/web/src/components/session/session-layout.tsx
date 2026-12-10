@@ -20,7 +20,7 @@ function SessionAside({ className, ...props }: ComponentProps<'aside'>) {
   return (
     <aside
       data-slot="session-aside"
-      className={cn('flex w-[45%] max-w-200 min-w-125 shrink-0 flex-col border-l border-border-soft bg-background texture-plaster', className)}
+      className={cn('flex w-[45%] max-w-200 min-w-125 shrink-0 flex-col border-l border-border-soft bg-background', className)}
       {...props}
     />
   )
@@ -39,7 +39,7 @@ function OutputSheet({
         side="right"
         size="document"
         aria-describedby={undefined}
-        className={cn('bg-background texture-plaster', className)}
+        className={cn('bg-background', className)}
         {...props}
       />
     </Sheet>

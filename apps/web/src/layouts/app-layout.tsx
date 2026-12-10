@@ -32,7 +32,7 @@ export function AppLayout() {
             </main>
           </div>
         </div>
-        <SheetContent aria-describedby={undefined} hideFrom="md" className="bg-background texture-plaster">
+        <SheetContent aria-describedby={undefined} hideFrom="md" className="bg-background">
           <SheetTitle className="sr-only">Menu</SheetTitle>
           <AppSidebar inSheet />
         </SheetContent>

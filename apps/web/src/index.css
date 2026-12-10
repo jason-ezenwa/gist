@@ -15,20 +15,20 @@
  */
 :root {
   /* Surfaces, back to front */
-  --plaster: #eee9e1;
-  --panel: #f9f7f3;
-  --paper: #fffefb;
-  --page: #fffefc;
+  --plaster: #f6f5f3;
+  --panel: #faf9f7;
+  --paper: #ffffff;
+  --page: #ffffff;
 
   /* Lines */
-  --line: #e1dad0;
-  --line-strong: #cfc6b9;
-  --line-soft: #ece6dd;
+  --line: #e5e2dd;
+  --line-strong: #d6d2cc;
+  --line-soft: #eceae6;
 
   /* Ink */
-  --ink: #24201b;
-  --ink-muted: #6a6056;
-  --ink-faint: #8c8073;
+  --ink: #1a1a1a;
+  --ink-muted: #5f5b57;
+  --ink-faint: #86817b;
 
   /* Status pills */
   --ochre-dark: #8a5f17;
@@ -46,8 +46,8 @@
   --rose-ink: #9a2439;
 
   /* Ink at low alpha, for hover washes and the dialog scrim */
-  --ink-wash: rgb(60 45 30 / 0.06);
-  --ink-scrim: rgb(36 32 27 / 0.32);
+  --ink-wash: rgb(26 26 26 / 0.05);
+  --ink-scrim: rgb(26 26 26 / 0.32);
 }
 
 :root {
@@ -79,6 +79,7 @@
   --brand: var(--brand-secondary);
   --brand-foreground: var(--brand-on-secondary);
   --brand-tint: var(--brand-secondary-tint);
+  --brand-ink: var(--brand-secondary-ink);
 
   --status-ready: var(--brand-secondary);
   --status-ready-foreground: var(--brand-on-secondary);
@@ -124,10 +125,10 @@
   --spacing-field: 2.5rem;
   --spacing-field-lg: 3.25rem;
 
-  --shadow-panel: 0 1px 2px rgb(50 35 20 / 0.04);
-  --shadow-tab: 0 1px 2px rgb(50 35 20 / 0.08);
-  --shadow-sheet: 0 0 0 1px rgb(50 35 20 / 0.06), 0 8px 24px -8px rgb(50 35 20 / 0.12);
-  --shadow-lifted: 0 18px 40px -18px rgb(40 30 20 / 0.45);
+  --shadow-panel: 0 1px 2px rgb(26 26 26 / 0.04);
+  --shadow-tab: 0 1px 2px rgb(26 26 26 / 0.08);
+  --shadow-sheet: 0 0 0 1px rgb(26 26 26 / 0.06), 0 8px 24px -8px rgb(26 26 26 / 0.12);
+  --shadow-lifted: 0 18px 40px -18px rgb(26 26 26 / 0.45);
 
   /* The welcome after onboarding: the card tilts in, then the greeting rises. */
   --animate-tilt-in: tilt-in 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) 0.15s both;
@@ -182,6 +183,7 @@
   --color-brand: var(--brand);
   --color-brand-foreground: var(--brand-foreground);
   --color-brand-tint: var(--brand-tint);
+  --color-brand-ink: var(--brand-ink);
   --color-status-ready: var(--status-ready);
   --color-status-ready-foreground: var(--status-ready-foreground);
   --color-status-working: var(--status-working);
@@ -408,12 +410,6 @@
   line-height: var(--t-field-lh);
 }
 
-/* The plaster grain. App ground and output panels only, never behind text-heavy cards. */
-@utility texture-plaster {
-  background-image: url("./assets/textures/plaster.png");
-  background-size: 320px 320px;
-}
-
 /* Text that shimmers while work runs, such as a running tool step. */
 @utility text-shimmer {
   background-image: linear-gradient(90deg, currentColor 35%, var(--paper) 50%, currentColor 65%);
@@ -456,6 +452,6 @@
     @apply font-sans;
   }
   body {
-    @apply bg-background texture-plaster text-ui text-foreground antialiased;
+    @apply bg-background text-ui text-foreground antialiased;
   }
 }

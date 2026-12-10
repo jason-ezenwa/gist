@@ -147,7 +147,6 @@ Change them to suit yours.
 
 ## License
 
-[MIT](LICENSE).
+[AGPL-3.0](LICENSE).
 
-The bundled fonts in `apps/web/src/assets/fonts` keep their own SIL Open Font
-License (see the OFL files beside them).
+Geist and Geist Mono come from Fontsource under the SIL Open Font License.

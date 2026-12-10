@@ -62,7 +62,7 @@ const semanticTokens = [
   { name: 'primary-hover', swatch: 'bg-primary-hover text-primary-foreground' },
   { name: 'secondary', swatch: 'bg-secondary text-secondary-foreground' },
   { name: 'brand', swatch: 'bg-brand text-brand-foreground' },
-  { name: 'brand-tint', swatch: 'bg-brand-tint text-brand' },
+  { name: 'brand-tint', swatch: 'bg-brand-tint text-brand-ink' },
   { name: 'status-ready', swatch: 'bg-status-ready text-status-ready-foreground' },
   { name: 'status-working', swatch: 'bg-status-working text-status-working-foreground' },
   { name: 'success-tint', swatch: 'bg-success-tint text-success-ink' },

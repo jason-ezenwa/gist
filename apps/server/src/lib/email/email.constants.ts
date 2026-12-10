@@ -21,4 +21,4 @@ export const COLORS = {
 
 // The brand face where the reader has it installed, else system fallbacks.
 export const FONT_STACK =
-  "'Ezenwa Grotesk','Helvetica Neue',Helvetica,Arial,sans-serif";
+  "'Geist','Helvetica Neue',Helvetica,Arial,sans-serif";
