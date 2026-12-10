@@ -1,4 +1,4 @@
-import { APP_CONFIG } from '@agent-app/contracts';
+import { APP_CONFIG } from '@gist/contracts';
 import { renderActionEmail } from './email-layout';
 import type { PasswordResetEmailInput } from './email.types';
 import { greetingFor } from './greeting';

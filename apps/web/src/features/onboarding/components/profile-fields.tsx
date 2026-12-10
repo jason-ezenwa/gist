@@ -1,4 +1,4 @@
-import type { ProfileFieldDefinition } from '@agent-app/contracts'
+import type { ProfileFieldDefinition } from '@gist/contracts'
 import { Controller, useFormContext } from 'react-hook-form'
 import { ChoiceChips } from '@/components/ui/choice-chips'
 import { FieldError } from '@/components/ui/field'

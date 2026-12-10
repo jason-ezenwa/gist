@@ -1,4 +1,4 @@
-import { APP_CONFIG } from '@agent-app/contracts';
+import { APP_CONFIG } from '@gist/contracts';
 import { COLORS, FONT_STACK } from './email.constants';
 import type { ActionEmailOptions } from './email.types';
 import { escapeHtml } from './escape-html';

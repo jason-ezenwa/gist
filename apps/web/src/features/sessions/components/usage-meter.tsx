@@ -1,4 +1,4 @@
-import type { UsageCount } from '@agent-app/contracts'
+import type { UsageCount } from '@gist/contracts'
 import { useId } from 'react'
 import { Meter } from '@/components/ui/meter'
 import { useUsage } from '../hooks/use-sessions'

@@ -1,4 +1,4 @@
-import type { DocumentKind } from '@agent-app/contracts'
+import type { DocumentKind } from '@gist/contracts'
 
 // What a panel tab shows: its name heads the tab.
 export type OpenDocument = { kind: DocumentKind; id: string; name: string }

@@ -4,7 +4,7 @@ import {
   type ProfileAnswerInputs,
   type ProfileFieldDefinition,
   type UploadMimeType,
-} from '@agent-app/contracts'
+} from '@gist/contracts'
 import { PROFILE_FORM_ERRORS, UNKNOWN_FILE_TYPES, WHOLE_NUMBER } from './profile.constants'
 import type { ParsedProfileForm, ProfileFormErrors, ProfileFormValue, ProfileFormValues } from './profile.types'
 

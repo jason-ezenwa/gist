@@ -15,7 +15,7 @@ import {
   type SessionPage,
   type SessionSummary,
   type UsageResponse,
-} from '@agent-app/contracts';
+} from '@gist/contracts';
 import { generateId, type UIMessage } from 'ai';
 import { ClientSession, Connection, Model, Types } from 'mongoose';
 import { parseObjectId } from '../common/object-id';

@@ -3,7 +3,7 @@ import type {
   AnthropicProvider,
 } from '@ai-sdk/anthropic';
 import { Inject, Injectable, Logger } from '@nestjs/common';
-import type { SessionErrorCode } from '@agent-app/contracts';
+import type { SessionErrorCode } from '@gist/contracts';
 import {
   convertToModelMessages,
   createIdGenerator,

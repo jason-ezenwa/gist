@@ -1,4 +1,4 @@
-import type { ProfileFieldDefinition } from '@agent-app/contracts'
+import type { ProfileFieldDefinition } from '@gist/contracts'
 import { describe, expect, it } from 'vitest'
 import { formatAnswer } from './profile-format'
 import { emptyProfileForm, parseProfileForm } from './profile-form'

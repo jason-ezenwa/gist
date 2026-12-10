@@ -35,14 +35,14 @@
 
 :root {
   /* Primary: buttons that act, focus rings, the mark. */
-  --brand-primary: #5a3826;
-  --brand-primary-hover: #4a2e20;
+  --brand-primary: #1a1a1a;
+  --brand-primary-hover: #151515;
   --brand-on-primary: #ffffff;
 
   /* Secondary: avatars, meters, output tiles, ready pills and the brand button. */
-  --brand-secondary: #3f5036;
-  --brand-on-secondary: #f1f2e8;
-  --brand-secondary-tint: #e3e8d6;
+  --brand-secondary: #c6f432;
+  --brand-on-secondary: #1c1917;
+  --brand-secondary-tint: #f6fde0;
 }
 
 @theme {

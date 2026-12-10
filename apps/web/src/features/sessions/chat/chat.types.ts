@@ -1,4 +1,4 @@
-import type { SessionErrorCode } from '@agent-app/contracts'
+import type { SessionErrorCode } from '@gist/contracts'
 import type { UIMessage } from 'ai'
 import type { ComposerStatus } from '@/components/session/session.types'
 import type { DocumentAnnouncement } from '../sessions.types'

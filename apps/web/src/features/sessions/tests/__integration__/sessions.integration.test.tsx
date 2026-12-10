@@ -1,4 +1,4 @@
-import { APP_CONFIG } from '@agent-app/contracts'
+import { APP_CONFIG } from '@gist/contracts'
 import { cleanup, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'

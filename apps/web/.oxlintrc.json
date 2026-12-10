@@ -3,7 +3,7 @@
   "plugins": ["react", "typescript", "oxc"],
   // Shared custom rules from packages/lint-rules. JSON cannot import a rule
   // set, so keep this list in step with that package's README.
-  "jsPlugins": [{ "name": "local", "specifier": "@agent-app/lint-rules/plugin" }],
+  "jsPlugins": [{ "name": "local", "specifier": "@gist/lint-rules/plugin" }],
   "ignorePatterns": ["dist/**", "coverage/**"],
   "rules": {
     "react/rules-of-hooks": "error",

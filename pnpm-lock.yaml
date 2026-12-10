@@ -26,7 +26,7 @@ importers:
 
   apps/server:
     dependencies:
-      '@agent-app/contracts':
+      '@gist/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
       '@ai-sdk/anthropic':
@@ -111,7 +111,7 @@ importers:
         specifier: ^4.6.7
         version: 4.6.7
     devDependencies:
-      '@agent-app/lint-rules':
+      '@gist/lint-rules':
         specifier: workspace:*
         version: link:../../packages/lint-rules
       '@nestjs/cli':
@@ -174,7 +174,7 @@ importers:
 
   apps/web:
     dependencies:
-      '@agent-app/contracts':
+      '@gist/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
       '@ai-sdk/react':
@@ -247,7 +247,7 @@ importers:
         specifier: ^4.6.7
         version: 4.6.7
     devDependencies:
-      '@agent-app/lint-rules':
+      '@gist/lint-rules':
         specifier: workspace:*
         version: link:../../packages/lint-rules
       '@testing-library/dom':
@@ -302,7 +302,7 @@ importers:
         specifier: ^4.6.7
         version: 4.6.7
     devDependencies:
-      '@agent-app/lint-rules':
+      '@gist/lint-rules':
         specifier: workspace:*
         version: link:../lint-rules
       oxlint:

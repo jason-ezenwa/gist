@@ -2,7 +2,7 @@ import { ConflictException, Injectable, Logger } from '@nestjs/common';
 import {
   PROFILE_FILE_PURPOSE,
   type ProfileAnswerInputs,
-} from '@agent-app/contracts';
+} from '@gist/contracts';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
 import { isDuplicateKeyError } from '../../lib/mongo-errors/mongo-errors';

@@ -1,7 +1,7 @@
 import type {
   NoteDocumentResponse,
   SavedDocumentRef,
-} from '@agent-app/contracts';
+} from '@gist/contracts';
 import type { NoteDocument } from './note.schema';
 
 export function toNoteResponse(note: NoteDocument): NoteDocumentResponse {

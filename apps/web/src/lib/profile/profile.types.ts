@@ -1,4 +1,4 @@
-import type { ProfileAnswerInputs } from '@agent-app/contracts'
+import type { ProfileAnswerInputs } from '@gist/contracts'
 
 export type ProfileFormValue = string | string[] | File | null
 

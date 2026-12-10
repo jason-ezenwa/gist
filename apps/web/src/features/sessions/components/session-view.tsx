@@ -1,4 +1,4 @@
-import type { SessionDetail } from '@agent-app/contracts'
+import type { SessionDetail } from '@gist/contracts'
 import { useState } from 'react'
 import { PageHeader } from '@/components/app-frame/page-header'
 import { OutputPanelClose, OutputPanelOpen } from '@/components/session/output-panel'

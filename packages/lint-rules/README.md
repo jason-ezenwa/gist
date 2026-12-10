@@ -1,4 +1,4 @@
-# @agent-app/lint-rules
+# @gist/lint-rules
 
 The custom rules from the `agentic-ai` repo's `lint-rules/`, copied verbatim.
 They are written against the ESLint rule API, which oxlint's JS plugin support

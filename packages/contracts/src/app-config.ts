@@ -1,14 +1,14 @@
 export const APP_CONFIG = {
-  name: "Agent App",
+  name: "Gist",
   // Lowercase and hyphenated: the database name, storage keys and package scope.
-  slug: "agent-app",
-  tagline: "An agent in your corner",
+  slug: "gist",
+  tagline: "Talk about every chapter",
   agent: {
-    name: "Assistant",
+    name: "Gist",
   },
   email: {
     // Resend's test sender only reaches your own Resend address. EMAIL_FROM overrides it.
-    from: "Agent App <onboarding@resend.dev>",
+    from: "Gist <onboarding@resend.dev>",
   },
 } as const;
 

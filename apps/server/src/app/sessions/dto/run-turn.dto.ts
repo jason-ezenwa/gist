@@ -7,7 +7,7 @@ import {
   MaxLength,
   ValidateNested,
 } from 'class-validator';
-import { SESSION_LIMITS } from '@agent-app/contracts';
+import { SESSION_LIMITS } from '@gist/contracts';
 
 export class TurnMessageDto {
   // The id the web app gave the message, kept so its copy matches ours.

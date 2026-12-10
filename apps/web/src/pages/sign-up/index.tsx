@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { APP_CONFIG, INVALID_NAME_CODE, USER_NAME_INVALID_MESSAGE } from '@agent-app/contracts'
+import { APP_CONFIG, INVALID_NAME_CODE, USER_NAME_INVALID_MESSAGE } from '@gist/contracts'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { Link, useNavigate } from 'react-router'

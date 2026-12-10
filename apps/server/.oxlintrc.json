@@ -1,7 +1,7 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["typescript", "oxc", "node"],
-  "jsPlugins": [{ "name": "local", "specifier": "@agent-app/lint-rules/plugin" }],
+  "jsPlugins": [{ "name": "local", "specifier": "@gist/lint-rules/plugin" }],
   "ignorePatterns": ["dist/**", "coverage/**"],
   "rules": {
     "local/no-adr-references": "error",

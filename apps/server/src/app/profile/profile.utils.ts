@@ -3,7 +3,7 @@ import {
   type ProfileAnswers,
   type ProfileResponse,
   type UploadedFileRef,
-} from '@agent-app/contracts';
+} from '@gist/contracts';
 import type { StoredFile } from '../storage/storage.types';
 import { PROFILE_FILE_FIELDS } from './profile.constants';
 import type { ProfileDocument } from './profile.schema';

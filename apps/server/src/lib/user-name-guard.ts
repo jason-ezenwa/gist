@@ -1,4 +1,4 @@
-import { INVALID_NAME_CODE, userNameSchema } from '@agent-app/contracts';
+import { INVALID_NAME_CODE, userNameSchema } from '@gist/contracts';
 import { APIError } from 'better-auth/api';
 import { PATHS_TAKING_A_NAME } from './auth.constants';
 import type { AuthHookContext } from './auth.types';

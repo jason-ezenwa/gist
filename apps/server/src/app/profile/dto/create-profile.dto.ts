@@ -2,7 +2,7 @@ import {
   profileAnswersSchema,
   type CreateProfileRequest,
   type ProfileAnswerInputs,
-} from '@agent-app/contracts';
+} from '@gist/contracts';
 import { Transform } from 'class-transformer';
 import { IsObject, ValidateBy } from 'class-validator';
 

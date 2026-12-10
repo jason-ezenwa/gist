@@ -1,4 +1,4 @@
-import { BYTES_PER_MB, FILE_EXTENSIONS, PROFILE_FILE_LIMITS } from '@agent-app/contracts'
+import { BYTES_PER_MB, FILE_EXTENSIONS, PROFILE_FILE_LIMITS } from '@gist/contracts'
 
 export const PROFILE_FILE_MAX_MB = PROFILE_FILE_LIMITS.maxBytes / BYTES_PER_MB
 

@@ -1,4 +1,4 @@
-import { APP_CONFIG } from '@agent-app/contracts';
+import { APP_CONFIG } from '@gist/contracts';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import {

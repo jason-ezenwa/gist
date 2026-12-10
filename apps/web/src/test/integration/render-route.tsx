@@ -1,4 +1,4 @@
-import type { ProfileResponse } from '@agent-app/contracts'
+import type { ProfileResponse } from '@gist/contracts'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { render } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'

@@ -56,8 +56,8 @@ jobs:
       # The build skips scripts and specs, and the test runners don't type-check.
       - run: pnpm --filter server exec tsc --noEmit
 
-      - run: pnpm turbo run lint --filter=server --filter=@agent-app/contracts
+      - run: pnpm turbo run lint --filter=server --filter=@gist/contracts
 
-      - run: pnpm turbo run test --filter=server --filter=@agent-app/contracts
+      - run: pnpm turbo run test --filter=server --filter=@gist/contracts
 
       - run: pnpm turbo run test:integration --filter=server

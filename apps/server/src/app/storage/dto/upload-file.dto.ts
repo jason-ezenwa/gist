@@ -1,4 +1,4 @@
-import { UPLOAD_PURPOSE_VALUES, type UploadPurpose } from '@agent-app/contracts';
+import { UPLOAD_PURPOSE_VALUES, type UploadPurpose } from '@gist/contracts';
 import { IsIn } from 'class-validator';
 
 export class UploadFileDto {

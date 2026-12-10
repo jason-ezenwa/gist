@@ -1,4 +1,4 @@
-import type { CreateSessionRequest, SessionDetail } from '@agent-app/contracts'
+import type { CreateSessionRequest, SessionDetail } from '@gist/contracts'
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   createSession,

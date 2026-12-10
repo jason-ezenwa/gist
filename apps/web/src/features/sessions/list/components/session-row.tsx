@@ -1,4 +1,4 @@
-import type { SessionSummary } from '@agent-app/contracts'
+import type { SessionSummary } from '@gist/contracts'
 import { Link } from 'react-router'
 import { sessionPath } from '@/lib/auth/auth.constants'
 import { formatShortDate } from '../../session-format'

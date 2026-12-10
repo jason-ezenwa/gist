@@ -1,4 +1,4 @@
-import { SESSION_LIMITS, type DocumentKind, type SessionStatus, type ToolIcon } from '@agent-app/contracts'
+import { SESSION_LIMITS, type DocumentKind, type SessionStatus, type ToolIcon } from '@gist/contracts'
 import { GearIcon } from '@phosphor-icons/react/dist/csr/Gear'
 import { ListBulletsIcon } from '@phosphor-icons/react/dist/csr/ListBullets'
 import { NoteIcon } from '@phosphor-icons/react/dist/csr/Note'

@@ -11,8 +11,8 @@ even on the free tier.
 In the Cloudflare dashboard, go to **R2 Object Storage → Create bucket** and
 create:
 
-- `agent-app-staging` for staging and local development
-- `agent-app-production` for production
+- `gist-staging` for staging and local development
+- `gist-production` for production
 
 Leave both private: no public access and no custom domain. The server is the
 only thing that reads or writes them.
@@ -46,7 +46,7 @@ Note the **Access Key ID** and **Secret Access Key** it shows once, and the
 | `R2_ACCOUNT_ID` | Your Cloudflare account ID |
 | `R2_ACCESS_KEY_ID` | The bucket token's access key ID |
 | `R2_SECRET_ACCESS_KEY` | The bucket token's secret access key |
-| `R2_BUCKET_NAME` | `agent-app-staging` or `agent-app-production` |
+| `R2_BUCKET_NAME` | `gist-staging` or `gist-production` |
 
 Locally, put the staging values in `apps/server/.env`. For Claude cloud
 sessions, add the staging values to the cloud environment's variables;

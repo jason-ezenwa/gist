@@ -1,4 +1,4 @@
-import { isDocumentKind, isOneOf, TOOL_ICONS, type DocumentKind, type SavedDocumentRef, type SessionMessage } from '@agent-app/contracts'
+import { isDocumentKind, isOneOf, TOOL_ICONS, type DocumentKind, type SavedDocumentRef, type SessionMessage } from '@gist/contracts'
 import { isTextUIPart, isToolUIPart, type UIMessage } from 'ai'
 import { FALLBACK_TOOL_STEP, RUNNING_STATES, TOOL_ICON_COMPONENTS, UNFINISHED_STEP_NOTE } from './sessions.constants'
 import type { DocumentAnnouncement, MessageBlock, Part, ToolPart, ToolStep } from './sessions.types'

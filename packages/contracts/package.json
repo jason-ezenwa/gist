@@ -1,5 +1,5 @@
 {
-  "name": "@agent-app/contracts",
+  "name": "@gist/contracts",
   "version": "0.0.1",
   "private": true,
   "license": "MIT",
@@ -27,7 +27,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@agent-app/lint-rules": "workspace:*",
+    "@gist/lint-rules": "workspace:*",
     "oxlint": "^1.94.0",
     "typescript": "~6.0.3",
     "vitest": "^5.1.1"

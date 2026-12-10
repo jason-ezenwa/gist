@@ -1,4 +1,4 @@
-import { PROFILE_FILE_PURPOSE, type CreateProfileRequest, type ProfileResponse, type UploadedFileRef } from '@agent-app/contracts'
+import { PROFILE_FILE_PURPOSE, type CreateProfileRequest, type ProfileResponse, type UploadedFileRef } from '@gist/contracts'
 import { queryOptions } from '@tanstack/react-query'
 import { ApiError, apiFetch } from '@/lib/api/api-fetch'
 

@@ -2,7 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import {
   noteInputSchema,
   type ToolDisplayMetadata,
-} from '@agent-app/contracts';
+} from '@gist/contracts';
 import { tool, type ToolSet } from 'ai';
 import type { SessionContext } from '../../common/common.types';
 import { errorName } from '../../common/error-name';

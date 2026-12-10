@@ -1,5 +1,5 @@
 import { HttpException, HttpStatus } from '@nestjs/common';
-import type { SessionErrorCode } from '@agent-app/contracts';
+import type { SessionErrorCode } from '@gist/contracts';
 
 export function sessionError(
   status: HttpStatus,

@@ -1,4 +1,4 @@
-import { PROFILE_FIELDS } from '@agent-app/contracts';
+import { PROFILE_FIELDS } from '@gist/contracts';
 import type { ProviderMetadata } from 'ai';
 import type { ProfileDocument } from '../../profile/profile.schema';
 import { filesIn } from '../../profile/profile.utils';

@@ -1,4 +1,4 @@
-import { APP_CONFIG } from '@agent-app/contracts';
+import { APP_CONFIG } from '@gist/contracts';
 
 export const RESEND_EMAILS_URL = 'https://api.resend.com/emails';
 

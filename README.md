@@ -1,4 +1,4 @@
-# agent-starter
+# gist
 
 A starting point for agent apps: sign-up with email verification, a profile
 gate, chat sessions with a streaming Claude agent and its tools, documents
@@ -12,7 +12,7 @@ A pnpm + Turborepo monorepo:
 | `apps/server` | NestJS API on MongoDB (Mongoose), with Better Auth for email and password sign-in |
 | `apps/web` | React 19 + Vite single-page app, styled with Tailwind v4 and shadcn components |
 | `apps/e2e` | Playwright browser tests against the whole stack |
-| `packages/contracts` | Types, constants and schemas shared by the web app and the server (`@agent-app/contracts`), including the app config |
+| `packages/contracts` | Types, constants and schemas shared by the web app and the server (`@gist/contracts`), including the app config |
 | `packages/lint-rules` | Custom lint rules both apps load through oxlint |
 
 ## Making it yours

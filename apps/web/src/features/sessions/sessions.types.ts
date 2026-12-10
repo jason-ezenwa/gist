@@ -1,4 +1,4 @@
-import type { SavedDocumentRef } from '@agent-app/contracts'
+import type { SavedDocumentRef } from '@gist/contracts'
 import type { UIMessage } from 'ai'
 import type { VariantProps } from 'class-variance-authority'
 import type { badgeVariants } from '@/components/ui/badge'

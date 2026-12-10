@@ -1,4 +1,4 @@
-import type { ProfileResponse } from '@agent-app/contracts'
+import type { ProfileResponse } from '@gist/contracts'
 import type { ReactNode } from 'react'
 
 export type FormRowProps = {

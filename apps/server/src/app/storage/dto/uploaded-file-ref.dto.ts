@@ -3,7 +3,7 @@ import {
   UPLOAD_MIME_TYPES,
   type UploadedFileRef,
   type UploadMimeType,
-} from '@agent-app/contracts';
+} from '@gist/contracts';
 import { IsIn, Matches } from 'class-validator';
 
 export class UploadedFileRefDto implements UploadedFileRef {

@@ -15,7 +15,7 @@ import type {
   SessionDetail,
   SessionPage,
   SessionSummary,
-} from '@agent-app/contracts';
+} from '@gist/contracts';
 import type { Response } from 'express';
 import type { SessionUser } from '../common/common.types';
 import { CurrentUser } from '../common/current-user.decorator';

@@ -1,5 +1,5 @@
 import { FileInterceptor } from '@nestjs/platform-express';
-import { UPLOAD_PURPOSES, type UploadPurpose } from '@agent-app/contracts';
+import { UPLOAD_PURPOSES, type UploadPurpose } from '@gist/contracts';
 
 // Multer for one upload purpose's single `file` field, capped at its size limit.
 export const UploadFileInterceptor = (purpose: UploadPurpose) =>

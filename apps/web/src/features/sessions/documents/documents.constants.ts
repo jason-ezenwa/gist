@@ -1,4 +1,4 @@
-import type { DocumentKind } from '@agent-app/contracts'
+import type { DocumentKind } from '@gist/contracts'
 import { NoteIcon } from '@phosphor-icons/react/dist/csr/Note'
 import type { IconComponent } from '@/components/session/session.types'
 

@@ -1,5 +1,5 @@
 import { Chat, useChat } from '@ai-sdk/react'
-import { isOneOf, SESSION_ERROR_CODES, type SessionDetail } from '@agent-app/contracts'
+import { isOneOf, SESSION_ERROR_CODES, type SessionDetail } from '@gist/contracts'
 import { useQueryClient } from '@tanstack/react-query'
 import { APICallError, DefaultChatTransport, type UIMessage } from 'ai'
 import { useEffect, useMemo, useRef, useState } from 'react'

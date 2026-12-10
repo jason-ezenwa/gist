@@ -1,4 +1,4 @@
-import { NAV_ITEMS } from '@agent-app/contracts'
+import { NAV_ITEMS } from '@gist/contracts'
 import { PlusIcon } from '@phosphor-icons/react/dist/csr/Plus'
 import { Link } from 'react-router'
 import { Wordmark } from '@/components/brand/wordmark'

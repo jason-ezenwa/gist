@@ -1,7 +1,7 @@
 import { screen } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
-import { APP_CONFIG } from '@agent-app/contracts'
+import { APP_CONFIG } from '@gist/contracts'
 import { apiUrl } from '@/test/integration/handlers'
 import { renderRoute, signInAs } from '@/test/integration/render-route'
 import { server } from '@/test/integration/server'

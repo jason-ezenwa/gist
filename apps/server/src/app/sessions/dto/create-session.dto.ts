@@ -1,4 +1,4 @@
-import { SESSION_LIMITS, type CreateSessionRequest } from '@agent-app/contracts';
+import { SESSION_LIMITS, type CreateSessionRequest } from '@gist/contracts';
 import { Transform } from 'class-transformer';
 import { IsNotEmpty, IsString, MaxLength } from 'class-validator';
 import { trim } from '../../common/transforms';

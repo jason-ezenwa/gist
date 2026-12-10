@@ -1,4 +1,4 @@
-import { SESSION_LIMITS } from '@agent-app/contracts'
+import { SESSION_LIMITS } from '@gist/contracts'
 import { Link } from 'react-router'
 import {
   Composer,

@@ -33,7 +33,7 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
-      - run: pnpm turbo run build --filter=@agent-app/contracts
+      - run: pnpm turbo run build --filter=@gist/contracts
 
       - run: pnpm --filter e2e exec playwright install --with-deps chromium
 

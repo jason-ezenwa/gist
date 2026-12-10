@@ -4,7 +4,7 @@ import {
   type SessionDetail,
   type SessionStatus,
   type SessionSummary,
-} from '@agent-app/contracts';
+} from '@gist/contracts';
 import type { UIMessage } from 'ai';
 import { addMonths, startOfMonth } from 'date-fns';
 import type { AgentSessionDocument } from './session.schema';

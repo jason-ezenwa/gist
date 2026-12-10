@@ -1,4 +1,4 @@
-import type { ProfileAnswerValue, ProfileFieldDefinition } from '@agent-app/contracts'
+import type { ProfileAnswerValue, ProfileFieldDefinition } from '@gist/contracts'
 
 function optionLabel(field: ProfileFieldDefinition, value: string): string {
   if (field.kind !== 'select' && field.kind !== 'multi-select') return value

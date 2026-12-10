@@ -1,4 +1,4 @@
-import { DATABASE_NAME } from '@agent-app/contracts';
+import { DATABASE_NAME } from '@gist/contracts';
 
 export { DATABASE_NAME };
 

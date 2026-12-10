@@ -1,4 +1,4 @@
-import { firstNameOf, isPlainName } from '@agent-app/contracts';
+import { firstNameOf, isPlainName } from '@gist/contracts';
 import type { Greeting } from './email.types';
 import { escapeHtml } from './escape-html';
 

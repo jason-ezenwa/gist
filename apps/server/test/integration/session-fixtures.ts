@@ -1,4 +1,4 @@
-import type { ProfileAnswers } from '@agent-app/contracts';
+import type { ProfileAnswers } from '@gist/contracts';
 import { Types } from 'mongoose';
 import { getTestDatabase } from './database';
 

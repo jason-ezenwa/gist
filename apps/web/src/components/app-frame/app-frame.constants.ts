@@ -1,4 +1,4 @@
-import { APP_CONFIG, type NavIcon } from '@agent-app/contracts'
+import { APP_CONFIG, type NavIcon } from '@gist/contracts'
 import { ChatsCircleIcon } from '@phosphor-icons/react/dist/csr/ChatsCircle'
 import { HouseIcon } from '@phosphor-icons/react/dist/csr/House'
 import { UserCircleIcon } from '@phosphor-icons/react/dist/csr/UserCircle'

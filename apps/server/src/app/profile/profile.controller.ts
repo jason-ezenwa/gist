@@ -11,7 +11,7 @@ import {
 import {
   type ProfileResponse,
   type UploadedFileRef,
-} from '@agent-app/contracts';
+} from '@gist/contracts';
 import type { SessionUser } from '../common/common.types';
 import { CurrentUser } from '../common/current-user.decorator';
 import { UploadFileDto } from '../storage/dto/upload-file.dto';

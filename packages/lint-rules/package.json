@@ -1,5 +1,5 @@
 {
-  "name": "@agent-app/lint-rules",
+  "name": "@gist/lint-rules",
   "version": "0.0.1",
   "private": true,
   "license": "MIT",

@@ -1,4 +1,4 @@
-import type { NoteDocumentResponse } from '@agent-app/contracts'
+import type { NoteDocumentResponse } from '@gist/contracts'
 import { AgentMessage, MessageMarkdown } from '@/components/session/message'
 
 export function NoteView({ note }: { note: NoteDocumentResponse }) {

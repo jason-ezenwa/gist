@@ -1,4 +1,4 @@
-import { PROFILE_FIELDS, type UploadedFileRef } from '@agent-app/contracts'
+import { PROFILE_FIELDS, type UploadedFileRef } from '@gist/contracts'
 import { useState } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
 import { Alert, AlertDescription } from '@/components/ui/alert'

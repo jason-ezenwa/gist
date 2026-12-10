@@ -1,5 +1,5 @@
 import { Controller, Get, UseGuards } from '@nestjs/common';
-import type { UsageResponse } from '@agent-app/contracts';
+import type { UsageResponse } from '@gist/contracts';
 import type { SessionUser } from '../common/common.types';
 import { CurrentUser } from '../common/current-user.decorator';
 import { RequireProfileGuard } from '../profile/require-profile.guard';

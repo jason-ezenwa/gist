@@ -1,4 +1,4 @@
-import { AGENT_PERSONA } from '@agent-app/contracts';
+import { AGENT_PERSONA } from '@gist/contracts';
 
 export const AGENT_MODEL = 'claude-sonnet-5-5';
 

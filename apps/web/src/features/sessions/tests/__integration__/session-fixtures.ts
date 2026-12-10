@@ -5,7 +5,7 @@ import type {
   SessionDetail,
   SessionMessage,
   SessionSummary,
-} from '@agent-app/contracts'
+} from '@gist/contracts'
 import type { UIMessageChunk } from 'ai'
 import { http, HttpResponse } from 'msw'
 import { apiUrl } from '@/test/integration/handlers'

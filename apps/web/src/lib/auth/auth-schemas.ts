@@ -1,4 +1,4 @@
-import { userNameSchema } from '@agent-app/contracts'
+import { userNameSchema } from '@gist/contracts'
 import { z } from 'zod'
 import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from './auth.constants'
 

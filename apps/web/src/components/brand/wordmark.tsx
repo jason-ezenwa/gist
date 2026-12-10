@@ -1,4 +1,4 @@
-import { APP_CONFIG } from '@agent-app/contracts'
+import { APP_CONFIG } from '@gist/contracts'
 import { Link } from 'react-router'
 import { PATHS } from '@/lib/auth/auth.constants'
 import { Mark } from './mark'

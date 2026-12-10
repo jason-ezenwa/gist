@@ -1,4 +1,4 @@
-import { PROFILE_FIELDS } from '@agent-app/contracts'
+import { PROFILE_FIELDS } from '@gist/contracts'
 import { useQuery } from '@tanstack/react-query'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'

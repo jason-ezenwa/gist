@@ -3,7 +3,7 @@ import {
   DOCUMENT_NAME_MAX_LENGTH,
   NOTE_BODY_MAX_LENGTH,
   type NoteInput,
-} from '@agent-app/contracts';
+} from '@gist/contracts';
 import { Types } from 'mongoose';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';

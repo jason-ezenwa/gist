@@ -1,4 +1,4 @@
-import { DOCUMENT_KINDS, isDocumentKind, type DocumentKind } from '@agent-app/contracts'
+import { DOCUMENT_KINDS, isDocumentKind, type DocumentKind } from '@gist/contracts'
 import { useQuery } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import {

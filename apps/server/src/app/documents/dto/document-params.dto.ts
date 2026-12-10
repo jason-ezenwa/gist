@@ -1,4 +1,4 @@
-import { DOCUMENT_KINDS, type DocumentKind } from '@agent-app/contracts';
+import { DOCUMENT_KINDS, type DocumentKind } from '@gist/contracts';
 import { IsIn, IsString } from 'class-validator';
 
 // The ids stay strings: one that can't be an id is a 404, not a 400.

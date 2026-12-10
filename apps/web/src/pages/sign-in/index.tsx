@@ -1,4 +1,4 @@
-import { APP_CONFIG } from '@agent-app/contracts'
+import { APP_CONFIG } from '@gist/contracts'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'

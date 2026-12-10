@@ -1,5 +1,5 @@
 import { BadRequestException } from '@nestjs/common';
-import { UPLOAD_KEY_PATTERN } from '@agent-app/contracts';
+import { UPLOAD_KEY_PATTERN } from '@gist/contracts';
 import { describe, expect, it } from 'vitest';
 import {
   assertMimeTypeMatchesKey,

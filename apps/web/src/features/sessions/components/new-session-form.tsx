@@ -1,4 +1,4 @@
-import { APP_CONFIG, SESSION_LIMITS, type CreateSessionRequest, type MonthlySessionLimitError } from '@agent-app/contracts'
+import { APP_CONFIG, SESSION_LIMITS, type CreateSessionRequest, type MonthlySessionLimitError } from '@gist/contracts'
 import { useId, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
 import { Button } from '@/components/ui/button'

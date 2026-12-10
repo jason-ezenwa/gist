@@ -1,4 +1,4 @@
-import type { SessionStatus } from '@agent-app/contracts'
+import type { SessionStatus } from '@gist/contracts'
 import { Badge } from '@/components/ui/badge'
 import { SESSION_STATUS_DISPLAY } from '../sessions.constants'
 

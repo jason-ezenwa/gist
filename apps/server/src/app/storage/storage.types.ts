@@ -1,4 +1,4 @@
-import type { UploadMimeType } from '@agent-app/contracts';
+import type { UploadMimeType } from '@gist/contracts';
 
 export type UploadFile = Pick<
   Express.Multer.File,

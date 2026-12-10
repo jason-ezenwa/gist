@@ -3,7 +3,7 @@ import {
   FILE_EXTENSIONS,
   type UploadedFileRef,
   type UploadPurpose,
-} from '@agent-app/contracts';
+} from '@gist/contracts';
 import type { StorageStage } from './storage.types';
 
 export function buildStorageFolder(

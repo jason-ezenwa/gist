@@ -5,7 +5,7 @@ import type {
   DocumentResponse,
   NoteInput,
   SavedDocumentRef,
-} from '@agent-app/contracts';
+} from '@gist/contracts';
 import { Model, Types } from 'mongoose';
 import {
   documentNotFound,

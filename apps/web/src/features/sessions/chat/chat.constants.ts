@@ -1,4 +1,4 @@
-import { APP_CONFIG } from '@agent-app/contracts'
+import { APP_CONFIG } from '@gist/contracts'
 import type { ChatErrorCode, TurnErrorCode } from './chat.types'
 
 // Turns the server turned away without storing the message.

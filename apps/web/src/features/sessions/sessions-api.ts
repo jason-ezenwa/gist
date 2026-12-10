@@ -7,7 +7,7 @@ import type {
   SessionPage,
   SessionSummary,
   UsageResponse,
-} from '@agent-app/contracts'
+} from '@gist/contracts'
 import { infiniteQueryOptions, queryOptions } from '@tanstack/react-query'
 import { apiFetch } from '@/lib/api/api-fetch'
 import { API_BASE_URL } from '@/lib/api/base-url'

@@ -1,4 +1,4 @@
-import { DOCUMENT_KINDS, type DocumentKind } from '@agent-app/contracts'
+import { DOCUMENT_KINDS, type DocumentKind } from '@gist/contracts'
 import type { UIMessage } from 'ai'
 import { useState } from 'react'
 import { latestDocuments } from '../../session-parts'

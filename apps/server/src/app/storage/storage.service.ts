@@ -12,7 +12,7 @@ import {
   type UploadedFileRef,
   type UploadMimeType,
   type UploadPurpose,
-} from '@agent-app/contracts';
+} from '@gist/contracts';
 import { nanoid } from 'nanoid';
 import { StorageObjectNotFoundError } from './storage-bucket';
 import { R2Bucket } from './r2-bucket';
