@@ -1,0 +1,43 @@
+import { APP_CONFIG } from '@agent-app/contracts'
+import { Section, Specimen } from './section.tsx'
+
+const roles = [
+  { role: 'text-hero', spec: '34 / 36 · -3% → 60 from md → 76 from xl · 600 · -4% · landing page only', sample: `${APP_CONFIG.tagline}.` },
+  { role: 'text-lede', spec: '16 / 24 → 18 / 28 from md · landing page', sample: 'An agent that works through it with you.' },
+  { role: 'text-section', spec: '22 / 28 → 24 / 30 from md · 600 · -2% · landing page', sample: 'Start your first session.' },
+  { role: 'text-title', spec: '26 / 32 · 600 · -2% · single-action screens', sample: 'New session' },
+  { role: 'text-question', spec: '16 / 23 · 500', sample: 'What should we work on first?' },
+  { role: 'text-reading', spec: '15 / 24', sample: 'Here is what I found, and what I would do next.' },
+  { role: 'text-reading-strong', spec: '15 / 24 · 500', sample: 'Here is what I found.' },
+  { role: 'text-ui', spec: '14 / 20', sample: 'Planning notes' },
+  { role: 'text-ui-strong', spec: '14 / 20 · 500', sample: 'Notes' },
+  { role: 'text-small', spec: '13 / 18', sample: 'Sessions' },
+  { role: 'text-small-strong', spec: '13 / 18 · 500', sample: 'Recent sessions' },
+  { role: 'text-caption', spec: '12 / 16', sample: '3 of 10 sessions used this month' },
+  { role: 'text-tab', spec: '12.5 / 18', sample: 'Notes' },
+  { role: 'text-tile', spec: '14 / 20 · 600 · -2%', sample: '86' },
+  { role: 'text-label', spec: '11.5 / 16 · mono', sample: '22 Nov · v3' },
+  { role: 'text-pill', spec: '11 / 20 · mono', sample: 'Ready' },
+  { role: 'text-wordmark', spec: '15 / 20 · 600 · -1%', sample: APP_CONFIG.name },
+  { role: 'text-field', spec: '16 / 22 on phones, 15 / 24 from md', sample: 'Write a message' },
+  { role: 'text-doc-title', spec: '17 / 22 · 600 · -1% · documents and output panels', sample: 'Session summary' },
+  { role: 'text-doc-body', spec: '13 / 19', sample: 'The points that came up, in the order they came up.' },
+  { role: 'text-doc-caps', spec: '11 / 14 · 600 · 6% · caps', sample: 'Next steps' },
+]
+
+export function TypeSection() {
+  return (
+    <Section
+      title="Type"
+      description="Ezenwa Grotesk for everything, Geist Mono for labels. Each role sets size, line height and weight together."
+    >
+      <div className="flex flex-col gap-4">
+        {roles.map((item) => (
+          <Specimen key={item.role} label={`${item.role} · ${item.spec}`}>
+            <p className={item.role}>{item.sample}</p>
+          </Specimen>
+        ))}
+      </div>
+    </Section>
+  )
+}

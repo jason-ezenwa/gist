@@ -1,0 +1,20 @@
+{
+  "name": "agent-starter",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "dev": "turbo run dev",
+    "dev:claude:cloud": "bash scripts/claude-cloud-setup.sh && turbo run dev",
+    "build": "turbo run build",
+    "test": "turbo run test",
+    "lint": "turbo run lint",
+    "test:integration": "turbo run test:integration",
+    "init-app": "node scripts/init-app/index.mjs",
+    "test:scripts": "node --test \"scripts/**/*.test.mjs\"",
+    "test:e2e": "pnpm --filter e2e test:e2e"
+  },
+  "devDependencies": {
+    "turbo": "^2.11.13"
+  },
+  "packageManager": "pnpm@10.20.0"
+}

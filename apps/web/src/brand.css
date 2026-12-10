@@ -1,0 +1,51 @@
+/* The brand's colours and typeface. index.css reads from these. */
+
+/* Ezenwa Grotesk, OFL. The licence sits beside the files in src/assets/fonts. */
+@font-face {
+  font-family: "Ezenwa Grotesk";
+  src: url("./assets/fonts/EzenwaGrotesk-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Ezenwa Grotesk";
+  src: url("./assets/fonts/EzenwaGrotesk-Medium.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Ezenwa Grotesk";
+  src: url("./assets/fonts/EzenwaGrotesk-Semibold.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Ezenwa Grotesk";
+  src: url("./assets/fonts/EzenwaGrotesk-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* Primary: buttons that act, focus rings, the mark. */
+  --brand-primary: #5a3826;
+  --brand-primary-hover: #4a2e20;
+  --brand-on-primary: #ffffff;
+
+  /* Secondary: avatars, meters, output tiles, ready pills and the brand button. */
+  --brand-secondary: #3f5036;
+  --brand-on-secondary: #f1f2e8;
+  --brand-secondary-tint: #e3e8d6;
+}
+
+@theme {
+  --font-sans: "Ezenwa Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}

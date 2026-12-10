@@ -1,0 +1,63 @@
+name: Template rename check
+
+# Template only: `pnpm init-app` deletes this file.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: template-rename-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  rename:
+    name: Rename and re-run every check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/mongodb-binaries
+          key: mongodb-binaries-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm test:scripts
+
+      - run: >-
+          pnpm init-app --name "Rename Check" --agent Ada --tagline "Checked on every pull request"
+          --email hello@example.com --primary "#2f5d8a" --secondary "#f2c94c"
+
+      - name: The template-only workflow is gone
+        run: test ! -e .github/workflows/template-rename.yml
+
+      - name: No template names left
+        run: "! git grep -nI -e 'Agent App' -e 'agent-app' -e 'agent-starter' -- ':!scripts/init-app'"
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm build
+
+      - run: pnpm --filter server exec tsc --noEmit
+
+      - run: pnpm lint
+
+      - run: pnpm test
+
+      - run: pnpm test:integration
+
+      - run: pnpm --filter e2e exec playwright install --with-deps chromium
+
+      - run: pnpm test:e2e
