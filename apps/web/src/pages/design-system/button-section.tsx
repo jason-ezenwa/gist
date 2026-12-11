@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Section, Specimen } from './section.tsx'
 
 const variants = ['primary', 'secondary', 'ghost', 'destructive', 'link', 'brand'] as const
-const sizes = ['sm', 'default', 'touch', 'lg', 'xl'] as const
+const sizes = ['sm', 'default', 'touch', 'lg', 'xl', 'cta'] as const
 const iconSizes = ['icon-sm', 'icon', 'icon-lg', 'icon-touch', 'icon-float'] as const
 
 export function ButtonSection() {
@@ -70,11 +70,10 @@ export function ButtonSection() {
             </Button>
           </div>
         </Specimen>
-        <Specimen label='align="start": a full-width button at the top of a list, lined up with the nav items'>
-          <div className="flex w-58 flex-col">
-            <Button align="start" className="w-full">
-              <PlusIcon data-icon="inline-start" />
-              New session
+        <Specimen label='size="cta": the one action that finishes a phone screen, such as onboarding’s Continue. 52px, 14px corners, 16px label; xl from md up'>
+          <div className="flex w-80 max-w-full flex-col">
+            <Button variant="primary" size="cta" className="w-full">
+              Continue
             </Button>
           </div>
         </Specimen>

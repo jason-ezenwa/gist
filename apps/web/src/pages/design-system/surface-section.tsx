@@ -46,6 +46,12 @@ export function SurfaceSection() {
             </Card>
           </div>
         </Specimen>
+        <Specimen label='Card variant="list": full-width 56px rows in a 20px group, as on the You page'>
+          <Card variant="list" className="max-w-md">
+            <div className="flex h-14 items-center border-b px-4 text-control-lg">Genres</div>
+            <div className="flex h-14 items-center px-4 text-control-lg">Recap style</div>
+          </Card>
+        </Specimen>
         <Specimen label="Dialog and tooltip">
           <div className="flex flex-wrap items-center gap-3">
             <Dialog>

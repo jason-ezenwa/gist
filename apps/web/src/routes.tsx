@@ -1,5 +1,6 @@
 import { createBrowserRouter, type RouteObject } from 'react-router'
-import { AppLayout } from './layouts/app-layout.tsx'
+import { AddBookPage } from './pages/add-book/index.tsx'
+import { AppFrame } from './components/app-frame/app-frame.tsx'
 import { RootErrorBoundary, RootHydrateFallback, RootLayout } from './layouts/root-layout.tsx'
 import { PATHS } from './lib/auth/auth.constants.ts'
 import {
@@ -40,11 +41,12 @@ export const routes: RouteObject[] = [
     ErrorBoundary: RootErrorBoundary,
     children: [
       {
-        Component: AppLayout,
+        Component: AppFrame,
         loader: sequence(requireSession, requireProfile),
         children: [
           { path: PATHS.home, Component: HomePage },
           { path: PATHS.profile, Component: ProfilePage },
+          { path: PATHS.addBook, Component: AddBookPage },
           { path: PATHS.sessions, Component: SessionsPage },
           { path: PATHS.session, Component: SessionPage },
         ],

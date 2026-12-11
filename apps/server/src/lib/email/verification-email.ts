@@ -4,8 +4,7 @@ import type { VerificationEmailInput } from './email.types';
 import { greetingFor } from './greeting';
 import { sendEmail } from './send-email';
 
-const LEAD =
-  'Confirm this is your email address so we can reach you about your account.';
+const LEAD = `Confirm your email to finish signing up for ${APP_CONFIG.name}. Then tell us what you've been reading.`;
 
 const NOTE = `If you didn't sign up for ${APP_CONFIG.name}, ignore this.`;
 

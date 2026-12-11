@@ -131,7 +131,6 @@ describe('Home: new session (integration)', () => {
     const recent = await screen.findByRole('region', { name: 'Recent' })
     expect(await within(recent).findByRole('link', { name: /Plan the launch/ })).toHaveAttribute('href', SESSION_PATH)
     expect(within(recent).getByText('4 of 10 this month')).toBeInTheDocument()
-    expect(screen.getByRole('meter', { name: 'Sessions' })).toHaveAttribute('value', '4')
   })
 })
 
@@ -351,7 +350,9 @@ describe('Session page (integration)', () => {
     expect(await screen.findByText(/This session is archived/)).toBeInTheDocument()
     expect(screen.getByRole('textbox', { name: 'Message' })).toBeDisabled()
 
-    await userEvent.click(within(screen.getByRole('navigation', { name: 'Main' })).getByRole('link', { name: 'Sessions' }))
+    const tabBar = screen.getAllByRole('navigation', { name: 'Main' }).at(-1)
+    if (!tabBar) throw new Error('No tab bar')
+    await userEvent.click(within(tabBar).getByRole('link', { name: 'Chats' }))
     expect(await screen.findByText('No sessions yet.', { exact: false })).toBeInTheDocument()
     await userEvent.click(screen.getByRole('tab', { name: 'Archived' }))
     await userEvent.click(await screen.findByRole('link', { name: /Plan the launch/ }))

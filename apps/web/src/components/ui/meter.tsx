@@ -9,7 +9,7 @@ const meterVariants = cva(
   {
     variants: {
       track: {
-        // On the sidebar's usage card.
+        // On a usage card.
         soft: "bg-border-soft [&::-webkit-meter-bar]:bg-border-soft",
         // On a document sheet.
         line: "bg-border [&::-webkit-meter-bar]:bg-border",

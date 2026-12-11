@@ -9,6 +9,7 @@ import {
   BYTES_PER_MB,
   FILE_EXTENSIONS,
   UPLOAD_PURPOSES,
+  type UploadPurposeConfig,
   type UploadedFileRef,
   type UploadMimeType,
   type UploadPurpose,
@@ -36,7 +37,7 @@ export class StorageService {
     purpose: UploadPurpose,
     file: UploadFile,
   ): Promise<UploadedFileRef> {
-    const config = UPLOAD_PURPOSES[purpose];
+    const config: UploadPurposeConfig = UPLOAD_PURPOSES[purpose];
     // Client-declared; narrowed only so the allowlist check below can run.
     const mimeType = file.mimetype as UploadMimeType;
 

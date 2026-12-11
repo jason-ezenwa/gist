@@ -1,11 +1,10 @@
-import type { ProfileAnswers } from '@gist/contracts';
+import type { CreateProfileRequest } from '@gist/contracts';
 import { Types } from 'mongoose';
 import { getTestDatabase } from './database';
 
-export const profileAnswers: ProfileAnswers = {
-  role: 'Product designer',
-  'experience-level': 'experienced',
-  goals: 'Plan my week.',
+const readingPreferences: CreateProfileRequest = {
+  genres: ['mysteries', 'big-ideas'],
+  recapStyle: 'messy',
 };
 
 // What onboarding leaves behind, written straight to the database.
@@ -16,7 +15,7 @@ export async function seedOnboarded(userId: string): Promise<void> {
     .collection('profiles')
     .insertOne({
       user: new Types.ObjectId(userId),
-      answers: profileAnswers,
+      ...readingPreferences,
       createdAt: now,
       updatedAt: now,
     });

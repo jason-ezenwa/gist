@@ -1,4 +1,5 @@
 import { Logger } from '@nestjs/common';
+import { DEFAULT_USER_ROLE } from '@gist/contracts';
 import { auth } from '../src/lib/auth';
 
 const DEMO_USER = {
@@ -26,6 +27,8 @@ async function seed(): Promise<void> {
 
   await context.internalAdapter.updateUserByEmail(DEMO_USER.email, {
     emailVerified: true,
+    // Accounts seeded before roles existed get the default too.
+    role: DEFAULT_USER_ROLE,
   });
 }
 

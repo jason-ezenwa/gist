@@ -7,16 +7,18 @@ export const DEFAULT_EMAIL_FROM = APP_CONFIG.email.from;
 
 export const RESEND_TIMEOUT_MS = 10_000;
 
-// Mirrors the web app's tokens. Inline styles only: email clients strip stylesheets.
+// Gist's Lime palette, as the web app's tokens. Inline styles only: email
+// clients strip stylesheets.
 export const COLORS = {
-  plaster: '#eee9e1',
-  paper: '#fffefb',
-  line: '#e1dad0',
-  ink: '#24201b',
-  inkMuted: '#6a6056',
-  inkFaint: '#8c8073',
-  chocolate: '#5a3826',
-  onChocolate: '#ffffff',
+  ground: '#F6F5F3',
+  card: '#FBFAF8',
+  border: '#E5E2DD',
+  ink: '#1A1A1A',
+  inkMuted: '#5F5B57',
+  // Lighter than muted for the fallback link, still 4.5:1 on the card.
+  inkFaint: '#75706A',
+  lime: '#C6F432',
+  onInk: '#FFFFFF',
 } as const;
 
 // The brand face where the reader has it installed, else system fallbacks.

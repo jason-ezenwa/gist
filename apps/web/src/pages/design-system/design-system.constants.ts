@@ -12,3 +12,9 @@ export const SPECIMEN_COUNTRIES = [
   { value: 'GB', label: 'United Kingdom' },
   { value: 'US', label: 'United States' },
 ] as const
+
+export const SPECIMEN_GENRES = [
+  { value: 'romance', label: 'Romance' },
+  { value: 'mysteries', label: 'Mysteries' },
+  { value: 'fantasy', label: 'Fantasy' },
+]

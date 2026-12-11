@@ -1,4 +1,5 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
+import { USER_ROLES, type UserRole } from '@gist/contracts';
 import { HydratedDocument } from 'mongoose';
 
 // Better Auth owns writes to this collection. Mongoose strips undeclared
@@ -16,6 +17,9 @@ export class User {
 
   @Prop({ type: String })
   image?: string;
+
+  @Prop({ required: true, type: String, enum: USER_ROLES })
+  role: UserRole;
 
   createdAt: Date;
   updatedAt: Date;

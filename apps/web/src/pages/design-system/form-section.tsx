@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { ChipInput } from '@/components/ui/chip-input'
 import { ChoiceChips } from '@/components/ui/choice-chips'
+import { SegmentedControl, SegmentedControlItem } from '@/components/ui/segmented-control'
 import { Combobox } from '@/components/ui/combobox'
 import { FileDrop } from '@/components/ui/file-drop'
 import {
@@ -16,7 +17,7 @@ import { Input } from '@/components/ui/input'
 import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText } from '@/components/ui/input-group'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
-import { SPECIMEN_CHOICES, SPECIMEN_COUNTRIES } from './design-system.constants'
+import { SPECIMEN_CHOICES, SPECIMEN_COUNTRIES, SPECIMEN_GENRES } from './design-system.constants'
 import { Section, Specimen } from './section.tsx'
 
 export function FormSection() {
@@ -78,6 +79,7 @@ export function FormSection() {
 function ProfileControls() {
   const [roles, setRoles] = useState(['Research', 'Planning'])
   const [setups, setSetups] = useState<string[]>(['email'])
+  const [genres, setGenres] = useState<string[]>(['romance'])
   const [file, setFile] = useState<File | null>(null)
   const [country, setCountry] = useState('NG')
   const [currency, setCurrency] = useState('USD')
@@ -93,6 +95,18 @@ function ProfileControls() {
           <Field>
             <FieldLabel id="ds-choices-label">Ways to reach you</FieldLabel>
             <ChoiceChips aria-labelledby="ds-choices-label" options={SPECIMEN_CHOICES} value={setups} onChange={setSetups} />
+          </Field>
+          <Field>
+            <FieldLabel id="ds-pills-label">Pill chips (genres at onboarding)</FieldLabel>
+            <ChoiceChips variant="pill" aria-labelledby="ds-pills-label" options={SPECIMEN_GENRES} value={genres} onChange={setGenres} />
+          </Field>
+          <Field>
+            <FieldLabel id="ds-segmented-label">Segmented control (recap style)</FieldLabel>
+            <SegmentedControl aria-labelledby="ds-segmented-label" defaultValue="messy">
+              <SegmentedControlItem value="messy">Messy</SegmentedControlItem>
+              <SegmentedControlItem value="thoughtful">Thoughtful</SegmentedControlItem>
+              <SegmentedControlItem value="brief">Brief</SegmentedControlItem>
+            </SegmentedControl>
           </Field>
           <Field>
             <FieldLabel htmlFor="ds-large-field">Large field (a search on Home)</FieldLabel>

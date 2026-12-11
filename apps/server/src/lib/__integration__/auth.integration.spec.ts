@@ -46,6 +46,35 @@ describe('Email and password auth (integration)', () => {
       );
     });
 
+    it('gives every new account the reader role', async () => {
+      await post('/sign-up/email', {
+        email: 'ada@example.com',
+        name: 'Ada Obi',
+        password: TEST_PASSWORD,
+      }).expect(200);
+
+      const user = await getTestDatabase()
+        .collection('users')
+        .findOne({ email: 'ada@example.com' });
+
+      expect(user?.role).toBe('reader');
+    });
+
+    it('ignores a role sent in the sign-up body', async () => {
+      await post('/sign-up/email', {
+        email: 'ada@example.com',
+        name: 'Ada Obi',
+        password: TEST_PASSWORD,
+        role: 'admin',
+      }).expect(200);
+
+      const user = await getTestDatabase()
+        .collection('users')
+        .findOne({ email: 'ada@example.com' });
+
+      expect(user?.role).toBe('reader');
+    });
+
     // Answers as if it worked, so sign-up can't reveal which emails have accounts.
     it('creates no second account for the same email', async () => {
       await signUp(app, { email: 'ada@example.com' });

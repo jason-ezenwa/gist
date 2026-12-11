@@ -15,6 +15,7 @@ export const TEST_USER = {
   name: 'Ada Obi',
   email: 'ada@example.com',
   emailVerified: true,
+  role: 'reader',
   createdAt: '2026-01-01T00:00:00.000Z',
   updatedAt: '2026-01-01T00:00:00.000Z',
 }
@@ -35,13 +36,10 @@ export function sessionResponse(user: TestUser = TEST_USER) {
 
 export const TEST_PROFILE: ProfileResponse = {
   id: 'profile-1',
-  answers: {
-    role: 'Product designer',
-    'experience-level': 'experienced',
-    goals: 'Plan my week.',
-    'reference-file': { originalName: 'brief.pdf', mimeType: 'application/pdf', size: 2048 },
-  },
+  genres: ['romance', 'mysteries'],
+  recapStyle: 'messy',
   createdAt: '2026-01-02T00:00:00.000Z',
+  updatedAt: '2026-01-02T00:00:00.000Z',
 }
 
 // Signs the visitor in; `profile: false` is a user who hasn't finished onboarding.

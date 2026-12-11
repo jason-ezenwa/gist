@@ -8,3 +8,4 @@ export * from "./sessions.js";
 export * from "./tool-display.js";
 export * from "./uploads.js";
 export * from "./user-name.js";
+export * from "./user-role.js";

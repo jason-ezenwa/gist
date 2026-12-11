@@ -1,94 +1,103 @@
-import { PROFILE_FIELDS, type UploadedFileRef } from '@gist/contracts'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { createProfileSchema, DEFAULT_RECAP_STYLE, type CreateProfileRequest } from '@gist/contracts'
 import { useState } from 'react'
-import { FormProvider, useForm } from 'react-hook-form'
+import { Controller, useForm, useWatch } from 'react-hook-form'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
+import { FieldError } from '@/components/ui/field'
+import { GenrePicker } from '@/features/profile/components/genre-picker'
+import { RecapStylePicker } from '@/features/profile/components/recap-style-picker'
+import { useFirstName } from '@/hooks/use-first-name'
 import { ApiError } from '@/lib/api/api-fetch'
-import { createProfile, uploadProfileFile } from '@/lib/profile/profile-api'
-import { emptyProfileForm, parseProfileForm } from '@/lib/profile/profile-form'
-import { HTTP_BAD_REQUEST, HTTP_CONFLICT, HTTP_PAYLOAD_TOO_LARGE, PROFILE_FORM_ERRORS } from '@/lib/profile/profile.constants'
-import type { ProfileFormValues } from '@/lib/profile/profile.types'
+import { createProfile, profileQueryOptions } from '@/lib/profile/profile-api'
+import { HTTP_CONFLICT } from '@/lib/profile/profile.constants'
+import { queryClient } from '@/lib/query-client'
+import { GENRES_ERROR_ID, GENRES_HEADING_ID, RECAP_STYLE_HEADING_ID } from '../onboarding.constants'
 import type { OnboardingFormProps } from '../onboarding.types'
-import { ProfileFields } from './profile-fields'
 
+// The onboarding sentence: "Lately, I’ve been reading… and I like my recaps…".
 export function OnboardingForm({ onSaved, onAlreadyOnboarded }: OnboardingFormProps) {
   const [formError, setFormError] = useState<string | null>(null)
-  const form = useForm<ProfileFormValues>({ defaultValues: emptyProfileForm(PROFILE_FIELDS) })
+  const firstName = useFirstName()
 
-  // null when any upload was refused.
-  async function uploadFiles(files: Record<string, File>): Promise<Record<string, UploadedFileRef> | null> {
-    const entries = Object.entries(files)
-    const results = await Promise.allSettled(entries.map(([, file]) => uploadProfileFile(file)))
-    const uploads: Record<string, UploadedFileRef> = {}
-    let refused = false
+  const { control, handleSubmit, formState } = useForm<CreateProfileRequest>({
+    resolver: zodResolver(createProfileSchema),
+    defaultValues: { genres: [], recapStyle: DEFAULT_RECAP_STYLE },
+  })
 
-    results.forEach((result, index) => {
-      const key = entries[index][0]
+  const nothingPicked = useWatch({ control, name: 'genres', compute: (genres) => genres.length === 0 })
 
-      if (result.status === 'fulfilled') {
-        uploads[key] = result.value
-        return
-      }
-
-      refused = true
-      const status = result.reason instanceof ApiError ? result.reason.status : null
-
-      if (status === HTTP_PAYLOAD_TOO_LARGE) form.setError(key, { message: PROFILE_FORM_ERRORS.tooLarge })
-      else if (status === HTTP_BAD_REQUEST) form.setError(key, { message: PROFILE_FORM_ERRORS.wrongType })
-      else setFormError('We could not upload your file. Try again.')
-    })
-
-    return refused ? null : uploads
-  }
-
-  async function onSubmit(values: ProfileFormValues) {
+  async function onSubmit(values: CreateProfileRequest) {
     setFormError(null)
-    const parsed = parseProfileForm(PROFILE_FIELDS, values)
-
-    if (!parsed.ok) {
-      for (const [key, message] of Object.entries(parsed.errors)) form.setError(key, { message })
-      return
-    }
-
-    const uploads = await uploadFiles(parsed.files)
-    if (!uploads) return
 
     try {
-      onSaved(await createProfile({ answers: { ...parsed.answers, ...uploads } }))
+      queryClient.setQueryData(profileQueryOptions.queryKey, await createProfile(values))
+      onSaved()
     } catch (error) {
       if (error instanceof ApiError && error.status === HTTP_CONFLICT) {
         onAlreadyOnboarded()
         return
       }
 
-      setFormError('We could not save your profile. Try again.')
+      setFormError('We could not save your preferences. Try again.')
     }
   }
 
   return (
-    <FormProvider {...form}>
-      <form
-        noValidate
-        onSubmit={form.handleSubmit(onSubmit)}
-        className="flex w-full flex-col sm:block sm:max-w-220 sm:overflow-hidden sm:rounded-lg sm:border sm:border-border sm:bg-panel sm:shadow-panel"
+    <form noValidate onSubmit={handleSubmit(onSubmit)} className="flex w-full flex-1 flex-col gap-10 pt-10 sm:max-w-xl sm:flex-none sm:pt-20">
+      {formError ? (
+        <Alert variant="destructive">
+          <AlertDescription>{formError}</AlertDescription>
+        </Alert>
+      ) : null}
+      <div className="flex flex-col gap-10 sm:gap-8">
+        <div className="flex flex-col gap-2">
+          <p className="text-reading text-muted-foreground">
+            {firstName ? `Hi ${firstName}, finish this sentence for us.` : 'Finish this sentence for us.'}
+          </p>
+          <h1 id={GENRES_HEADING_ID} className="text-title">
+            Lately, I’ve been reading…
+          </h1>
+        </div>
+        <Controller
+          control={control}
+          name="genres"
+          render={({ field, fieldState }) => (
+            <div className="flex flex-col gap-2">
+              <GenrePicker
+                value={field.value}
+                onChange={field.onChange}
+                labelledBy={GENRES_HEADING_ID}
+                describedBy={fieldState.error ? GENRES_ERROR_ID : undefined}
+                invalid={Boolean(fieldState.error)}
+              />
+              <FieldError id={GENRES_ERROR_ID} errors={[fieldState.error]} />
+            </div>
+          )}
+        />
+      </div>
+      <div className="flex flex-col gap-4">
+        <h2 id={RECAP_STYLE_HEADING_ID} className="text-subtitle">
+          …and I like my recaps
+        </h2>
+        <Controller
+          control={control}
+          name="recapStyle"
+          render={({ field }) => (
+            <RecapStylePicker value={field.value} onChange={field.onChange} labelledBy={RECAP_STYLE_HEADING_ID} />
+          )}
+        />
+      </div>
+      <Button
+        type="submit"
+        variant="primary"
+        size="cta"
+        disabled={nothingPicked}
+        loading={formState.isSubmitting}
+        className="mt-auto w-full sm:mt-4"
       >
-        <div className="px-5 pt-3 sm:px-10 sm:pt-8 sm:pb-2">
-          <h1 className="text-title">Set up your profile</h1>
-        </div>
-        <div className="px-5 sm:px-10 sm:py-2">
-          {formError ? (
-            <Alert variant="destructive" className="mt-4">
-              <AlertDescription>{formError}</AlertDescription>
-            </Alert>
-          ) : null}
-          <ProfileFields fields={PROFILE_FIELDS} />
-        </div>
-        <div className="mt-auto flex justify-end border-t border-border-soft px-4 pt-3 pb-5 sm:px-10 sm:py-4">
-          <Button type="submit" variant="primary" size="lg" loading={form.formState.isSubmitting} className="w-full sm:w-auto">
-            Save and continue
-          </Button>
-        </div>
-      </form>
-    </FormProvider>
+        Continue
+      </Button>
+    </form>
   )
 }

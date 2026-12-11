@@ -16,7 +16,7 @@ import { Section, Specimen } from './section.tsx'
 
 export function NavigationSection() {
   return (
-    <Section title="Navigation" description="Avatars, the account menu, the phone menu sheet, tabs and meters.">
+    <Section title="Navigation" description="Avatars, menus, sheets, tabs and meters.">
       <div className="flex flex-col gap-6">
         <Specimen label="Avatar sizes">
           <div className="flex items-center gap-3">
@@ -27,6 +27,9 @@ export function NavigationSection() {
               <AvatarFallback>AO</AvatarFallback>
             </Avatar>
             <Avatar size="lg">
+              <AvatarFallback>AO</AvatarFallback>
+            </Avatar>
+            <Avatar size="xl">
               <AvatarFallback>AO</AvatarFallback>
             </Avatar>
           </div>
@@ -55,7 +58,7 @@ export function NavigationSection() {
               </SheetTrigger>
               <SheetContent className="gap-1 p-4">
                 <SheetTitle>Menu</SheetTitle>
-                <SheetDescription>On phones the sidebar opens here.</SheetDescription>
+                <SheetDescription>On phones a session's outputs open here.</SheetDescription>
               </SheetContent>
             </Sheet>
           </div>
@@ -77,9 +80,9 @@ export function NavigationSection() {
             </Tabs>
           </div>
         </Specimen>
-        <Specimen label="Meters: soft track (usage), line track (on a sheet)">
+        <Specimen label="Meters: soft track, line track (on a sheet)">
           <div className="flex max-w-60 flex-col gap-3">
-            <Meter min={0} max={10} value={4} aria-label="Sessions used" />
+            <Meter min={0} max={10} value={4} aria-label="Chapters read" />
             <Meter track="line" min={0} max={100} value={79} aria-label="Progress" />
           </div>
         </Specimen>

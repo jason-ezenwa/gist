@@ -8,24 +8,24 @@ import {
   encodeOriginalName,
 } from './storage.utils';
 
-const PNG = 'image/png';
+const EPUB = 'application/epub+zip';
 
 describe('buildStorageFolder', () => {
   it('namespaces pending uploads by user id and purpose', () => {
-    expect(buildStorageFolder('pending', 'user-1', 'profile-file')).toBe(
-      'pending/user-1/profile-file',
+    expect(buildStorageFolder('pending', 'user-1', 'book')).toBe(
+      'pending/user-1/book',
     );
   });
 
   it('namespaces committed files by user id and purpose', () => {
-    expect(buildStorageFolder('users', 'user-1', 'profile-file')).toBe(
-      'users/user-1/profile-file',
+    expect(buildStorageFolder('users', 'user-1', 'book')).toBe(
+      'users/user-1/book',
     );
   });
 });
 
 describe('UPLOAD_KEY_PATTERN', () => {
-  it.each(['V1StGXR8_Z5jdHi6B-myT.pdf', 'V1StGXR8_Z5jdHi6B-myT.png'])(
+  it.each(['V1StGXR8_Z5jdHi6B-myT.pdf', 'V1StGXR8_Z5jdHi6B-myT.epub'])(
     'accepts the generated key %s',
     (key) => {
       expect(UPLOAD_KEY_PATTERN.test(key)).toBe(true);
@@ -50,7 +50,7 @@ describe('UPLOAD_KEY_PATTERN', () => {
 describe('assertMimeTypeMatchesKey', () => {
   it.each([
     ['V1StGXR8_Z5jdHi6B-myT.pdf', 'application/pdf'],
-    ['V1StGXR8_Z5jdHi6B-myT.png', PNG],
+    ['V1StGXR8_Z5jdHi6B-myT.epub', EPUB],
   ] as const)('accepts %s as %s', (key, mimeType) => {
     expect(() => assertMimeTypeMatchesKey({ key, mimeType })).not.toThrow();
   });
@@ -59,7 +59,7 @@ describe('assertMimeTypeMatchesKey', () => {
     expect(() =>
       assertMimeTypeMatchesKey({
         key: 'V1StGXR8_Z5jdHi6B-myT.pdf',
-        mimeType: PNG,
+        mimeType: EPUB,
       }),
     ).toThrow(BadRequestException);
   });
@@ -67,7 +67,7 @@ describe('assertMimeTypeMatchesKey', () => {
 
 describe('original name encoding', () => {
   it('round-trips a name with non-ASCII characters', () => {
-    const name = 'Adaeze Ọkọlọ CV (2026).pdf';
+    const name = 'Ọkọlọ, a memoir (2026).epub';
     const encoded = encodeOriginalName(name);
 
     expect(encoded).toMatch(/^[\x20-\x7e]+$/);
