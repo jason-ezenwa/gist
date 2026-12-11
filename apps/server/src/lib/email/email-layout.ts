@@ -3,6 +3,9 @@ import { COLORS, FONT_STACK } from './email.constants';
 import type { ActionEmailOptions } from './email.types';
 import { escapeHtml } from './escape-html';
 
+// The lowercase name closed by a lime dot ringed in ink, as on the web app.
+const WORDMARK = `${escapeHtml(APP_CONFIG.name.toLowerCase())}<span style="display:inline-block;width:6px;height:6px;margin-left:2px;border-radius:50%;background:${COLORS.lime};border:1px solid ${COLORS.ink};"></span>`;
+
 export function renderActionEmail({
   title,
   preheader,
@@ -26,18 +29,18 @@ export function renderActionEmail({
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>${escapeHtml(title)}</title>
   </head>
-  <body style="margin:0;padding:0;background:${COLORS.plaster};font-family:${FONT_STACK};">
+  <body style="margin:0;padding:0;background:${COLORS.ground};font-family:${FONT_STACK};">
     <div style="display:none;max-height:0;overflow:hidden;opacity:0;">${escapeHtml(preheader)}</div>
-    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:${COLORS.plaster};">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:${COLORS.ground};">
       <tr><td align="center" style="padding:32px 16px;">
         <table role="presentation" width="560" cellspacing="0" cellpadding="0" style="width:100%;max-width:560px;">
-          <tr><td style="padding:0 4px 16px;font-size:18px;font-weight:600;letter-spacing:-0.02em;color:${COLORS.ink};">${escapeHtml(APP_CONFIG.name)}</td></tr>
-          <tr><td style="background:${COLORS.paper};border:1px solid ${COLORS.line};border-radius:12px;padding:32px;">
+          <tr><td style="padding:0 4px 16px;font-size:20px;font-weight:600;letter-spacing:-0.03em;color:${COLORS.ink};">${WORDMARK}</td></tr>
+          <tr><td style="background:${COLORS.card};border:1px solid ${COLORS.border};border-radius:12px;padding:32px;">
             <h1 style="margin:0 0 18px;font-size:24px;line-height:1.2;font-weight:600;letter-spacing:-0.02em;color:${COLORS.ink};">${escapeHtml(title)}</h1>
             ${body}
             <table role="presentation" cellspacing="0" cellpadding="0" style="margin:22px 0 26px;"><tr>
-              <td bgcolor="${COLORS.chocolate}" style="border-radius:8px;">
-                <a href="${url}" style="display:inline-block;padding:12px 22px;font-size:15px;font-weight:600;color:${COLORS.onChocolate};text-decoration:none;">${escapeHtml(action.label)}</a>
+              <td bgcolor="${COLORS.ink}" style="border-radius:8px;">
+                <a href="${url}" style="display:inline-block;padding:12px 22px;font-size:15px;font-weight:600;color:${COLORS.onInk};text-decoration:none;">${escapeHtml(action.label)}</a>
               </td>
             </tr></table>
             <p style="margin:0 0 8px;font-size:13px;line-height:1.55;color:${COLORS.inkMuted};">${escapeHtml(note)}</p>

@@ -39,13 +39,13 @@ describe('R2Bucket (integration)', () => {
       }),
     );
 
-    await bucket.put('pending/user-1/profile-file/a.pdf', Buffer.from('x'), {
+    await bucket.put('pending/user-1/book/a.pdf', Buffer.from('x'), {
       contentType: 'application/pdf',
       metadata: { 'original-name': 'cv.pdf' },
     });
 
     expect(seen).toHaveLength(1);
-    expect(seen[0].path).toBe('/pending/user-1/profile-file/a.pdf');
+    expect(seen[0].path).toBe('/pending/user-1/book/a.pdf');
     expect(seen[0].headers.get('content-type')).toBe('application/pdf');
     expect(seen[0].headers.get('x-amz-meta-original-name')).toBe('cv.pdf');
   });
@@ -73,8 +73,8 @@ describe('R2Bucket (integration)', () => {
     );
 
     const copied = await bucket.copy(
-      'pending/user-1/profile-file/a.pdf',
-      'users/user-1/profile-file/a.pdf',
+      'pending/user-1/book/a.pdf',
+      'users/user-1/book/a.pdf',
     );
 
     expect(copied).toEqual({
@@ -84,12 +84,12 @@ describe('R2Bucket (integration)', () => {
     });
 
     expect(seen.map(({ method, path }) => [method, path])).toEqual([
-      ['HEAD', '/pending/user-1/profile-file/a.pdf'],
-      ['PUT', '/users/user-1/profile-file/a.pdf'],
+      ['HEAD', '/pending/user-1/book/a.pdf'],
+      ['PUT', '/users/user-1/book/a.pdf'],
     ]);
 
     expect(decodeURIComponent(seen[1].headers.get('x-amz-copy-source')!)).toBe(
-      'app-test/pending/user-1/profile-file/a.pdf',
+      'app-test/pending/user-1/book/a.pdf',
     );
   });
 
@@ -102,7 +102,7 @@ describe('R2Bucket (integration)', () => {
     );
 
     await expect(
-      bucket.copy('pending/user-2/profile-file/a.pdf', 'users/user-1/a.pdf'),
+      bucket.copy('pending/user-2/book/a.pdf', 'users/user-1/a.pdf'),
     ).rejects.toThrow(StorageObjectNotFoundError);
   });
 
@@ -121,7 +121,7 @@ describe('R2Bucket (integration)', () => {
     );
 
     await expect(
-      bucket.copy('pending/user-1/profile-file/a.pdf', 'users/user-1/a.pdf'),
+      bucket.copy('pending/user-1/book/a.pdf', 'users/user-1/a.pdf'),
     ).rejects.toThrow(StorageObjectNotFoundError);
   });
 
@@ -133,10 +133,10 @@ describe('R2Bucket (integration)', () => {
       }),
     );
 
-    const data = await bucket.get('users/user-1/profile-file/a.pdf');
+    const data = await bucket.get('users/user-1/book/a.pdf');
 
     expect(data.toString()).toBe('%PDF-1.7');
-    expect(seen[0].path).toBe('/users/user-1/profile-file/a.pdf');
+    expect(seen[0].path).toBe('/users/user-1/book/a.pdf');
   });
 
   it('throws StorageObjectNotFoundError when reading a path that holds nothing', async () => {
@@ -150,17 +150,17 @@ describe('R2Bucket (integration)', () => {
     );
 
     await expect(
-      bucket.get('users/user-1/profile-file/a.pdf'),
+      bucket.get('users/user-1/book/a.pdf'),
     ).rejects.toThrow(StorageObjectNotFoundError);
   });
 
   it('signs a read URL for the object that expires after the given time', async () => {
     const url = new URL(
-      await bucket.getSignedUrl('users/user-1/profile-file/a.pdf', 300),
+      await bucket.getSignedUrl('users/user-1/book/a.pdf', 300),
     );
 
     expect(`${url.origin}${url.pathname}`).toBe(
-      `${BUCKET_URL}/users/user-1/profile-file/a.pdf`,
+      `${BUCKET_URL}/users/user-1/book/a.pdf`,
     );
 
     expect(url.searchParams.get('X-Amz-Expires')).toBe('300');

@@ -43,6 +43,7 @@ describe('User (integration)', () => {
         name: 'Ada Obi',
         email: 'ada@example.com',
         emailVerified: true,
+        role: 'reader',
         createdAt: expect.any(String),
         updatedAt: expect.any(String),
       });

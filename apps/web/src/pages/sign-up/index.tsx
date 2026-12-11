@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { APP_CONFIG, INVALID_NAME_CODE, USER_NAME_INVALID_MESSAGE } from '@gist/contracts'
+import { INVALID_NAME_CODE, USER_NAME_INVALID_MESSAGE } from '@gist/contracts'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { Link, useNavigate } from 'react-router'
@@ -63,7 +63,7 @@ export function SignUpPage() {
   return (
     <AuthCard
       title="Create an account"
-      description={`Sign up to start working with ${APP_CONFIG.agent.name}.`}
+      description="Upload a book, get chapter recaps, and talk through what you're reading."
       submitLabel="Create account"
       submitting={isSubmitting}
       onSubmit={handleSubmit(onSubmit)}

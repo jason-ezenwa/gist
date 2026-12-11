@@ -1,15 +1,14 @@
-import { APP_CONFIG, type NavIcon } from '@gist/contracts'
-import { ChatsCircleIcon } from '@phosphor-icons/react/dist/csr/ChatsCircle'
-import { HouseIcon } from '@phosphor-icons/react/dist/csr/House'
+import type { NavIcon } from '@gist/contracts'
+import { BooksIcon } from '@phosphor-icons/react/dist/csr/Books'
+import { ChatsIcon } from '@phosphor-icons/react/dist/csr/Chats'
+import { PlusCircleIcon } from '@phosphor-icons/react/dist/csr/PlusCircle'
 import { UserCircleIcon } from '@phosphor-icons/react/dist/csr/UserCircle'
-import type { IconComponent } from '@/components/session/session.types'
 
-// Remembers in this browser whether the reader hid the sidebar.
-export const SIDEBAR_STORAGE_KEY = `${APP_CONFIG.slug}-sidebar-hidden`
-
-// One drawn icon per icon a nav item may name in the app config.
-export const NAV_ICON_COMPONENTS: Record<NavIcon, IconComponent> = {
-  house: HouseIcon,
-  chats: ChatsCircleIcon,
+// One Phosphor icon per icon a nav item may name in the app config. Typed as BooksIcon because every
+// Phosphor icon shares its props, which lets the current tab pass weight="fill".
+export const NAV_ICON_COMPONENTS: Record<NavIcon, typeof BooksIcon> = {
+  books: BooksIcon,
+  chats: ChatsIcon,
+  'plus-circle': PlusCircleIcon,
   'user-circle': UserCircleIcon,
 }

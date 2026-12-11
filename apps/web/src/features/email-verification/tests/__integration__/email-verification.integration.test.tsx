@@ -68,7 +68,7 @@ describe('Email verification (integration)', () => {
       signInAs({ profile: false })
       const router = renderRoute('/email-verified')
 
-      expect(await screen.findByRole('heading', { name: 'Set up your profile' })).toBeInTheDocument()
+      expect(await screen.findByRole('heading', { name: "Lately, I’ve been reading…" })).toBeInTheDocument()
       expect(router.state.location.pathname).toBe('/onboarding')
     })
 

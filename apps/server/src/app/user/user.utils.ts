@@ -8,6 +8,7 @@ export function toUserResponse(user: UserDocument): UserResponse {
     email: user.email,
     emailVerified: user.emailVerified,
     ...(user.image && { image: user.image }),
+    role: user.role,
     createdAt: user.createdAt,
     updatedAt: user.updatedAt,
   };

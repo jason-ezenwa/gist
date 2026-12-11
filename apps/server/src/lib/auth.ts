@@ -1,6 +1,7 @@
 import { betterAuth } from 'better-auth';
 import { createAuthMiddleware } from 'better-auth/api';
 import { mongodbAdapter } from 'better-auth/adapters/mongodb';
+import { DEFAULT_USER_ROLE } from '@gist/contracts';
 import { config } from 'dotenv';
 import { MongoClient } from 'mongodb';
 import {
@@ -118,6 +119,15 @@ export const auth = betterAuth({
   },
   user: {
     modelName: USERS_COLLECTION,
+    additionalFields: {
+      // Set by the server on sign-up; a role in the request body is ignored.
+      role: {
+        type: 'string',
+        required: true,
+        defaultValue: DEFAULT_USER_ROLE,
+        input: false,
+      },
+    },
   },
   account: {
     modelName: 'accounts',

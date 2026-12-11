@@ -1,57 +1,37 @@
 import {
-  BadRequestException,
   Body,
   Controller,
   Get,
   NotFoundException,
+  Patch,
   Post,
-  UploadedFile,
-  UseInterceptors,
 } from '@nestjs/common';
 import {
+  createProfileSchema,
+  updateProfileSchema,
+  type CreateProfileRequest,
   type ProfileResponse,
-  type UploadedFileRef,
+  type UpdateProfileRequest,
 } from '@gist/contracts';
 import type { SessionUser } from '../common/common.types';
 import { CurrentUser } from '../common/current-user.decorator';
-import { UploadFileDto } from '../storage/dto/upload-file.dto';
-import { ThrottlePerUser } from '../throttle/throttle-per-user.decorator';
-import { UPLOAD_THROTTLE } from '../throttle/throttle.constants';
-import { StorageService } from '../storage/storage.service';
-import { UploadFileInterceptor } from '../storage/upload-file.interceptor';
-import { CreateProfileDto } from './dto/create-profile.dto';
+import { ParseWithSchemaPipe } from '../common/parse-with-schema.pipe';
 import { ProfileService } from './profile.service';
 import { toProfileResponse } from './profile.utils';
 
+// Every route finds the profile from the session user, never from a path id.
 @Controller('profiles')
 export class ProfileController {
-  constructor(
-    private readonly profileService: ProfileService,
-    private readonly storageService: StorageService,
-  ) {}
+  constructor(private readonly profileService: ProfileService) {}
 
-  // A profile's files are uploaded before the profile exists.
-  @Post('uploads')
-  @ThrottlePerUser(UPLOAD_THROTTLE)
-  @UseInterceptors(UploadFileInterceptor('profile-file'))
-  async upload(
-    @CurrentUser() user: SessionUser,
-    @UploadedFile() file: Express.Multer.File | undefined,
-    @Body() dto: UploadFileDto,
-  ): Promise<UploadedFileRef> {
-    if (!file) {
-      throw new BadRequestException('file is required');
-    }
-
-    return this.storageService.uploadPending(user.id, dto.purpose, file);
-  }
-
+  // Finishes onboarding.
   @Post()
   async create(
     @CurrentUser() user: SessionUser,
-    @Body() dto: CreateProfileDto,
+    @Body(new ParseWithSchemaPipe(createProfileSchema))
+    body: CreateProfileRequest,
   ): Promise<ProfileResponse> {
-    return toProfileResponse(await this.profileService.create(user.id, dto));
+    return toProfileResponse(await this.profileService.create(user.id, body));
   }
 
   @Get('me')
@@ -63,5 +43,15 @@ export class ProfileController {
     }
 
     return toProfileResponse(profile);
+  }
+
+  // Edits reading preferences from the You page.
+  @Patch('me')
+  async updateMe(
+    @CurrentUser() user: SessionUser,
+    @Body(new ParseWithSchemaPipe(updateProfileSchema))
+    body: UpdateProfileRequest,
+  ): Promise<ProfileResponse> {
+    return toProfileResponse(await this.profileService.update(user.id, body));
   }
 }

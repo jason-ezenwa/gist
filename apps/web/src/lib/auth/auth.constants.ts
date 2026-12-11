@@ -13,6 +13,7 @@ export const PATHS = {
   signUp: '/sign-up',
   onboarding: '/onboarding',
   profile: '/profile',
+  addBook: '/add-book',
   sessions: '/sessions',
   session: '/sessions/:sessionId',
   verifyEmail: '/verify-email',

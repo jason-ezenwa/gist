@@ -12,16 +12,18 @@ describe('toUserResponse', () => {
     name: 'Ada Obi',
     email: 'ada@example.com',
     emailVerified: false,
+    role: 'reader',
     createdAt,
     updatedAt: createdAt,
   });
 
-  it('returns the id as a hex string alongside the profile fields', () => {
+  it('returns the id as a hex string alongside the account fields', () => {
     expect(toUserResponse(user)).toEqual({
       id: _id.toHexString(),
       name: 'Ada Obi',
       email: 'ada@example.com',
       emailVerified: false,
+      role: 'reader',
       createdAt,
       updatedAt: createdAt,
     });

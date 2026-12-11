@@ -1,25 +1,19 @@
-import { PROFILE_FIELDS } from '@gist/contracts';
+import { genreLabel, recapStyleLabel } from '@gist/contracts';
 import type { ProviderMetadata } from 'ai';
-import type { ProfileDocument } from '../../profile/profile.schema';
-import { filesIn } from '../../profile/profile.utils';
+import type { Profile } from '../../profile/profile.schema';
 
-// The second system message: rebuilt every turn, so a profile edit applies on
-// the next turn. Each answer goes under its question; a file by its name.
-export function profileSystemMessage(profile: ProfileDocument): string {
-  const fileNames = filesIn(profile.answers).map(
-    ([key, file]) => [key, file.originalName] as const,
-  );
+// The second system message: rebuilt every turn, so a preference edited on
+// the You page applies on the next turn. Only enum labels reach the model.
+export function profileSystemMessage({
+  genres,
+  recapStyle,
+}: Pick<Profile, 'genres' | 'recapStyle'>): string {
+  const preferences = {
+    'Genres they have been reading': genres.map(genreLabel),
+    'Recap style': recapStyleLabel(recapStyle),
+  };
 
-  const shown = { ...profile.answers, ...Object.fromEntries(fileNames) };
-
-  const answers = Object.fromEntries(
-    PROFILE_FIELDS.filter((field) => field.key in shown).map((field) => [
-      field.label,
-      shown[field.key],
-    ]),
-  );
-
-  return `<profile>\n${JSON.stringify(answers)}\n</profile>`;
+  return `<reading-preferences>\n${JSON.stringify(preferences)}\n</reading-preferences>`;
 }
 
 // The thinking blocks Anthropic left out of a request because they were bound

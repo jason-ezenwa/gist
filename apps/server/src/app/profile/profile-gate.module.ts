@@ -5,7 +5,7 @@ import { Profile, ProfileSchema } from './profile.schema';
 import { RequireProfileGuard } from './require-profile.guard';
 
 // Lets any module gate its endpoints on a finished onboarding without
-// importing ProfileModule and its storage.
+// importing ProfileModule and its routes.
 @Module({
   imports: [
     MongooseModule.forFeature([{ name: Profile.name, schema: ProfileSchema }]),

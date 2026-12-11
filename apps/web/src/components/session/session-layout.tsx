@@ -4,9 +4,10 @@ import { Button } from '@/components/ui/button'
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet'
 import { cn } from '@/lib/utils'
 
-// A session page: the page header over a body that fills the rest of the screen.
+// A session page: the page header over a body that fills the rest of the screen, above the phone tab bar,
+// so the composer stays in view. AppFrame sets --tab-bar-height.
 function SessionFrame({ className, ...props }: ComponentProps<'div'>) {
-  return <div data-slot="session-frame" className={cn('flex h-svh flex-col md:h-[calc(100svh-1rem)]', className)} {...props} />
+  return <div data-slot="session-frame" className={cn('flex h-[calc(100svh-var(--tab-bar-height,0px))] flex-col', className)} {...props} />
 }
 
 // The chat, with the outputs beside it on wide screens.
@@ -14,8 +15,7 @@ function SessionBody({ className, ...props }: ComponentProps<'div'>) {
   return <div data-slot="session-body" className={cn('flex min-h-0 flex-1', className)} {...props} />
 }
 
-// The outputs beside the chat on wide screens. A share of the width, so the chat and the outputs both
-// gain room when the app sidebar is hidden.
+// The outputs beside the chat on wide screens, taking a share of the width.
 function SessionAside({ className, ...props }: ComponentProps<'aside'>) {
   return (
     <aside

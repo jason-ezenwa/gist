@@ -28,7 +28,7 @@ function SheetOverlay({
   )
 }
 
-// Slides in from an edge. The caller sets the surface, so the sidebar can keep its plaster ground.
+// Slides in from an edge. The caller sets the surface, so a panel can keep the page's ground.
 function SheetContent({
   className,
   children,

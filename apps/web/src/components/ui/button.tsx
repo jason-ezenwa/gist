@@ -28,6 +28,9 @@ const buttonVariants = cva(
         // 44px tap target on phones.
         touch: "h-11 gap-1.5 px-3 md:h-control",
         xl: "h-12 gap-2 px-5 text-reading-strong md:h-11",
+        // The one action that finishes a phone screen, such as onboarding's Continue: 52px with rounder corners.
+        // From md up it matches xl.
+        cta: "h-13 gap-2 rounded-touch px-5 text-control-lg md:h-11 md:rounded-md md:text-reading-strong",
         icon: "size-control",
         "icon-sm": "size-control-sm [&_svg:not([class*='size-'])]:size-3.5",
         "icon-lg": "size-control-lg",
@@ -36,28 +39,16 @@ const buttonVariants = cva(
         // A round button floating over content, such as the chat's jump to the latest message.
         "icon-float": "size-control rounded-full shadow-sheet",
       },
-      // start: a full-width button at the top of a list, such as New session in the sidebar.
-      align: {
-        center: "",
-        start: "justify-start",
-      },
     },
     compoundVariants: [
       // Icons in the phone top bar read in ink, as the only controls there.
       { variant: "ghost", size: "icon-touch", className: "text-foreground" },
       // Sizes add side padding and height, but a link sits flush with the text around it.
       { variant: "link", className: "h-auto px-0" },
-      // Start aligned, the icon and label line up with the nav items below: 16px icon, 9px gap, 10px in from the edge.
-      {
-        size: "default",
-        align: "start",
-        className: "gap-2.25 has-data-[icon=inline-start]:pl-2.25 [&_svg:not([class*='size-'])]:size-4",
-      },
     ],
     defaultVariants: {
       variant: "secondary",
       size: "default",
-      align: "center",
     },
   }
 )
@@ -67,7 +58,6 @@ function Button({
   className,
   variant = "secondary",
   size = "default",
-  align = "center",
   asChild = false,
   loading = false,
   disabled,
@@ -85,11 +75,10 @@ function Button({
       data-slot="button"
       data-variant={variant}
       data-size={size}
-      data-align={align}
       data-loading={loading || undefined}
       aria-busy={loading || undefined}
       disabled={disabled || loading}
-      className={cn(buttonVariants({ variant, size, align, className }))}
+      className={cn(buttonVariants({ variant, size, className }))}
       {...props}
     >
       {/* Slot needs its one child alone, so asChild never gets the spinner. */}

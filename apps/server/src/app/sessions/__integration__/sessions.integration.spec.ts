@@ -481,7 +481,8 @@ describe('Sessions (integration)', () => {
       expect(sent.model).toBe(AGENT_MODEL);
       expect(sent.output_config?.effort).toBe('medium');
       expect(sent.system).toHaveLength(2);
-      expect(sent.system?.[1].text).toContain('Product designer');
+      expect(sent.system?.[1].text).toContain('Mysteries');
+      expect(sent.system?.[1].text).toContain('Messy');
 
       for (const block of sent.system ?? []) {
         expect(block.cache_control).toEqual({ type: 'ephemeral' });

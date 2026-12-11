@@ -5,6 +5,7 @@ export const FILE_EXTENSIONS = {
   "application/pdf": "pdf",
   "image/png": "png",
   "image/jpeg": "jpg",
+  "application/epub+zip": "epub",
 } as const;
 
 export type UploadMimeType = keyof typeof FILE_EXTENSIONS;
@@ -20,17 +21,14 @@ export type UploadPurposeConfig = {
 
 // The one place upload mime types and size limits are stated.
 export const UPLOAD_PURPOSES = {
-  "profile-file": {
-    mimeTypes: ["application/pdf", "image/png", "image/jpeg"],
-    maxBytes: 5 * BYTES_PER_MB,
+  // Groundwork for Add book; its spec settles the final types and limit.
+  book: {
+    mimeTypes: ["application/epub+zip", "application/pdf"],
+    maxBytes: 50 * BYTES_PER_MB,
   },
 } as const satisfies Record<string, UploadPurposeConfig>;
 
 export type UploadPurpose = keyof typeof UPLOAD_PURPOSES;
-
-export const UPLOAD_PURPOSE_VALUES = Object.keys(
-  UPLOAD_PURPOSES,
-) as UploadPurpose[];
 
 // Keys are joined into object paths, so only a generated nanoid key is allowed.
 export const UPLOAD_KEY_PATTERN = /^[A-Za-z0-9_-]{21}\.[a-z0-9]{2,5}$/;

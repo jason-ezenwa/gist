@@ -1,17 +1,20 @@
 import { NAV_ITEMS } from '@gist/contracts'
-import { cleanup, screen, waitFor, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { describe, expect, it } from 'vitest'
 import { http, HttpResponse } from 'msw'
-import { afterEach, describe, expect, it } from 'vitest'
 import { apiUrl } from '@/test/integration/handlers'
 import { renderRoute, signInAs } from '@/test/integration/render-route'
 import { server } from '@/test/integration/server'
 
-describe('Home (integration)', () => {
-  afterEach(() => {
-    window.localStorage.clear()
-  })
+// The laptop navigation and the phone tab bar are both in the page; CSS shows one of them per screen size.
+async function findMainNavs() {
+  const navs = await screen.findAllByRole('navigation', { name: 'Main' })
+  expect(navs).toHaveLength(2)
+  return navs.map((nav) => within(nav))
+}
 
+describe('Home (integration)', () => {
   it('sends a signed-out visitor to sign-in', async () => {
     const router = renderRoute('/home')
 
@@ -19,19 +22,43 @@ describe('Home (integration)', () => {
     expect(router.state.location.pathname).toBe('/sign-in')
   })
 
-  it('shows who is signed in, in the account menu', async () => {
+  it('links all four tabs in the tab bar, and the laptop nav reaches You through the account card', async () => {
     signInAs()
-
     renderRoute('/home')
-    await screen.findByText('Ada Obi')
-    await userEvent.click(screen.getByRole('button', { name: 'Account' }))
+    const [laptopNav, tabBar] = await findMainNavs()
 
-    const menu = within(await screen.findByRole('menu'))
-    expect(menu.getByText('Ada Obi')).toBeInTheDocument()
-    expect(menu.getByText('ada@example.com')).toBeInTheDocument()
+    for (const item of NAV_ITEMS) {
+      expect(tabBar.getByRole('link', { name: item.label })).toHaveAttribute('href', item.path)
+    }
+
+    for (const item of NAV_ITEMS.filter((navItem) => navItem.path !== '/profile')) {
+      expect(laptopNav.getByRole('link', { name: item.label })).toHaveAttribute('href', item.path)
+    }
+    expect(laptopNav.queryByRole('link', { name: 'You' })).not.toBeInTheDocument()
+    expect(await screen.findByRole('link', { name: 'Ada' })).toHaveAttribute('href', '/profile')
   })
 
-  it('signs out and returns to sign-in', async () => {
+  it('marks the current tab, and moves the mark when another tab is opened', async () => {
+    signInAs()
+    const router = renderRoute('/home')
+    const [shelf, chats] = NAV_ITEMS
+
+    for (const nav of await findMainNavs()) {
+      expect(nav.getByRole('link', { name: shelf.label })).toHaveAttribute('aria-current', 'page')
+      expect(nav.getByRole('link', { name: chats.label })).not.toHaveAttribute('aria-current')
+    }
+
+    const [, tabBar] = await findMainNavs()
+    await userEvent.click(tabBar.getByRole('link', { name: chats.label }))
+
+    await waitFor(() => expect(router.state.location.pathname).toBe(chats.path))
+    for (const nav of await findMainNavs()) {
+      expect(nav.getByRole('link', { name: chats.label })).toHaveAttribute('aria-current', 'page')
+      expect(nav.getByRole('link', { name: shelf.label })).not.toHaveAttribute('aria-current')
+    }
+  })
+
+  it('signs the reader out from the laptop account card', async () => {
     signInAs()
     server.use(
       http.post(apiUrl('/api/auth/sign-out'), () => {
@@ -41,47 +68,8 @@ describe('Home (integration)', () => {
     )
     const router = renderRoute('/home')
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Account' }))
-    await userEvent.click(await screen.findByRole('menuitem', { name: 'Sign out' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Sign out' }))
 
-    expect(await screen.findByRole('button', { name: 'Sign in' })).toBeInTheDocument()
-    expect(router.state.location.pathname).toBe('/sign-in')
-  })
-
-  it('opens the menu from the page header and closes it on navigation', async () => {
-    signInAs()
-    const router = renderRoute('/home')
-
-    await userEvent.click(await screen.findByRole('button', { name: 'Open menu' }))
-    await userEvent.click(within(await screen.findByRole('dialog', { name: 'Menu' })).getByRole('link', { name: 'Profile' }))
-
-    expect(await screen.findByRole('heading', { name: 'Profile', level: 1 })).toBeInTheDocument()
-    expect(router.state.location.pathname).toBe('/profile')
-    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Menu' })).not.toBeInTheDocument())
-  })
-
-  it('lists every nav item from the app config in the sidebar', async () => {
-    signInAs()
-    renderRoute('/home')
-
-    const nav = within(await screen.findByRole('navigation', { name: 'Main' }))
-    for (const item of NAV_ITEMS) {
-      expect(nav.getByRole('link', { name: item.label })).toHaveAttribute('href', item.path)
-    }
-  })
-
-  it('hides the sidebar and keeps it hidden on the next visit', async () => {
-    signInAs()
-    renderRoute('/home')
-
-    await userEvent.click(await screen.findByRole('button', { name: 'Hide sidebar' }))
-
-    expect(screen.queryByRole('complementary', { name: 'Sidebar' })).not.toBeInTheDocument()
-
-    cleanup()
-    renderRoute('/home')
-
-    expect(await screen.findByRole('button', { name: 'Show sidebar' })).toBeInTheDocument()
-    expect(screen.queryByRole('complementary', { name: 'Sidebar' })).not.toBeInTheDocument()
+    await waitFor(() => expect(router.state.location.pathname).toBe('/sign-in'))
   })
 })

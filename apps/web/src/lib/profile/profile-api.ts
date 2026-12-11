@@ -1,8 +1,8 @@
-import { PROFILE_FILE_PURPOSE, type CreateProfileRequest, type ProfileResponse, type UploadedFileRef } from '@gist/contracts'
+import type { CreateProfileRequest, ProfileResponse, UpdateProfileRequest } from '@gist/contracts'
 import { queryOptions } from '@tanstack/react-query'
 import { ApiError, apiFetch } from '@/lib/api/api-fetch'
 
-// null means the user hasn't finished onboarding.
+// null means the reader hasn't finished onboarding.
 async function fetchProfile(): Promise<ProfileResponse | null> {
   try {
     return await apiFetch<ProfileResponse>('/api/profiles/me')
@@ -19,13 +19,11 @@ export const profileQueryOptions = queryOptions({
   staleTime: 0,
 })
 
-export function uploadProfileFile(file: File): Promise<UploadedFileRef> {
-  const body = new FormData()
-  body.append('purpose', PROFILE_FILE_PURPOSE)
-  body.append('file', file)
-  return apiFetch<UploadedFileRef>('/api/profiles/uploads', { method: 'POST', body })
-}
-
 export function createProfile(request: CreateProfileRequest): Promise<ProfileResponse> {
   return apiFetch<ProfileResponse>('/api/profiles', { method: 'POST', body: JSON.stringify(request) })
+}
+
+// Send only the preferences that changed.
+export function updateProfile(request: UpdateProfileRequest): Promise<ProfileResponse> {
+  return apiFetch<ProfileResponse>('/api/profiles/me', { method: 'PATCH', body: JSON.stringify(request) })
 }

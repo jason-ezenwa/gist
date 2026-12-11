@@ -209,6 +209,10 @@
   --radius-md: 7px;
   --radius-lg: 10px;
   --radius-xl: 12px;
+  /* Named radii outside the scale, each for one kind of thing. */
+  --radius-tag: 6px;
+  --radius-touch: 14px;
+  --radius-group: 20px;
 }
 
 /*
@@ -221,6 +225,29 @@
   line-height: 2rem;
   font-weight: 600;
   letter-spacing: -0.02em;
+}
+
+/* A second heading on a single-action screen, such as onboarding's "…and I like my recaps". */
+@utility text-subtitle {
+  font-size: 1.125rem;
+  line-height: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+/* The reader's name at the top of the You page, and the initials in its large avatar. */
+@utility text-name {
+  font-size: 1.375rem;
+  line-height: 1.75rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+/* Labels on large phone controls and list rows: genre pills, the main action, the You page's rows. */
+@utility text-control-lg {
+  font-size: 1rem;
+  line-height: 1.5rem;
+  font-weight: 500;
 }
 
 @utility text-question {
@@ -253,6 +280,13 @@
   font-weight: 500;
 }
 
+/* The current row of the laptop navigation. */
+@utility text-ui-current {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 600;
+}
+
 @utility text-small {
   font-size: 0.8125rem;
   line-height: 1.125rem;
@@ -270,6 +304,19 @@
   font-size: 0.75rem;
   line-height: 1rem;
   font-weight: 400;
+}
+
+/* The phone tab bar's labels, under each icon. The current tab's label is semibold. */
+@utility text-nav-label {
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 500;
+}
+
+@utility text-nav-label-current {
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 600;
 }
 
 /* Tab triggers. */

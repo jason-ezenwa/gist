@@ -8,7 +8,7 @@ import { Spinner } from '@/components/ui/spinner'
 import { Section, Specimen } from './section.tsx'
 
 const alertVariants = ['default', 'success', 'warning', 'destructive'] as const
-const badgeVariants = ['ready', 'working', 'neutral', 'brand'] as const
+const badgeVariants = ['ready', 'working', 'neutral', 'brand', 'tag'] as const
 
 export function FeedbackSection() {
   return (
