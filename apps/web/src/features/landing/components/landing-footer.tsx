@@ -1,11 +1,12 @@
 import { Wordmark } from '@/components/brand/wordmark'
+import { PaintingCredit } from './painted-backdrop'
 
+// One slim row under the painting: the wordmark, and the credit for the painting on screen.
 export function LandingFooter() {
   return (
-    <div className="mx-auto max-w-320 md:px-10">
-      <footer className="mt-12 flex items-center border-t border-border px-6 pt-6 pb-10 md:mt-16 md:px-0 md:pt-8 md:pb-12">
-        <Wordmark />
-      </footer>
-    </div>
+    <footer className="mx-auto flex max-w-320 flex-col gap-2 px-6 pt-5 pb-8 md:flex-row md:items-center md:justify-between md:gap-6 md:px-10 md:py-6">
+      <Wordmark />
+      <PaintingCredit />
+    </footer>
   )
 }

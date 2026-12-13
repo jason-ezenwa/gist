@@ -30,7 +30,7 @@ export function PaintedBackdrop() {
 // Names the painting on screen, changing with it.
 export function PaintingCredit() {
   return (
-    <p className="grid justify-items-center px-6 pt-3 text-center text-small text-muted-foreground md:pt-4">
+    <p className="grid text-small text-muted-foreground md:justify-items-end md:text-right">
       <span className="col-start-1 row-start-1 animate-painting-out motion-reduce:animate-none">{first.credit}</span>
       <span className="col-start-1 row-start-1 animate-painting-in opacity-0 motion-reduce:animate-none">{second.credit}</span>
     </p>
