@@ -10,10 +10,8 @@ describe('Landing (integration)', () => {
 
     expect(await screen.findByRole('heading', { level: 1, name: HEADLINE })).toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/')
-    for (const name of ['Get started', 'Add your first book']) {
-      for (const link of screen.getAllByRole('link', { name })) {
-        expect(link).toHaveAttribute('href', '/sign-up')
-      }
+    for (const link of screen.getAllByRole('link', { name: 'Get started' })) {
+      expect(link).toHaveAttribute('href', '/sign-up')
     }
     for (const link of screen.getAllByRole('link', { name: 'Sign in' })) {
       expect(link).toHaveAttribute('href', '/sign-in')

@@ -59,9 +59,6 @@
   --lilac: #e1d9ec;
   --lilac-deep: #c9badd;
 
-  /* Landing page panels behind its phones */
-  --peach-soft: #f6e4d6;
-
   /* Ink at low alpha, for hover washes and the dialog scrim */
   --ink-wash: rgb(26 26 26 / 0.05);
   --ink-scrim: rgb(26 26 26 / 0.32);
@@ -123,14 +120,8 @@
   --cover-butter-mark: var(--butter-deep);
   --cover-lilac: var(--lilac);
   --cover-lilac-mark: var(--lilac-deep);
-
-  /* The rounded panels on the landing page that crop its phones. */
-  --showcase: var(--line-soft);
-  --showcase-warm: var(--peach-soft);
   /* A phone's body on the landing page. */
   --device: var(--ink);
-  /* A chat sticker floating over a landing panel. */
-  --sticker: #ffffff;
 
   --border: var(--line);
   --border-strong: var(--line-strong);
@@ -168,14 +159,44 @@
   /* A book cover on the shelf, and the larger one for Reading now. */
   --shadow-cover: 0 1px 2px rgb(26 26 26 / 0.08), 0 8px 20px -8px rgb(26 26 26 / 0.25);
   --shadow-cover-lg: 0 1px 2px rgb(26 26 26 / 0.08), 0 12px 32px -8px rgb(26 26 26 / 0.28);
-  /* Landing page only: a phone, a tilted cover and a chat sticker, lifted off their panel. */
+  /* Landing page only: a phone and a browser window, lifted off the painting behind them. */
   --shadow-device: 0 24px 48px rgb(26 26 26 / 0.18);
-  --shadow-tilted: 0 12px 24px rgb(26 26 26 / 0.16);
-  --shadow-sticker: 0 8px 20px rgb(26 26 26 / 0.12);
+  --shadow-browser: 0 0 0 1px rgb(26 26 26 / 0.08), 0 40px 80px rgb(20 24 40 / 0.35);
 
   /* The welcome after onboarding: the card tilts in, then the greeting rises. */
   --animate-tilt-in: tilt-in 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) 0.15s both;
   --animate-rise-in: rise-in 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) 0.8s both;
+  /* The landing page's two paintings, 8 seconds each with a 1.5-second cross-fade. In shows the second, out the first. */
+  --animate-painting-in: painting-in 16s ease-in-out infinite;
+  --animate-painting-out: painting-out 16s ease-in-out infinite;
+
+  @keyframes painting-in {
+    0%,
+    44% {
+      opacity: 0;
+    }
+    50%,
+    94% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes painting-out {
+    0%,
+    44% {
+      opacity: 1;
+    }
+    50%,
+    94% {
+      opacity: 0;
+    }
+    100% {
+      opacity: 1;
+    }
+  }
 
   @keyframes tilt-in {
     from {
@@ -250,10 +271,7 @@
   --color-cover-butter-mark: var(--cover-butter-mark);
   --color-cover-lilac: var(--cover-lilac);
   --color-cover-lilac-mark: var(--cover-lilac-mark);
-  --color-showcase: var(--showcase);
-  --color-showcase-warm: var(--showcase-warm);
   --color-device: var(--device);
-  --color-sticker: var(--sticker);
   --color-border: var(--border);
   --color-border-strong: var(--border-strong);
   --color-border-dashed: var(--line-dashed);
@@ -271,13 +289,10 @@
   --radius-tag: 6px;
   --radius-touch: 14px;
   --radius-group: 20px;
-  /* A chat bubble or sticker. */
-  --radius-bubble: 18px;
-  /* Landing page: its panels (phone, then from md), and a phone's body and screen. */
-  --radius-showcase: 32px;
-  --radius-showcase-lg: 40px;
+  /* Landing page: a phone's body and screen, and a browser window. */
   --radius-device: 48px;
   --radius-device-screen: 40px;
+  --radius-browser: 16px;
 }
 
 /*
@@ -447,17 +462,18 @@
   }
 }
 
-/* Marketing only, never inside the app: the landing page's headline. */
+/* Marketing only, never inside the app: the landing page's headline. Tall lines keep its lime highlight
+   clear of the line above. */
 @utility text-hero {
   font-size: 2.75rem;
-  line-height: 3rem;
+  line-height: 3.5rem;
   font-weight: 600;
   letter-spacing: -0.035em;
 
   @media (width >= 48rem) {
-    font-size: 4rem;
-    line-height: 4.25rem;
-    letter-spacing: -0.04em;
+    font-size: 4.75rem;
+    line-height: 6rem;
+    letter-spacing: -0.045em;
   }
 }
 
@@ -468,33 +484,8 @@
   font-weight: 400;
 
   @media (width >= 48rem) {
-    font-size: 1.1875rem;
+    font-size: 1.25rem;
     line-height: 1.875rem;
-  }
-}
-
-/* A section heading on the landing page. */
-@utility text-section {
-  font-size: 1.875rem;
-  line-height: 2.25rem;
-  font-weight: 600;
-  letter-spacing: -0.03em;
-
-  @media (width >= 48rem) {
-    font-size: 2.75rem;
-    line-height: 3.125rem;
-    letter-spacing: -0.035em;
-  }
-}
-
-/* A chat sticker on the landing page. */
-@utility text-sticker {
-  font-size: 0.9375rem;
-  line-height: 1.375rem;
-  font-weight: 500;
-
-  @media (width >= 48rem) {
-    font-size: 1.0625rem;
   }
 }
 
