@@ -20,24 +20,25 @@ const buttonVariants = cva(
         link: "text-foreground underline underline-offset-3 hover:text-primary",
         brand: "bg-brand text-brand-foreground hover:bg-brand/90",
       },
+      // Corners follow height: 48px buttons are 14px round, 44px are 10px, 40px and smaller 7px.
       size: {
         default:
           "h-control gap-1.5 px-3 has-data-[icon=inline-end]:pr-2.5 has-data-[icon=inline-start]:pl-2.5",
         sm: "h-control-sm gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2 [&_svg:not([class*='size-'])]:size-3.5",
         lg: "h-control-lg gap-2 px-3.5 text-ui-strong has-data-[icon=inline-end]:pr-3 has-data-[icon=inline-start]:pl-3",
         // 44px tap target on phones.
-        touch: "h-11 gap-1.5 px-3 md:h-control",
-        xl: "h-12 gap-2 px-5 text-reading-strong md:h-11",
+        touch: "h-11 gap-1.5 rounded-lg px-3 md:h-control md:rounded-md",
+        xl: "h-12 gap-2 rounded-touch px-5 text-reading-strong md:h-11 md:rounded-lg",
         // Buttons in an overlay: 48px in a phone's bottom sheet, 36px (lg) in a laptop dialog.
         overlay:
-          "h-12 gap-2 px-5 text-reading-strong md:h-control-lg md:px-3.5 md:text-ui-strong",
+          "h-12 gap-2 rounded-touch px-5 text-reading-strong md:h-control-lg md:rounded-md md:px-3.5 md:text-ui-strong",
         icon: "size-control",
         "icon-sm": "size-control-sm [&_svg:not([class*='size-'])]:size-3.5",
         "icon-lg": "size-control-lg",
         // A square beside an xl button: 48px on phones, 44px from md up.
-        "icon-xl": "size-12 md:size-11 [&_svg:not([class*='size-'])]:size-5.5",
+        "icon-xl": "size-12 rounded-touch md:size-11 md:rounded-lg [&_svg:not([class*='size-'])]:size-5.5",
         // The 44px touch target in the phone top bar.
-        "icon-touch": "size-11 [&_svg:not([class*='size-'])]:size-5",
+        "icon-touch": "size-11 rounded-lg [&_svg:not([class*='size-'])]:size-5",
         // A round button floating over content, such as the chat's jump to the latest message.
         "icon-float": "size-control rounded-full shadow-sheet",
       },
