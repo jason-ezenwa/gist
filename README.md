@@ -1,45 +1,10 @@
 # Gist
 
-Gist is a reading companion. Add the book you're reading, finish a chapter,
-and get a recap written by its cast, then talk the chapter through with Gist.
-No spoilers past where you are.
+Gist is a reading companion: your book club, in your pocket. Read along, get
+recaps from the cast, then talk it through with Gist. No spoilers past where
+you are.
 
-<p>
-  <img src="docs/screenshots/landing/landing-laptop.png" alt="Gist's landing page on a laptop" width="560">
-  <img src="docs/screenshots/landing/landing-phone.png" alt="Gist's landing page on a phone" width="150">
-</p>
-
-## What's built, and what's coming
-
-Built:
-
-- Accounts with email verification, and an onboarding that asks what you read
-  and how you like your recaps (messy, thoughtful or brief), editable later on
-  the You page.
-- Adding a book: upload an EPUB or PDF, check the chapters Gist found, and it
-  joins your shelf with its cover.
-- The shelf and each book's page with its chapters.
-
-Coming next:
-
-- Recaps: when you finish a chapter, its characters recap it as their own
-  group chat, in the chapter's voice and your recap style.
-- Chapter chat: talk a chapter through with Gist, which only knows the book up
-  to where you are.
-
-## Engineering highlights
-
-- **Reading the book, not guessing it.** EPUBs are split from their own
-  structure and PDFs from their bookmarks. A PDF with no bookmarks gets one
-  small Claude call that finds where each section starts from page lines. The
-  AI never sees the whole book and never rewrites its text.
-- **Covers** come from the book itself, or from Open Library when it has none.
-- **Tested against real infrastructure**: server integration tests boot the
-  full Nest app on an in-memory MongoDB with the real migrations, web tests
-  mock only the network, and Playwright runs the whole stack with Anthropic
-  and Resend faked at the network layer.
-- **Built to run on free tiers**: usage caps, rate limits on sign-up and
-  uploads, and uploads that stay pending in R2 until a book is saved.
+![Gist's landing page](docs/screenshots/landing/landing-desktop.jpg)
 
 ## Repository layout
 
@@ -50,26 +15,6 @@ Coming next:
 | `apps/e2e` | Playwright browser tests against the whole stack |
 | `packages/contracts` | Types, constants and schemas shared by the web app and the server (`@gist/contracts`), including the app config |
 | `packages/lint-rules` | Custom lint rules both apps load through oxlint |
-
-## Where things live
-
-- **App config**: `packages/contracts/src/app-config.ts` holds the app's name,
-  slug, tagline, agent name and persona, email sender and the four tabs.
-- **Reading preferences**: `GENRES` and `RECAP_STYLES` in
-  `packages/contracts/src/profile.ts`. Onboarding, the You page, the server's
-  validation and the agent's context all read them; a new preference is a
-  schema and contract change.
-- **The agent**: its prompt is in
-  `apps/server/src/app/sessions/agent/agent.constants.ts` and its tools in
-  `agent-tools.factory.ts`. Each tool's `metadata` drives how its step shows in
-  the chat; add its icon to `TOOL_ICONS` in the contracts and to
-  `TOOL_ICON_COMPONENTS` on the web.
-- **Documents**: what tools save beside the chat. Add a kind to
-  `DOCUMENT_KINDS`, then its schema, response and panel view.
-- **Look**: the brand's colours and typeface are in
-  `apps/web/src/brand.css`; every other token in `apps/web/src/index.css`
-  reads from them. The mark is `apps/web/src/components/brand/mark.tsx`, with
-  the browser tab icon in `apps/web/public/favicon.svg`.
 
 ## Running locally
 
@@ -114,31 +59,6 @@ cover, next to that module's fixtures.
 | `apps/e2e` | `tests/*.spec.ts` | Chromium against the built web app and API on an in-memory MongoDB, with Anthropic and Resend faked at the network layer (`fake-apis.mjs`), so no keys are needed |
 
 CI runs the browser test in `browser-test.yml`.
-
-The shared harness:
-
-- `apps/server/test/integration/`: `global-setup.mts` starts MongoDB once per
-  run and applies the migrations, `setup.ts` empties the database after every
-  test (so seed in `beforeEach`), and `createTestApp()` boots the app. Assert
-  on stored data with `getTestDatabase()`.
-- `apps/web/src/test/integration/`: the MSW server and its baseline handlers.
-  Override one for a single test with `server.use(...)`. A request with no
-  handler fails the test. `renderRoute(path)` renders the app at a path and
-  `signInAs()` serves a session.
-
-`apps/server/src/test-utils/mock-of-type.ts` builds typed partial mocks
-(`mockOfType<T>(...)`) in place of `as any`.
-
-## Database indexes
-
-Indexes are created in migrations (`apps/server/migrations`, run with
-`migrate-mongo`), never in schema decorators.
-
-## Lint rules
-
-Both apps lint with oxlint. The custom rules in `packages/lint-rules` load
-through oxlint's JS plugin support and are addressed as `local/<rule-name>`.
-See that package's README for which app runs which rule.
 
 ## Design system
 
