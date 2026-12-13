@@ -10,14 +10,14 @@ import { ShowcasePanel } from './showcase/showcase-panel'
 import { TiltedCover } from './showcase/tilted-cover'
 
 // The headline straight under the top bar, then the book page in a phone, with covers behind it and the
-// group chat's stickers over it. Side by side from md.
+// group chat's stickers over it. From md everything is centred, with the panel below the text.
 export function LandingHero() {
   return (
     <section
       aria-labelledby="landing-title"
-      className="flex flex-col md:grid md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:items-center md:gap-16 md:pt-12 md:pb-24"
+      className="flex flex-col md:items-center md:gap-14 md:pt-16 md:pb-24"
     >
-      <div className="flex flex-col gap-4 px-6 pt-6 pb-8 md:gap-6 md:p-0">
+      <div className="flex flex-col gap-4 px-6 pt-6 pb-8 md:max-w-200 md:items-center md:gap-6 md:p-0 md:text-center">
         <h1 id="landing-title" className="text-hero">
           {LANDING_COPY.headline}{' '}
           {/* A block of its own lines, so the lime never reaches up into the line above. */}
@@ -32,20 +32,20 @@ export function LandingHero() {
           </Button>
         </div>
       </div>
-      <ShowcasePanel tone="pebble" className="mx-4 h-125 [--phone-scale:0.62] md:mx-0 md:h-150 md:[--phone-scale:0.72]">
-        <TiltedCover className="top-50 -left-7 w-30 -rotate-12 md:top-52.5 md:left-10 md:w-37.5">
+      <ShowcasePanel tone="pebble" className="mx-4 h-125 [--phone-scale:0.62] md:mx-0 md:h-150 md:w-full md:[--phone-scale:0.72]">
+        <TiltedCover className="top-50 -left-7 w-30 -rotate-12 md:top-52.5 md:left-[calc(50%-270px)] md:w-37.5">
           <LanternKeeperCover />
         </TiltedCover>
-        <TiltedCover className="top-30 -right-7 w-30 rotate-10 md:top-32.5 md:right-10 md:w-37.5">
+        <TiltedCover className="top-30 -right-7 w-30 rotate-10 md:top-32.5 md:right-[calc(50%-270px)] md:w-37.5">
           <SmallFiresCover />
         </TiltedCover>
         <PhoneFrame className="top-10 md:top-18">
           <BookScreen />
         </PhoneFrame>
-        <ChatSticker tone="paper" className="top-95 left-4 -rotate-4 md:top-107.5 md:left-14">
+        <ChatSticker tone="paper" className="top-95 left-4 -rotate-4 md:top-107.5 md:left-[calc(50%-254px)]">
           {HERO_STICKERS.surprise}
         </ChatSticker>
-        <ChatSticker tone="lime" className="top-110 right-4 rotate-3 md:top-125 md:right-12">
+        <ChatSticker tone="lime" className="top-110 right-4 rotate-3 md:top-125 md:right-[calc(50%-262px)]">
           {HERO_STICKERS.spoilers}
         </ChatSticker>
       </ShowcasePanel>
