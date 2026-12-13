@@ -16,7 +16,7 @@ export function LandingHero() {
     <>
       <section
         aria-labelledby="landing-title"
-        className="relative h-215 overflow-hidden md:h-245 lg:h-275 xl:h-295 md:[--browser-scale:0.46] [--phone-scale:0.78] lg:[--browser-scale:0.62] xl:[--browser-scale:0.76]"
+        className="relative h-200 overflow-hidden md:h-245 lg:h-275 xl:h-295 md:[--browser-scale:0.46] [--phone-scale:0.78] lg:[--browser-scale:0.62] xl:[--browser-scale:0.76]"
       >
         <PaintedBackdrop />
         <div className="relative mx-auto max-w-320 md:px-10">
@@ -35,7 +35,7 @@ export function LandingHero() {
               </Button>
             </div>
           </div>
-          <PhoneFrame className="top-117 md:hidden">
+          <PhoneFrame className="mt-14 md:hidden">
             <BookScreen />
           </PhoneFrame>
           <div className="flex justify-center pt-18 max-md:hidden">
