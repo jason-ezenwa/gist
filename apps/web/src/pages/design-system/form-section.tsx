@@ -163,6 +163,9 @@ function ProfileControls() {
           </Field>
         </FieldGroup>
       </Specimen>
+      <Specimen label='File drop size="lg": the whole screen is about one file, as on Add book'>
+        <FileDrop size="lg" file={null} onFileChange={() => {}} title="Drop an EPUB or PDF" hint="Up to 50 MB" />
+      </Specimen>
     </>
   )
 }

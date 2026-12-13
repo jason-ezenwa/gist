@@ -9,5 +9,7 @@ export type PageHeaderProps = {
   // A status pill after the title, from md up.
   badge?: ReactNode
   crumbs?: Crumb[]
+  // A back button on phones, where the crumbs don't show.
+  back?: Crumb
   actions?: ReactNode
 }

@@ -1,13 +1,16 @@
 import { setupServer } from 'msw/node';
 import { fakeAnthropicApi } from './fake-anthropic-api';
+import { fakeOpenLibrary } from './fake-open-library';
 import { fakeR2 } from './fake-r2';
 import { fakeResend } from './fake-resend';
 
-// Specs add handlers with `mswServer.use()`; Anthropic, R2 and Resend are always mocked.
+// Specs add handlers with `mswServer.use()`; Anthropic, R2, Resend and Open
+// Library are always mocked.
 export const mswServer = setupServer(
   fakeAnthropicApi.handler,
   ...fakeR2.handlers,
   fakeResend.handler,
+  ...fakeOpenLibrary.handlers,
 );
 
 const LOCAL_HOSTS = new Set(['127.0.0.1', 'localhost', '::1', '[::1]']);

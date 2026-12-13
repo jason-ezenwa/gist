@@ -18,3 +18,6 @@ export const SPECIMEN_GENRES = [
   { value: 'mysteries', label: 'Mysteries' },
   { value: 'fantasy', label: 'Fantasy' },
 ]
+
+// Titles that land on each of the five generated colours.
+export const GENERATED_TITLES = ['Small Fires', 'Paper Moons', 'Loud Weather', 'Sunday Bread', 'Night Swim', 'The Quiet Hours']

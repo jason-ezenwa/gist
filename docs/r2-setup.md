@@ -27,6 +27,12 @@ lifecycle rules → Add rule** and add:
 - Prefix: `pending/`
 - Action: delete objects 1 day after upload
 
+Objects are kept under `{pending|users}/{userId}/{purpose}/`. The purposes are
+`book` (the EPUB or PDF a reader adds) and `book-cover` (a cover the server
+takes from the EPUB or Open Library; JPEG, PNG or WebP up to 5 MB). Both wait
+under `pending/` while the book is a draft and move to `users/` when the reader
+adds it to their shelf, so the same rule cleans up abandoned drafts.
+
 ## 3. Create a token per bucket
 
 Go to **R2 Object Storage → Manage API tokens → Create API token** and create

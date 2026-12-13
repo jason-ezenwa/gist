@@ -51,7 +51,7 @@ test('a new reader signs up, verifies, picks their reading preferences and gets 
   await expect(page.getByRole('heading', { name: 'What are we gisting about?' })).toBeVisible()
 
   // Adding a book is optional, so the reader can go straight on to a chat.
-  await page.goto('/home')
+  await page.goto('/sessions')
   await page.getByLabel('Message').fill('Save me a note with two dinner ideas.')
   await page.getByRole('button', { name: 'Start' }).click()
 

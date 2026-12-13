@@ -22,7 +22,7 @@ describe('Landing (integration)', () => {
     signInAs()
     const router = renderRoute('/')
 
-    expect(await screen.findByRole('heading', { name: 'New session' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Shelf' })).toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/home')
   })
 

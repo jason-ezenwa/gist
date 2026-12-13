@@ -1,5 +1,6 @@
 import { createBrowserRouter, type RouteObject } from 'react-router'
 import { AddBookPage } from './pages/add-book/index.tsx'
+import { BookPage } from './pages/books/[bookId]/index.tsx'
 import { AppFrame } from './components/app-frame/app-frame.tsx'
 import { RootErrorBoundary, RootHydrateFallback, RootLayout } from './layouts/root-layout.tsx'
 import { PATHS } from './lib/auth/auth.constants.ts'
@@ -12,13 +13,13 @@ import {
 } from './lib/auth/session-loaders.ts'
 import { EmailVerifiedPage } from './pages/email-verified/index.tsx'
 import { ForgotPasswordPage } from './pages/forgot-password/index.tsx'
-import { HomePage } from './pages/home/index.tsx'
 import { LandingPage } from './pages/landing/index.tsx'
 import { OnboardingPage } from './pages/onboarding/index.tsx'
 import { ProfilePage } from './pages/profile/index.tsx'
 import { ResetPasswordPage } from './pages/reset-password/index.tsx'
 import { SessionPage } from './pages/sessions/[sessionId]/index.tsx'
 import { SessionsPage } from './pages/sessions/index.tsx'
+import { ShelfPage } from './pages/shelf/index.tsx'
 import { SignInPage } from './pages/sign-in/index.tsx'
 import { SignUpPage } from './pages/sign-up/index.tsx'
 import { VerifyEmailPage } from './pages/verify-email/index.tsx'
@@ -44,9 +45,10 @@ export const routes: RouteObject[] = [
         Component: AppFrame,
         loader: sequence(requireSession, requireProfile),
         children: [
-          { path: PATHS.home, Component: HomePage },
+          { path: PATHS.home, Component: ShelfPage },
           { path: PATHS.profile, Component: ProfilePage },
           { path: PATHS.addBook, Component: AddBookPage },
+          { path: PATHS.book, Component: BookPage },
           { path: PATHS.sessions, Component: SessionsPage },
           { path: PATHS.session, Component: SessionPage },
         ],

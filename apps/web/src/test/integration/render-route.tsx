@@ -53,6 +53,8 @@ export function signInAs({ profile = true, user = TEST_USER }: { profile?: boole
         ? HttpResponse.json(TEST_PROFILE)
         : HttpResponse.json({ message: 'Profile not found', statusCode: 404 }, { status: 404 }),
     ),
+    // An empty shelf; tests that need books override this.
+    http.get(apiUrl('/api/books'), () => HttpResponse.json([])),
     // No sessions yet; tests that need some override these.
     http.get(apiUrl('/api/sessions'), () => HttpResponse.json({ items: [], nextCursor: null })),
     http.get(apiUrl('/api/usage'), () =>

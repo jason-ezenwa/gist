@@ -14,17 +14,23 @@ const meterVariants = cva(
         // On a document sheet.
         line: "bg-border [&::-webkit-meter-bar]:bg-border",
       },
+      size: {
+        default: "",
+        // 3px, under a book on the shelf.
+        thin: "h-[3px] [&::-webkit-meter-bar]:h-[3px]",
+      },
     },
-    defaultVariants: { track: "soft" },
+    defaultVariants: { track: "soft", size: "default" },
   }
 )
 
 function Meter({
   className,
   track,
+  size,
   ...props
-}: React.ComponentProps<"meter"> & VariantProps<typeof meterVariants>) {
-  return <meter data-slot="meter" className={cn(meterVariants({ track }), className)} {...props} />
+}: Omit<React.ComponentProps<"meter">, "size"> & VariantProps<typeof meterVariants>) {
+  return <meter data-slot="meter" className={cn(meterVariants({ track, size }), className)} {...props} />
 }
 
 export { Meter }

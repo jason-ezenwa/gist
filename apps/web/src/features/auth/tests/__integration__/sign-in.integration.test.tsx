@@ -27,7 +27,7 @@ describe('Sign in (integration)', () => {
 
     await fillAndSubmit('Ada@Example.com', 'correct-horse')
 
-    expect(await screen.findByRole('heading', { name: 'Home' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Shelf' })).toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/home')
     expect(body).toEqual({ email: 'ada@example.com', password: 'correct-horse' })
   })
@@ -88,7 +88,7 @@ describe('Sign in (integration)', () => {
 
     const router = renderRoute('/sign-in')
 
-    expect(await screen.findByRole('heading', { name: 'Home' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Shelf' })).toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/home')
   })
 })

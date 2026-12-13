@@ -28,12 +28,11 @@ const buttonVariants = cva(
         // 44px tap target on phones.
         touch: "h-11 gap-1.5 px-3 md:h-control",
         xl: "h-12 gap-2 px-5 text-reading-strong md:h-11",
-        // The one action that finishes a phone screen, such as onboarding's Continue: 52px with rounder corners.
-        // From md up it matches xl.
-        cta: "h-13 gap-2 rounded-touch px-5 text-control-lg md:h-11 md:rounded-md md:text-reading-strong",
         icon: "size-control",
         "icon-sm": "size-control-sm [&_svg:not([class*='size-'])]:size-3.5",
         "icon-lg": "size-control-lg",
+        // A square beside an xl button: 48px on phones, 44px from md up.
+        "icon-xl": "size-12 md:size-11 [&_svg:not([class*='size-'])]:size-5.5",
         // The 44px touch target in the phone top bar.
         "icon-touch": "size-11 [&_svg:not([class*='size-'])]:size-5",
         // A round button floating over content, such as the chat's jump to the latest message.
