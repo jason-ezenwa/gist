@@ -1,9 +1,8 @@
-# gist
+# Gist
 
-A starting point for agent apps: sign-up with email verification, a profile
-gate, chat sessions with a streaming Claude agent and its tools, documents
-beside the chat, file uploads, a design system and CI. It runs end to end out of
-the box with a placeholder agent and one placeholder tool (`save_note`).
+Gist is a reading companion. Add the book you're reading, finish a chapter,
+and get a recap written by its cast, then talk the chapter through with Gist.
+No spoilers past where you are.
 
 A pnpm + Turborepo monorepo:
 
@@ -15,19 +14,7 @@ A pnpm + Turborepo monorepo:
 | `packages/contracts` | Types, constants and schemas shared by the web app and the server (`@gist/contracts`), including the app config |
 | `packages/lint-rules` | Custom lint rules both apps load through oxlint |
 
-## Making it yours
-
-Start with `pnpm init-app`, which renames the app everywhere (display name,
-slug, database, bucket, package scope) and sets its brand colours, then run
-`pnpm install`:
-
-```bash
-pnpm init-app --name "Acme Helper" --agent Ada --tagline "Help when you need it" \
-  --email hello@acme.com --primary "#2f5d8a" --secondary "#7a4b8c"
-```
-
-Only `--name` is required; `pnpm init-app --help` lists the rest. It can run
-again later. It also deletes the template-only rename check workflow. The rest is by hand:
+## Where things live
 
 - **App config**: `packages/contracts/src/app-config.ts` holds the app's name,
   slug, tagline, agent name and persona, email sender and the four tabs.
@@ -72,8 +59,6 @@ See [AGENTS.md](AGENTS.md).
 | `pnpm test` | Unit tests in every workspace |
 | `pnpm test:integration` | Integration tests in every workspace |
 | `pnpm test:e2e` | Browser tests: builds and starts the whole stack, then runs Playwright |
-| `pnpm test:scripts` | Tests for the repository scripts |
-| `pnpm init-app` | Rename and re-colour the app (see Making it yours) |
 
 Each also runs per app, for example `pnpm --filter server test:integration`.
 
@@ -91,10 +76,7 @@ cover, next to that module's fixtures.
 | `apps/web` | `__integration__/*.integration.test.tsx` | jsdom and the real route tree, with the API mocked by MSW |
 | `apps/e2e` | `tests/*.spec.ts` | Chromium against the built web app and API on an in-memory MongoDB, with Anthropic and Resend faked at the network layer (`fake-apis.mjs`), so no keys are needed |
 
-CI runs the browser test in `browser-test.yml`. The template's own
-`template-rename.yml` renames the app with `pnpm init-app` and runs every check
-again on the renamed copy; `pnpm init-app` deletes that workflow, so your app
-keeps only its build, lint, test and deploy workflows.
+CI runs the browser test in `browser-test.yml`.
 
 The shared harness:
 
@@ -128,10 +110,9 @@ typeface in `apps/web/src/brand.css`) and every primitive is
 shown on the `/design-system` page of the dev server. See
 [apps/web/AGENTS.md](apps/web/AGENTS.md) for how to build UI with them.
 
-## Tailored to the original app
+## Settings worth knowing
 
-This template was cut from a working product, and these choices came with it.
-Change them to suit yours.
+Choices that shape how Gist runs, and where to change them.
 
 | Choice | Value | Where |
 | --- | --- | --- |
@@ -143,7 +124,7 @@ Change them to suit yours.
 | Models | `claude-sonnet-5-5` at medium effort, up to 10 steps a turn | `AGENT_MODEL`, `AGENT_EFFORT`, `AGENT_MAX_STEPS` in `agent.constants.ts` |
 | Model disclosure | The agent may say it is built on Anthropic's technology only when asked | `AGENT_PERSONA` in `app-config.ts` |
 | Uploads | PDF, PNG or JPEG up to 5 MB, under `pending/` until committed, in Cloudflare R2 | `UPLOAD_PURPOSES` in `packages/contracts/src/uploads.ts`, [docs/r2-setup.md](docs/r2-setup.md) |
-| Email | Resend, from `APP_CONFIG.email.from` (Resend's test sender, which only reaches your own Resend account's address, until you verify a domain); strict verification (no session until verified) | `apps/server/src/lib/email`, `apps/server/src/lib/auth.ts` |
+| Email | Resend, from `APP_CONFIG.email.from` (`EMAIL_FROM` overrides it); strict verification (no session until verified) | `apps/server/src/lib/email`, `apps/server/src/lib/auth.ts` |
 
 ## License
 
