@@ -91,7 +91,7 @@ export function OnboardingForm({ onSaved, onAlreadyOnboarded }: OnboardingFormPr
       <Button
         type="submit"
         variant="primary"
-        size="cta"
+        size="xl"
         disabled={nothingPicked}
         loading={formState.isSubmitting}
         className="mt-auto w-full sm:mt-4"

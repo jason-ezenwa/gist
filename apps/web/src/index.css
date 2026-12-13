@@ -23,6 +23,8 @@
   /* Lines */
   --line: #e5e2dd;
   --line-strong: #d6d2cc;
+  /* The dashed edge of a large drop area. */
+  --line-dashed: #bdb8b1;
   --line-soft: #eceae6;
 
   /* Ink */
@@ -44,6 +46,18 @@
   --rose: #d2405a;
   --rose-soft: #f8e2e5;
   --rose-ink: #9a2439;
+
+  /* Generated book covers: a soft ground and a deeper mark on it */
+  --peach: #f2d9cf;
+  --peach-deep: #e5bba9;
+  --sage: #d9e4cf;
+  --sage-deep: #bfd1ae;
+  --sky: #d3e1ec;
+  --sky-deep: #b4cbdd;
+  --butter: #f2e6bf;
+  --butter-deep: #e3cf8e;
+  --lilac: #e1d9ec;
+  --lilac-deep: #c9badd;
 
   /* Ink at low alpha, for hover washes and the dialog scrim */
   --ink-wash: rgb(26 26 26 / 0.05);
@@ -96,6 +110,17 @@
   --destructive-tint: var(--rose-soft);
   --destructive-ink: var(--rose-ink);
 
+  --cover-peach: var(--peach);
+  --cover-peach-mark: var(--peach-deep);
+  --cover-sage: var(--sage);
+  --cover-sage-mark: var(--sage-deep);
+  --cover-sky: var(--sky);
+  --cover-sky-mark: var(--sky-deep);
+  --cover-butter: var(--butter);
+  --cover-butter-mark: var(--butter-deep);
+  --cover-lilac: var(--lilac);
+  --cover-lilac-mark: var(--lilac-deep);
+
   --border: var(--line);
   --border-strong: var(--line-strong);
   --border-soft: var(--line-soft);
@@ -129,6 +154,9 @@
   --shadow-tab: 0 1px 2px rgb(26 26 26 / 0.08);
   --shadow-sheet: 0 0 0 1px rgb(26 26 26 / 0.06), 0 8px 24px -8px rgb(26 26 26 / 0.12);
   --shadow-lifted: 0 18px 40px -18px rgb(26 26 26 / 0.45);
+  /* A book cover on the shelf, and the larger one for Reading now. */
+  --shadow-cover: 0 1px 2px rgb(26 26 26 / 0.08), 0 8px 20px -8px rgb(26 26 26 / 0.25);
+  --shadow-cover-lg: 0 1px 2px rgb(26 26 26 / 0.08), 0 12px 32px -8px rgb(26 26 26 / 0.28);
 
   /* The welcome after onboarding: the card tilts in, then the greeting rises. */
   --animate-tilt-in: tilt-in 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) 0.15s both;
@@ -197,8 +225,19 @@
   --color-destructive: var(--destructive);
   --color-destructive-tint: var(--destructive-tint);
   --color-destructive-ink: var(--destructive-ink);
+  --color-cover-peach: var(--cover-peach);
+  --color-cover-peach-mark: var(--cover-peach-mark);
+  --color-cover-sage: var(--cover-sage);
+  --color-cover-sage-mark: var(--cover-sage-mark);
+  --color-cover-sky: var(--cover-sky);
+  --color-cover-sky-mark: var(--cover-sky-mark);
+  --color-cover-butter: var(--cover-butter);
+  --color-cover-butter-mark: var(--cover-butter-mark);
+  --color-cover-lilac: var(--cover-lilac);
+  --color-cover-lilac-mark: var(--cover-lilac-mark);
   --color-border: var(--border);
   --color-border-strong: var(--border-strong);
+  --color-border-dashed: var(--line-dashed);
   --color-border-soft: var(--border-soft);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -441,6 +480,58 @@
   @media (width >= 40rem) {
     font-size: 1.5rem;
   }
+}
+
+/* The title on a generated book cover at shelf size and up. */
+@utility text-cover-title {
+  font-size: 1.25rem;
+  line-height: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+/* The title of the book being read, large on the shelf: 22px on phones, 26px from md up. */
+@utility text-book-title {
+  font-size: 1.375rem;
+  line-height: 1.75rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+
+  @variant md {
+    font-size: 1.625rem;
+    line-height: 2rem;
+  }
+}
+
+/* A book's title in a card or under its cover on the shelf. */
+@utility text-book-name {
+  font-size: 0.9375rem;
+  line-height: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+/* A book's title in the Add book preview. */
+@utility text-book-heading {
+  font-size: 1rem;
+  line-height: 1.375rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+/* The initials on a small generated cover, such as the Add book preview. */
+@utility text-cover-initials {
+  font-size: 0.75rem;
+  line-height: 1;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+/* The marker inside a chapter circle: "7", "Pro". */
+@utility text-chapter-marker {
+  font-size: 0.9375rem;
+  line-height: 1;
+  font-weight: 600;
 }
 
 /* The product name, set in lowercase with its lime dot. */

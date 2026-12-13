@@ -1,7 +1,5 @@
-import { Link } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { Spinner } from '@/components/ui/spinner'
-import { PATHS } from '@/lib/auth/auth.constants'
 import { useSessionList } from '../../hooks/use-sessions'
 import type { ListTab } from '../list.types'
 import { SessionRow } from './session-row'
@@ -17,17 +15,7 @@ export function SessionList({ tab }: { tab: ListTab }) {
   if (sessions.length === 0) {
     return (
       <p className="pt-2 text-small text-muted-foreground">
-        {tab === 'active' ? (
-          <>
-            No sessions yet.{' '}
-            <Link to={PATHS.home} className="text-foreground underline underline-offset-3">
-              Start one on Home
-            </Link>
-            .
-          </>
-        ) : (
-          'Nothing archived. Archive a session from its menu.'
-        )}
+        {tab === 'active' ? 'No sessions yet. Start one above.' : 'Nothing archived. Archive a session from its menu.'}
       </p>
     )
   }

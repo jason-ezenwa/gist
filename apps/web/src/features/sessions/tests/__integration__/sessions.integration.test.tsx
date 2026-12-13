@@ -36,104 +36,6 @@ function freshSession(text = FIRST_MESSAGE) {
   return detail({ title: text, messages: [userMessage('msg-1', text)] })
 }
 
-describe('Home: new session (integration)', () => {
-  it('starts a session from its first message and streams the first turn to a saved note', async () => {
-    setViewport('desktop')
-    signInAs()
-    const created: unknown[] = []
-
-    server.use(
-      http.post(apiUrl('/api/sessions'), async ({ request }) => {
-        created.push(await request.json())
-        return HttpResponse.json({ id: SESSION_ID }, { status: 201 })
-      }),
-    )
-
-    const recorded = serveSession(freshSession())
-    const router = renderRoute('/home')
-
-    await userEvent.type(await screen.findByRole('textbox', { name: 'Message' }), FIRST_MESSAGE)
-    await userEvent.click(screen.getByRole('button', { name: 'Start' }))
-
-    expect(await screen.findByText(REPLY_TEXT)).toBeInTheDocument()
-    expect(router.state.location.pathname).toBe(SESSION_PATH)
-    expect(created).toEqual([{ message: FIRST_MESSAGE }])
-    // The stored first message is answered once, with no message resent.
-    expect(recorded.turns).toEqual([{}])
-    expect(screen.getByRole('button', { name: 'Open note: Launch plan' })).toBeInTheDocument()
-    // The panel is open by default on desktop, on the new note.
-    const panel = screen.getByRole('complementary', { name: 'Output' })
-    expect(await within(panel).findByRole('article', { name: 'Note: Launch plan' })).toBeInTheDocument()
-    expect(within(panel).getByText('Book the review')).toBeInTheDocument()
-  })
-
-  it('refuses an empty message without calling the API', async () => {
-    signInAs()
-    let posts = 0
-
-    server.use(
-      http.post(apiUrl('/api/sessions'), () => {
-        posts += 1
-        return HttpResponse.json({ id: SESSION_ID }, { status: 201 })
-      }),
-    )
-
-    renderRoute('/home')
-
-    await userEvent.type(await screen.findByRole('textbox', { name: 'Message' }), '   ')
-    await userEvent.click(screen.getByRole('button', { name: 'Start' }))
-
-    expect(await screen.findByText('Write a message to start')).toBeInTheDocument()
-    expect(posts).toBe(0)
-  })
-
-  it('shows the monthly limit with the reset date', async () => {
-    signInAs()
-
-    server.use(
-      http.post(apiUrl('/api/sessions'), () =>
-        HttpResponse.json(
-          {
-            statusCode: 429,
-            code: 'monthly-session-limit',
-            message: 'Monthly limit reached',
-            used: 10,
-            limit: 10,
-            resetsAt: '2026-12-01T00:00:00.000Z',
-          },
-          { status: 429 },
-        ),
-      ),
-    )
-
-    const router = renderRoute('/home')
-
-    await userEvent.type(await screen.findByRole('textbox', { name: 'Message' }), FIRST_MESSAGE)
-    await userEvent.click(screen.getByRole('button', { name: 'Start' }))
-
-    expect(await screen.findByText(/You've used all 10 sessions this month\. More on December 1\./)).toBeInTheDocument()
-    expect(router.state.location.pathname).toBe('/home')
-  })
-
-  it('lists recent sessions and the month count', async () => {
-    setViewport('desktop')
-    signInAs()
-
-    server.use(
-      http.get(apiUrl('/api/sessions'), () => HttpResponse.json({ items: [summary()], nextCursor: null })),
-      http.get(apiUrl('/api/usage'), () =>
-        HttpResponse.json({ sessions: { used: 4, limit: 10, resetsAt: '2026-12-01T00:00:00.000Z' } }),
-      ),
-    )
-
-    renderRoute('/home')
-
-    const recent = await screen.findByRole('region', { name: 'Recent' })
-    expect(await within(recent).findByRole('link', { name: /Plan the launch/ })).toHaveAttribute('href', SESSION_PATH)
-    expect(within(recent).getByText('4 of 10 this month')).toBeInTheDocument()
-  })
-})
-
 describe('Session page (integration)', () => {
   it('sends only the new message and shows the reply', async () => {
     setViewport('desktop')
@@ -371,7 +273,7 @@ describe('Session page (integration)', () => {
 
     expect(await screen.findByText(/has used its 40 messages/)).toBeInTheDocument()
     expect(screen.getByRole('textbox', { name: 'Message' })).toBeDisabled()
-    expect(screen.getByRole('link', { name: 'Start a new session' })).toHaveAttribute('href', '/home')
+    expect(screen.getByRole('link', { name: 'Start a new session' })).toHaveAttribute('href', '/sessions')
   })
 
   it('shows the working state for a turn running elsewhere, then the reply once it lands', async () => {

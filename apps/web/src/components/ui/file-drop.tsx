@@ -1,19 +1,22 @@
 import { useRef, useState, type DragEvent } from "react"
+import { BookOpenIcon } from "@phosphor-icons/react/dist/csr/BookOpen"
 import { FileDocIcon } from "@phosphor-icons/react/dist/csr/FileDoc"
 import { FileImageIcon } from "@phosphor-icons/react/dist/csr/FileImage"
 import { FilePdfIcon } from "@phosphor-icons/react/dist/csr/FilePdf"
 import { UploadSimpleIcon } from "@phosphor-icons/react/dist/csr/UploadSimple"
 import { XIcon } from "@phosphor-icons/react/dist/csr/X"
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import { formatFileSize } from "@/lib/format-file-size"
 import { cn } from "@/lib/utils"
 
-type FileDropProps = Omit<React.ComponentProps<"input">, "value" | "onChange" | "type"> & {
+type FileDropProps = Omit<React.ComponentProps<"input">, "value" | "onChange" | "type" | "size"> & {
   file: File | null
   onFileChange: (file: File | null) => void
   title?: string
   hint?: string
   invalid?: boolean
+  // lg: a tall area for a screen about one file, as on Add book.
+  size?: "default" | "lg"
 }
 
 // Empty: a dashed drop area. Selected: the file as a card with Replace and remove. Invalid: a rose border.
@@ -23,6 +26,7 @@ function FileDrop({
   title = "Drop a file here or browse",
   hint,
   invalid,
+  size = "default",
   className,
   ...props
 }: FileDropProps) {
@@ -87,6 +91,7 @@ function FileDrop({
       data-slot="file-drop"
       data-invalid={invalid || undefined}
       data-dragging={dragging || undefined}
+      data-size={size}
       onDragOver={(event) => {
         event.preventDefault()
         setDragging(true)
@@ -94,13 +99,23 @@ function FileDrop({
       onDragLeave={() => setDragging(false)}
       onDrop={onDrop}
       className={cn(
-        "flex min-h-30 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-lg border border-dashed border-border-strong bg-card/60 p-5 text-center transition-colors hover:bg-card has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-ring data-dragging:bg-card data-invalid:border-destructive",
+        "flex min-h-30 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-lg border border-dashed border-border-strong bg-card/60 p-5 text-center transition-colors hover:bg-card has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-ring data-dragging:bg-card data-invalid:border-destructive data-[size=lg]:min-h-80 data-[size=lg]:gap-6 data-[size=lg]:rounded-3xl data-[size=lg]:border-border-dashed data-[size=lg]:bg-card data-[size=lg]:p-8",
         className
       )}
     >
       {input}
-      <UploadSimpleIcon className="size-5 text-icon" aria-hidden="true" />
-      <span className="text-ui-strong">{title}</span>
+      {size === "lg" ? (
+        <>
+          <BookOpenIcon className="size-14 text-foreground" aria-hidden="true" />
+          <span className="text-doc-title">{title}</span>
+          <span className={cn(buttonVariants({ variant: "secondary", size: "touch" }), "rounded-xl px-5 text-reading-strong")}>Browse files</span>
+        </>
+      ) : (
+        <>
+          <UploadSimpleIcon className="size-5 text-icon" aria-hidden="true" />
+          <span className="text-ui-strong">{title}</span>
+        </>
+      )}
       {hint ? <span className="text-label text-muted-foreground">{hint}</span> : null}
     </label>
   )

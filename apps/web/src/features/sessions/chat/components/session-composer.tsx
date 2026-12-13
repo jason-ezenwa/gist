@@ -36,7 +36,7 @@ export function SessionComposer({
       {state === 'limit' ? (
         <ComposerNotice>
           This session has used its {messageLimit} messages.{' '}
-          <Link to={PATHS.home} className="text-foreground underline underline-offset-3">
+          <Link to={PATHS.sessions} className="text-foreground underline underline-offset-3">
             Start a new session
           </Link>{' '}
           to keep going.

@@ -1,4 +1,5 @@
 import { Wordmark } from '@/components/brand/wordmark'
+import { BooksSection } from './books-section.tsx'
 import { ButtonSection } from './button-section.tsx'
 import { ColorSection } from './color-section.tsx'
 import { FeedbackSection } from './feedback-section.tsx'
@@ -26,6 +27,7 @@ export function Component() {
       <FeedbackSection />
       <SurfaceSection />
       <NavigationSection />
+      <BooksSection />
     </main>
   )
 }

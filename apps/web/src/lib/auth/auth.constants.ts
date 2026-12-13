@@ -14,6 +14,7 @@ export const PATHS = {
   onboarding: '/onboarding',
   profile: '/profile',
   addBook: '/add-book',
+  book: '/books/:bookId',
   sessions: '/sessions',
   session: '/sessions/:sessionId',
   verifyEmail: '/verify-email',
@@ -24,6 +25,10 @@ export const PATHS = {
 
 export function sessionPath(sessionId: string): string {
   return `${PATHS.sessions}/${encodeURIComponent(sessionId)}`
+}
+
+export function bookPath(bookId: string): string {
+  return `/books/${encodeURIComponent(bookId)}`
 }
 
 export const SIGN_UP_ERRORS: Record<number, string> = {

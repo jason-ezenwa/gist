@@ -32,6 +32,21 @@ const palettes = [
     ],
   },
   {
+    name: 'Generated covers: a ground and its deeper mark',
+    steps: [
+      { name: 'peach', swatch: 'bg-(--peach)' },
+      { name: 'peach-deep', swatch: 'bg-(--peach-deep)' },
+      { name: 'sage', swatch: 'bg-(--sage)' },
+      { name: 'sage-deep', swatch: 'bg-(--sage-deep)' },
+      { name: 'sky', swatch: 'bg-(--sky)' },
+      { name: 'sky-deep', swatch: 'bg-(--sky-deep)' },
+      { name: 'butter', swatch: 'bg-(--butter)' },
+      { name: 'butter-deep', swatch: 'bg-(--butter-deep)' },
+      { name: 'lilac', swatch: 'bg-(--lilac)' },
+      { name: 'lilac-deep', swatch: 'bg-(--lilac-deep)' },
+    ],
+  },
+  {
     name: 'Status',
     steps: [{ name: 'ochre-dark', swatch: 'bg-(--ochre-dark)' }],
   },

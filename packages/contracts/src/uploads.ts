@@ -5,6 +5,7 @@ export const FILE_EXTENSIONS = {
   "application/pdf": "pdf",
   "image/png": "png",
   "image/jpeg": "jpg",
+  "image/webp": "webp",
   "application/epub+zip": "epub",
 } as const;
 
@@ -21,10 +22,14 @@ export type UploadPurposeConfig = {
 
 // The one place upload mime types and size limits are stated.
 export const UPLOAD_PURPOSES = {
-  // Groundwork for Add book; its spec settles the final types and limit.
   book: {
     mimeTypes: ["application/epub+zip", "application/pdf"],
     maxBytes: 50 * BYTES_PER_MB,
+  },
+  // Saved by the server from the book or Open Library, beside the book.
+  "book-cover": {
+    mimeTypes: ["image/jpeg", "image/png", "image/webp"],
+    maxBytes: 5 * BYTES_PER_MB,
   },
 } as const satisfies Record<string, UploadPurposeConfig>;
 

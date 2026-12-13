@@ -1,1 +1,0 @@
-export const HOME_RECENT_SESSIONS_LIMIT = 5

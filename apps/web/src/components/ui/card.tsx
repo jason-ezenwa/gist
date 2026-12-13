@@ -2,19 +2,20 @@ import * as React from "react"
 import { cn } from "@/lib/utils"
 
 // variant="list" holds full-width rows instead of padded content, such as the groups on the You page.
+// variant="row": a thumbnail, its text and an end mark in one line, as on Add book.
 function Card({
   className,
   size = "default",
   variant = "default",
   ...props
-}: React.ComponentProps<"div"> & { size?: "default" | "sm"; variant?: "default" | "list" }) {
+}: React.ComponentProps<"div"> & { size?: "default" | "sm"; variant?: "default" | "list" | "row" }) {
   return (
     <div
       data-slot="card"
       data-size={size}
       data-variant={variant}
       className={cn(
-        "group/card flex flex-col gap-(--card-spacing) overflow-hidden rounded-lg bg-card py-(--card-spacing) text-ui text-card-foreground ring-1 ring-border [--card-spacing:--spacing(6)] has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(4)] data-[size=sm]:has-data-[slot=card-footer]:pb-0 *:[img:first-child]:rounded-t-lg *:[img:last-child]:rounded-b-lg data-[variant=list]:gap-0 data-[variant=list]:rounded-group data-[variant=list]:py-0",
+        "group/card flex flex-col gap-(--card-spacing) overflow-hidden rounded-lg bg-card py-(--card-spacing) text-ui text-card-foreground ring-1 ring-border [--card-spacing:--spacing(6)] has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(4)] data-[size=sm]:has-data-[slot=card-footer]:pb-0 *:[img:first-child]:rounded-t-lg *:[img:last-child]:rounded-b-lg data-[variant=list]:gap-0 data-[variant=list]:rounded-group data-[variant=list]:py-0 data-[variant=row]:flex-row data-[variant=row]:items-center data-[variant=row]:gap-4 data-[variant=row]:rounded-group data-[variant=row]:p-4 data-[variant=row]:ring-0 data-[variant=row]:border data-[variant=row]:border-border",
         className
       )}
       {...props}

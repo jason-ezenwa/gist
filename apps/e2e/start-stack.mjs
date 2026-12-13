@@ -1,4 +1,4 @@
-import { spawn, spawnSync } from 'node:child_process'
+import { spawn } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
 import { rmSync } from 'node:fs'
 import { MongoMemoryReplSet } from 'mongodb-memory-server'
@@ -16,9 +16,18 @@ import {
 
 const children = []
 
+// Asynchronous, so this process keeps reading mongod's log pipe. A blocked loop lets the pipe fill,
+// which stalls mongod and any command waiting on it, such as the migrations.
 function run(command, args, options) {
-  const result = spawnSync(command, args, { stdio: 'inherit', ...options })
-  if (result.status !== 0) throw new Error(`${command} ${args.join(' ')} failed`)
+  return new Promise((resolve, reject) => {
+    const child = spawn(command, args, { stdio: 'inherit', ...options })
+    child.on('error', reject)
+
+    child.on('exit', (code) => {
+      if (code === 0) resolve()
+      else reject(new Error(`${command} ${args.join(' ')} failed`))
+    })
+  })
 }
 
 function start(command, args, options) {
@@ -81,9 +90,10 @@ const serverEnv = {
   TRUSTED_CLIENT_IP_HEADER: '',
 }
 
-run('pnpm', ['build'], { cwd: SERVER_DIR })
-run('pnpm', ['migrate:up'], { cwd: SERVER_DIR, env: serverEnv })
-run('pnpm', ['exec', 'vite', 'build', '--outDir', WEB_OUT_DIR, '--emptyOutDir'], {
+await run('pnpm', ['build'], { cwd: SERVER_DIR })
+await run('pnpm', ['migrate:up'], { cwd: SERVER_DIR, env: serverEnv })
+
+await run('pnpm', ['exec', 'vite', 'build', '--outDir', WEB_OUT_DIR, '--emptyOutDir'], {
   cwd: WEB_DIR,
   env: { ...process.env, VITE_API_URL: API_URL },
 })

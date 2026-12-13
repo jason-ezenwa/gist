@@ -1,3 +1,4 @@
+import { ChatCircleIcon } from '@phosphor-icons/react/dist/csr/ChatCircle'
 import { ArrowRightIcon } from '@phosphor-icons/react/dist/csr/ArrowRight'
 import { DownloadSimpleIcon } from '@phosphor-icons/react/dist/csr/DownloadSimple'
 import { PlusIcon } from '@phosphor-icons/react/dist/csr/Plus'
@@ -5,7 +6,7 @@ import { Button } from '@/components/ui/button'
 import { Section, Specimen } from './section.tsx'
 
 const variants = ['primary', 'secondary', 'ghost', 'destructive', 'link', 'brand'] as const
-const sizes = ['sm', 'default', 'touch', 'lg', 'xl', 'cta'] as const
+const sizes = ['sm', 'default', 'touch', 'lg', 'xl'] as const
 const iconSizes = ['icon-sm', 'icon', 'icon-lg', 'icon-touch', 'icon-float'] as const
 
 export function ButtonSection() {
@@ -70,10 +71,13 @@ export function ButtonSection() {
             </Button>
           </div>
         </Specimen>
-        <Specimen label='size="cta": the one action that finishes a phone screen, such as onboarding’s Continue. 52px, 14px corners, 16px label; xl from md up'>
-          <div className="flex w-80 max-w-full flex-col">
-            <Button variant="primary" size="cta" className="w-full">
-              Continue
+        <Specimen label='size="icon-xl": a square beside an xl button, such as Reading now’s chat button. 48px on phones, 44px from md up'>
+          <div className="flex w-80 max-w-full gap-2">
+            <Button variant="primary" size="xl" className="flex-1">
+              I finished chapter 7
+            </Button>
+            <Button size="icon-xl" aria-label="Chat about this book">
+              <ChatCircleIcon />
             </Button>
           </div>
         </Specimen>
