@@ -20,10 +20,6 @@ export function BookPage() {
         <BookHeader book={book} />
         <div className="flex flex-1 justify-center px-6 pt-4 pb-8 md:pt-12">
           <div className="flex w-full max-w-180 flex-col gap-6">
-            <div className="flex flex-col gap-1">
-              <h2 className="text-title wrap-break-word">{book.title}</h2>
-              <p className="text-reading text-muted-foreground">{book.author}</p>
-            </div>
             <div className="flex flex-col gap-4">
               <ChapterScrubber chapters={book.chapters} />
               <BookProgress finishedCount={book.finishedCount} chapterCount={book.chapterCount} />
