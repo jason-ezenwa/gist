@@ -30,7 +30,7 @@ describe('Book page (integration)', () => {
 
     expect(circles.map((circle) => circle.textContent)).toEqual(['Pro', '1', '2'])
     expect(screen.getByRole('meter', { name: '0 of 3 chapters finished' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'I finished the prologue' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'I’ve finished the prologue' })).toBeDisabled()
   })
 
   it('removes the book from the shelf after the confirm step, then goes back to the shelf', async () => {

@@ -1,4 +1,7 @@
 import type { ChapterState } from '@/features/books/books.types'
+import secretOfTheOldClockCover from './assets/covers/the-secret-of-the-old-clock.webp'
+import theDelugeCover from './assets/covers/the-deluge.webp'
+import withFireAndSwordCover from './assets/covers/with-fire-and-sword.webp'
 import pontoiseSnow960 from './assets/pontoise-snow-960.webp'
 import pontoiseSnow1600 from './assets/pontoise-snow-1600.webp'
 import sainteAdresse960 from './assets/sainte-adresse-960.webp'
@@ -52,6 +55,13 @@ export const DEMO_BOOK = {
   },
   nextChapter: 7,
 } as const
+
+// The other books in the laptop sidebar: real ones, with the covers from their Standard Ebooks editions.
+export const DEMO_SHELF = [
+  { title: 'With Fire and Sword', cover: withFireAndSwordCover },
+  { title: 'The Secret of the Old Clock', cover: secretOfTheOldClockCover },
+  { title: 'The Deluge', cover: theDelugeCover },
+] as const
 
 export type DemoCastMember = 'margaret' | 'celia' | 'ashby' | 'dowager'
 

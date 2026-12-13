@@ -22,7 +22,7 @@ export class Chapter {
   @Prop({ required: true, type: String, maxlength: CHAPTER_MARKER_MAX_LENGTH })
   marker: string;
 
-  // As said in "I finished …", such as "chapter 7" or "the prologue".
+  // As said in "I’ve finished …", such as "chapter 7" or "the prologue".
   @Prop({ required: true, type: String, maxlength: CHAPTER_NAME_MAX_LENGTH })
   name: string;
 
