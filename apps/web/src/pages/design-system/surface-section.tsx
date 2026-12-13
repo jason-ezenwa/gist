@@ -52,7 +52,7 @@ export function SurfaceSection() {
             <div className="flex h-14 items-center px-4 text-control-lg">Recap style</div>
           </Card>
         </Specimen>
-        <Specimen label="Dialog and tooltip">
+        <Specimen label='Dialog and tooltip. A dialog is a bottom sheet on phones and a dialog from md up; its buttons use size="overlay"'>
           <div className="flex flex-wrap items-center gap-3">
             <Dialog>
               <DialogTrigger asChild>
@@ -65,9 +65,11 @@ export function SurfaceSection() {
                 </DialogHeader>
                 <DialogFooter>
                   <DialogClose asChild>
-                    <Button>Cancel</Button>
+                    <Button size="overlay">Cancel</Button>
                   </DialogClose>
-                  <Button variant="destructive">Delete</Button>
+                  <Button variant="destructive" size="overlay">
+                    Delete
+                  </Button>
                 </DialogFooter>
               </DialogContent>
             </Dialog>

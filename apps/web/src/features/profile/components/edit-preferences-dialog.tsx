@@ -75,11 +75,11 @@ function EditPreferencesForm({ profile, onDone }: EditPreferencesFormProps) {
       />
       <DialogFooter>
         <DialogClose asChild>
-          <Button variant="secondary" size="lg">
+          <Button variant="secondary" size="overlay">
             Cancel
           </Button>
         </DialogClose>
-        <Button type="submit" variant="primary" size="lg" loading={save.isPending}>
+        <Button type="submit" variant="primary" size="overlay" loading={save.isPending}>
           Save
         </Button>
       </DialogFooter>
@@ -91,7 +91,7 @@ function EditPreferencesForm({ profile, onDone }: EditPreferencesFormProps) {
 export function EditPreferencesDialog({ profile, open, onOpenChange }: EditPreferencesDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg">
+      <DialogContent className="md:max-w-lg">
         <DialogHeader>
           <DialogTitle>Reading preferences</DialogTitle>
           <DialogDescription>Your next recap or chat uses these.</DialogDescription>

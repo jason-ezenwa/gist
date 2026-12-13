@@ -38,9 +38,9 @@ export function RemoveBookDialog({
         </DialogHeader>
         <DialogFooter>
           <DialogClose asChild>
-            <Button>Cancel</Button>
+            <Button size="overlay">Cancel</Button>
           </DialogClose>
-          <Button variant="destructive" loading={removeBook.isPending} onClick={remove}>
+          <Button variant="destructive" size="overlay" loading={removeBook.isPending} onClick={remove}>
             Remove
           </Button>
         </DialogFooter>
