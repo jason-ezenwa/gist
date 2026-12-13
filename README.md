@@ -4,7 +4,44 @@ Gist is a reading companion. Add the book you're reading, finish a chapter,
 and get a recap written by its cast, then talk the chapter through with Gist.
 No spoilers past where you are.
 
-A pnpm + Turborepo monorepo:
+<p>
+  <img src="docs/screenshots/landing/landing-laptop.png" alt="Gist's landing page on a laptop" width="560">
+  <img src="docs/screenshots/landing/landing-phone.png" alt="Gist's landing page on a phone" width="150">
+</p>
+
+## What's built, and what's coming
+
+Built:
+
+- Accounts with email verification, and an onboarding that asks what you read
+  and how you like your recaps (messy, thoughtful or brief), editable later on
+  the You page.
+- Adding a book: upload an EPUB or PDF, check the chapters Gist found, and it
+  joins your shelf with its cover.
+- The shelf and each book's page with its chapters.
+
+Coming next:
+
+- Recaps: when you finish a chapter, its characters recap it as their own
+  group chat, in the chapter's voice and your recap style.
+- Chapter chat: talk a chapter through with Gist, which only knows the book up
+  to where you are.
+
+## Engineering highlights
+
+- **Reading the book, not guessing it.** EPUBs are split from their own
+  structure and PDFs from their bookmarks. A PDF with no bookmarks gets one
+  small Claude call that finds where each section starts from page lines. The
+  AI never sees the whole book and never rewrites its text.
+- **Covers** come from the book itself, or from Open Library when it has none.
+- **Tested against real infrastructure**: server integration tests boot the
+  full Nest app on an in-memory MongoDB with the real migrations, web tests
+  mock only the network, and Playwright runs the whole stack with Anthropic
+  and Resend faked at the network layer.
+- **Built to run on free tiers**: usage caps, rate limits on sign-up and
+  uploads, and uploads that stay pending in R2 until a book is saved.
+
+## Repository layout
 
 | Workspace | What it is |
 | --- | --- |
@@ -123,7 +160,7 @@ Choices that shape how Gist runs, and where to change them.
 | Compaction | Claude summarises the history at 100,000 input tokens | `COMPACTION_TRIGGER_TOKENS` and `COMPACTION_INSTRUCTIONS` in `agent.constants.ts` |
 | Models | `claude-sonnet-5-5` at medium effort, up to 10 steps a turn | `AGENT_MODEL`, `AGENT_EFFORT`, `AGENT_MAX_STEPS` in `agent.constants.ts` |
 | Model disclosure | The agent may say it is built on Anthropic's technology only when asked | `AGENT_PERSONA` in `app-config.ts` |
-| Uploads | PDF, PNG or JPEG up to 5 MB, under `pending/` until committed, in Cloudflare R2 | `UPLOAD_PURPOSES` in `packages/contracts/src/uploads.ts`, [docs/r2-setup.md](docs/r2-setup.md) |
+| Uploads | Books as EPUB or PDF up to 50 MB; covers as JPEG, PNG or WebP up to 5 MB; under `pending/` until committed, in Cloudflare R2 | `UPLOAD_PURPOSES` in `packages/contracts/src/uploads.ts`, [docs/r2-setup.md](docs/r2-setup.md) |
 | Email | Resend, from `APP_CONFIG.email.from` (`EMAIL_FROM` overrides it); strict verification (no session until verified) | `apps/server/src/lib/email`, `apps/server/src/lib/auth.ts` |
 
 ## License
