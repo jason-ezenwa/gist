@@ -1,17 +1,33 @@
 import type { ChapterState } from '@/features/books/books.types'
+import pontoiseSnow960 from './assets/pontoise-snow-960.webp'
+import pontoiseSnow1600 from './assets/pontoise-snow-1600.webp'
+import sainteAdresse960 from './assets/sainte-adresse-960.webp'
+import sainteAdresse1600 from './assets/sainte-adresse-1600.webp'
 
 export const LANDING_COPY = {
   headline: 'Your book club,',
   headlineHighlight: 'in your pocket.',
   lede: 'Finish a chapter, get a recap from the cast, then talk it through. No spoilers.',
-  recapsHeading: 'Recaps written by the cast.',
-  closingHeading: 'What are you reading?',
-  closingAction: 'Add your first book',
 } as const
 
-export const HERO_STICKERS = { surprise: 'she did WHAT?', spoilers: 'no spoilers past ch. 7' } as const
+// The paintings behind the hero, in the order they cross-fade. Both are in the public domain.
+export const HERO_PAINTINGS = [
+  {
+    srcSet: `${sainteAdresse960} 960w, ${sainteAdresse1600} 1600w`,
+    src: sainteAdresse1600,
+    credit: 'Painting: Claude Monet, The Beach at Sainte-Adresse',
+  },
+  {
+    srcSet: `${pontoiseSnow960} 960w, ${pontoiseSnow1600} 1600w`,
+    src: pontoiseSnow1600,
+    credit: 'Painting: Camille Pissarro, The Rabbit Warren at Pontoise, Snow',
+  },
+] as const
 
-// The book page in the hero's phone.
+// The address shown in the browser frame around the laptop screen.
+export const DEMO_ADDRESS = 'gist.chukwuemelie.com'
+
+// The book page in the phone and on the laptop.
 export const DEMO_BOOK = {
   title: 'The Duchess Affair',
   chapters: [
@@ -37,27 +53,34 @@ export const DEMO_BOOK = {
   nextChapter: 7,
 } as const
 
-export type DemoCastMember = 'margaret' | 'celia' | 'dowager'
+export type DemoCastMember = 'margaret' | 'celia' | 'ashby' | 'dowager'
 
 export const DEMO_CAST: Record<DemoCastMember, { name: string; initial: string }> = {
   margaret: { name: 'Margaret', initial: 'M' },
   celia: { name: 'Celia', initial: 'C' },
+  ashby: { name: 'Lord Ashby', initial: 'A' },
   dowager: { name: 'The Dowager', initial: 'D' },
 }
 
-// The recap in the second phone: the cast's group chat for chapter 7.
+// The laptop book view: a chat about chapter 6 beside its recap.
+export const DEMO_CHAT = {
+  question: 'Did the Dowager set this up??',
+  answer: 'I think so. She moved Margaret’s name on the dance card in chapter 3, and she’s the only one smiling in this scene.',
+  followUp: { before: 'The question is ', highlight: 'why she wants Ashby embarrassed', after: '. Keep an eye on her.' },
+  placeholder: 'Ask about chapter 6',
+} as const
+
 export const DEMO_RECAP = {
-  heading: '7 · Letters, Unsent',
   messages: [
-    { kind: 'message', from: 'margaret', text: 'writing ashby a letter. purely to tell him how much i despise him' },
-    { kind: 'message', from: 'margaret', text: 'it is four pages' },
-    { kind: 'event', icon: 'fire', text: 'Margaret deleted 2 messages' },
-    { kind: 'message', from: 'celia', text: 'morning! found something on your desk' },
-    { kind: 'message', from: 'margaret', text: 'found WHAT' },
-    { kind: 'message', from: 'dowager', text: 'why does the study smell of smoke' },
-    { kind: 'event', icon: 'eye', text: 'Celia saved a message' },
+    { kind: 'message', from: 'margaret', text: 'it was ONE dance' },
+    { kind: 'message', from: 'celia', text: 'with the wrong brother. in front of everyone. while the orchestra stopped to watch.' },
+    { kind: 'message', from: 'ashby', text: 'I was standing right there' },
+    { kind: 'event', icon: 'eye', text: 'Lord Ashby left the ballroom' },
+    { kind: 'message', from: 'dowager', text: 'I have never been so delighted' },
+    { kind: 'message', from: 'margaret', text: 'grandmother did you PLAN this' },
+    { kind: 'event', icon: 'prohibit', text: 'The Dowager has left the chat' },
   ] satisfies (
     | { kind: 'message'; from: DemoCastMember; text: string }
-    | { kind: 'event'; icon: 'fire' | 'eye'; text: string }
+    | { kind: 'event'; icon: 'eye' | 'prohibit'; text: string }
   )[],
 } as const

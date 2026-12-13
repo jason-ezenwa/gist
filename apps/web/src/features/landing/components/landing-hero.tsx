@@ -1,54 +1,51 @@
 import { Link } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { PATHS } from '@/lib/auth/auth.constants'
-import { HERO_STICKERS, LANDING_COPY } from '../landing.constants'
+import { LANDING_COPY } from '../landing.constants'
+import { LandingHeader } from './landing-header'
+import { PaintedBackdrop, PaintingCredit } from './painted-backdrop'
 import { BookScreen } from './showcase/book-screen'
-import { ChatSticker } from './showcase/chat-sticker'
-import { LanternKeeperCover, SmallFiresCover } from './showcase/landing-covers'
+import { BrowserFrame } from './showcase/browser-frame'
+import { LaptopBookScreen } from './showcase/laptop-book-screen'
 import { PhoneFrame } from './showcase/phone-frame'
-import { ShowcasePanel } from './showcase/showcase-panel'
-import { TiltedCover } from './showcase/tilted-cover'
 
-// The headline straight under the top bar, then the book page in a phone, with covers behind it and the
-// group chat's stickers over it. From md everything is centred, with the panel below the text.
+// The header and headline over a painting, with the book page rising out of it: in a phone on phones, in a
+// browser window from md. The painting's bottom edge cuts the screen off.
 export function LandingHero() {
   return (
-    <section
-      aria-labelledby="landing-title"
-      className="flex flex-col md:items-center md:gap-14 md:pt-16 md:pb-24"
-    >
-      <div className="flex flex-col gap-4 px-6 pt-6 pb-8 md:max-w-200 md:items-center md:gap-6 md:p-0 md:text-center">
-        <h1 id="landing-title" className="text-hero">
-          {LANDING_COPY.headline}{' '}
-          {/* A block of its own lines, so the lime never reaches up into the line above. */}
-          <span className="mt-1 inline-block rounded-md bg-brand px-1.5 text-brand-foreground md:mt-1.5 md:rounded-lg md:px-2">
-            {LANDING_COPY.headlineHighlight}
-          </span>
-        </h1>
-        <p className="max-w-110 text-lede text-muted-foreground">{LANDING_COPY.lede}</p>
-        <div className="pt-2">
-          <Button asChild variant="primary" size="xl" className="w-full md:w-auto">
-            <Link to={PATHS.signUp}>Get started</Link>
-          </Button>
+    <>
+      <section
+        aria-labelledby="landing-title"
+        className="relative h-215 overflow-hidden md:h-245 lg:h-275 xl:h-295 md:[--browser-scale:0.46] [--phone-scale:0.78] lg:[--browser-scale:0.62] xl:[--browser-scale:0.76]"
+      >
+        <PaintedBackdrop />
+        <div className="relative mx-auto max-w-320 md:px-10">
+          <LandingHeader />
+          <div className="flex flex-col items-center gap-4 px-6 pt-6 text-center md:gap-6 md:px-0 md:pt-18">
+            <h1 id="landing-title" className="text-hero">
+              {LANDING_COPY.headline} <br />
+              <span className="rounded-md bg-brand box-decoration-clone px-1.5 text-brand-foreground md:rounded-xl md:px-2.5">
+                {LANDING_COPY.headlineHighlight}
+              </span>
+            </h1>
+            <p className="max-w-130 text-lede text-muted-foreground">{LANDING_COPY.lede}</p>
+            <div className="pt-2">
+              <Button asChild variant="primary" size="xl">
+                <Link to={PATHS.signUp}>Get started</Link>
+              </Button>
+            </div>
+          </div>
+          <PhoneFrame className="top-117 md:hidden">
+            <BookScreen />
+          </PhoneFrame>
+          <div className="flex justify-center pt-18 max-md:hidden">
+            <BrowserFrame>
+              <LaptopBookScreen />
+            </BrowserFrame>
+          </div>
         </div>
-      </div>
-      <ShowcasePanel tone="pebble" className="mx-4 h-125 [--phone-scale:0.62] md:mx-0 md:h-150 md:w-full md:[--phone-scale:0.72]">
-        <TiltedCover className="top-50 -left-7 w-30 -rotate-12 md:top-52.5 md:left-[calc(50%-270px)] md:w-37.5">
-          <LanternKeeperCover />
-        </TiltedCover>
-        <TiltedCover className="top-30 -right-7 w-30 rotate-10 md:top-32.5 md:right-[calc(50%-270px)] md:w-37.5">
-          <SmallFiresCover />
-        </TiltedCover>
-        <PhoneFrame className="top-10 md:top-18">
-          <BookScreen />
-        </PhoneFrame>
-        <ChatSticker tone="paper" className="top-95 left-4 -rotate-4 md:top-107.5 md:left-[calc(50%-254px)]">
-          {HERO_STICKERS.surprise}
-        </ChatSticker>
-        <ChatSticker tone="lime" className="top-110 right-4 rotate-3 md:top-125 md:right-[calc(50%-262px)]">
-          {HERO_STICKERS.spoilers}
-        </ChatSticker>
-      </ShowcasePanel>
-    </section>
+      </section>
+      <PaintingCredit />
+    </>
   )
 }
