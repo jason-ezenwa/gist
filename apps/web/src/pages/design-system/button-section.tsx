@@ -74,7 +74,7 @@ export function ButtonSection() {
         <Specimen label='size="icon-xl": a square beside an xl button, such as Reading now’s chat button. 48px on phones, 44px from md up'>
           <div className="flex w-80 max-w-full gap-2">
             <Button variant="primary" size="xl" className="flex-1">
-              I finished chapter 7
+              I’ve finished chapter 7
             </Button>
             <Button size="icon-xl" aria-label="Chat about this book">
               <ChatCircleIcon />

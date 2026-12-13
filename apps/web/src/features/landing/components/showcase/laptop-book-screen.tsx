@@ -12,15 +12,11 @@ import { ThumbsUpIcon } from '@phosphor-icons/react/dist/csr/ThumbsUp'
 import { NAV_ITEMS } from '@gist/contracts'
 import { NAV_ICON_COMPONENTS } from '@/components/app-frame/app-frame.constants'
 import { PATHS } from '@/lib/auth/auth.constants'
-import { DEMO_BOOK, DEMO_CAST, DEMO_CHAT, DEMO_RECAP, type DemoCastMember } from '../../landing.constants'
+import { DEMO_BOOK, DEMO_CAST, DEMO_CHAT, DEMO_RECAP, DEMO_SHELF, type DemoCastMember } from '../../landing.constants'
 import { CastAvatar } from './cast-avatar'
-import { DuchessAffairCover, LanternKeeperCover } from './landing-covers'
+import { DuchessAffairCover } from './landing-covers'
 
 const LAPTOP_NAV_ITEMS = NAV_ITEMS.filter((item) => item.path !== PATHS.profile)
-const SHELF_BOOKS = [
-  { title: DEMO_BOOK.title, Cover: DuchessAffairCover, readingNow: true },
-  { title: 'The Lantern Keeper', Cover: LanternKeeperCover, readingNow: false },
-]
 const EVENT_ICONS = { eye: EyeIcon, prohibit: ProhibitIcon }
 
 // The laptop book view, drawn at 1440 × 900: the sidebar, then the chat about chapter 6 beside its recap.
@@ -53,13 +49,17 @@ export function LaptopBookScreen() {
         </div>
         <div className="flex flex-col gap-1">
           <p className="px-2.5 text-small-strong text-muted-foreground">Your books</p>
-          {SHELF_BOOKS.map(({ title, Cover, readingNow }) => (
+          <span className="flex h-10 items-center gap-2.5 rounded-md px-2.5 text-ui-strong">
+            <span className="w-4.5 shrink-0 overflow-hidden rounded-xs shadow-cover">
+              <DuchessAffairCover />
+            </span>
+            <span className="truncate">{DEMO_BOOK.title}</span>
+            <span className="ml-auto size-1.5 shrink-0 rounded-full bg-brand ring-1 ring-foreground" />
+          </span>
+          {DEMO_SHELF.map(({ title, cover }) => (
             <span key={title} className="flex h-10 items-center gap-2.5 rounded-md px-2.5 text-ui-strong">
-              <span className="w-4.5 shrink-0 overflow-hidden rounded-xs shadow-cover">
-                <Cover />
-              </span>
+              <img src={cover} alt="" className="block aspect-2/3 w-4.5 shrink-0 rounded-xs object-cover shadow-cover" />
               <span className="truncate">{title}</span>
-              {readingNow ? <span className="ml-auto size-1.5 shrink-0 rounded-full bg-brand ring-1 ring-foreground" /> : null}
             </span>
           ))}
         </div>
@@ -82,7 +82,7 @@ export function LaptopBookScreen() {
           <span className="ml-auto flex items-center gap-2">
             <NotePencilIcon className="m-1.5 size-4.5" />
             <span className="flex h-8 items-center rounded-md bg-primary px-3 text-ui-strong text-primary-foreground">
-              I finished chapter {DEMO_BOOK.nextChapter}
+              I’ve finished chapter {DEMO_BOOK.nextChapter}
             </span>
             <DotsThreeIcon weight="bold" className="m-1.5 size-4.5" />
           </span>

@@ -5,7 +5,7 @@ import { ChapterCircle } from '@/features/books/book/components/chapter-circle'
 import { DEMO_BOOK } from '../../landing.constants'
 import { PhoneAction, PhoneScreen } from './phone-screen'
 
-// The book page, mid-book: chapter circles, the last chapter's recap, and "I finished chapter 7".
+// The book page, mid-book: chapter circles, the last chapter's recap, and "I’ve finished chapter 7".
 export function BookScreen() {
   const { lastRecap } = DEMO_BOOK
 
@@ -46,7 +46,7 @@ export function BookScreen() {
           </span>
         </div>
         <div className="px-6">
-          <PhoneAction>{`I finished chapter ${DEMO_BOOK.nextChapter}`}</PhoneAction>
+          <PhoneAction>{`I’ve finished chapter ${DEMO_BOOK.nextChapter}`}</PhoneAction>
         </div>
       </div>
     </PhoneScreen>
