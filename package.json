@@ -9,8 +9,6 @@
     "test": "turbo run test",
     "lint": "turbo run lint",
     "test:integration": "turbo run test:integration",
-    "init-app": "node scripts/init-app/index.mjs",
-    "test:scripts": "node --test \"scripts/**/*.test.mjs\"",
     "test:e2e": "pnpm --filter e2e test:e2e"
   },
   "devDependencies": {
