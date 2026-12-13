@@ -7,7 +7,7 @@ import sainteAdresse1600 from './assets/sainte-adresse-1600.webp'
 export const LANDING_COPY = {
   headline: 'Your book club,',
   headlineHighlight: 'in your pocket.',
-  lede: 'Finish a chapter, get a recap from the cast, then talk it through. No spoilers.',
+  lede: 'Read along, get recaps from the cast, then talk it through. No spoilers.',
 } as const
 
 // The paintings behind the hero, in the order they cross-fade. Both are in the public domain.

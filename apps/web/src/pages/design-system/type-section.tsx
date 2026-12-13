@@ -3,7 +3,7 @@ import { Section, Specimen } from './section.tsx'
 
 const roles = [
   { role: 'text-hero', spec: '44 / 56 · -3.5% → 76 / 96 · -4.5% from md · 600 · landing page only', sample: 'Your book club, in your pocket.' },
-  { role: 'text-lede', spec: '17 / 26 → 20 / 30 from md · landing page', sample: 'Finish a chapter, get a recap from the cast, then talk it through.' },
+  { role: 'text-lede', spec: '17 / 26 → 20 / 30 from md · landing page', sample: 'Read along, get recaps from the cast, then talk it through.' },
   { role: 'text-title', spec: '26 / 32 · 600 · -2% · single-action screens', sample: 'New session' },
   { role: 'text-subtitle', spec: '18 / 24 · 600 · -2% · a second heading on a single-action screen', sample: '…and I like my recaps' },
   { role: 'text-name', spec: '22 / 28 · 500 · -2% · the reader’s name on the You page, and its large avatar', sample: 'Ada Obi' },
