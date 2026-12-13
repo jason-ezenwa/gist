@@ -13,7 +13,7 @@ export function ButtonSection() {
   return (
     <Section
       title="Button"
-      description="Primary appears at most once per view and never has an icon. Secondary and ghost lead with an icon that names the action. Navigation always ends with a trailing arrow."
+      description="Primary appears at most once per view and never has an icon. Secondary and ghost lead with an icon that names the action. Navigation always ends with a trailing arrow. Corners follow height: 14px at 48px, 10px at 44px, 7px at 40px and below."
     >
       <div className="flex flex-col gap-6">
         {variants.map((variant) => (

@@ -108,7 +108,7 @@ function FileDrop({
         <>
           <BookOpenIcon className="size-14 text-foreground" aria-hidden="true" />
           <span className="text-doc-title">{title}</span>
-          <span className={cn(buttonVariants({ variant: "secondary", size: "touch" }), "rounded-xl px-5 text-reading-strong")}>Browse files</span>
+          <span className={cn(buttonVariants({ variant: "secondary", size: "touch" }), "px-5 text-reading-strong")}>Browse files</span>
         </>
       ) : (
         <>
