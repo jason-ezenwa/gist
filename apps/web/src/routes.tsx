@@ -53,7 +53,7 @@ export const routes: RouteObject[] = [
           { path: PATHS.session, Component: SessionPage },
         ],
       },
-      // No loader, so the page shows even while the API wakes up.
+      // No loader: the landing page shows to everyone, even while the API wakes up.
       { path: PATHS.landing, Component: LandingPage },
       { path: PATHS.onboarding, loader: sequence(requireSession, requireNoProfile), Component: OnboardingPage },
       { path: PATHS.signIn, loader: requireNoSession, Component: SignInPage },
