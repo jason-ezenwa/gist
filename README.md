@@ -1,28 +1,10 @@
 # Gist
 
-Gist is a reading companion: your book club, in your pocket. Add the book
-you're reading, read along, get recaps from the cast, then talk each chapter
-through with Gist. No spoilers past where you are.
+Gist is a reading companion: your book club, in your pocket. Read along, get
+recaps from the cast, then talk it through with Gist. No spoilers past where
+you are.
 
 ![Gist's landing page](docs/screenshots/landing/landing-desktop.jpg)
-
-## What's built, and what's coming
-
-Built:
-
-- Accounts with email verification, and an onboarding that asks what you read
-  and how you like your recaps (messy, thoughtful or brief), editable later on
-  the You page.
-- Adding a book: upload an EPUB or PDF, check the chapters Gist found, and it
-  joins your shelf with its cover.
-- The shelf and each book's page with its chapters.
-
-Coming next:
-
-- Recaps: when you finish a chapter, its characters recap it as their own
-  group chat, in the chapter's voice and your recap style.
-- Chapter chat: talk a chapter through with Gist, which only knows the book up
-  to where you are.
 
 ## Repository layout
 
