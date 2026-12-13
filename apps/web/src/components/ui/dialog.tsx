@@ -59,7 +59,9 @@ function DialogContent({
       <DialogPrimitive.Content
         data-slot="dialog-content"
         className={cn(
-          "fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-lg bg-popover p-4 text-ui text-popover-foreground shadow-sheet duration-100 outline-none sm:max-w-sm data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
+          // Phones: a bottom sheet. From md up: a dialog in the middle of the screen.
+          "fixed inset-x-0 bottom-0 z-50 grid max-h-[calc(100svh-2rem)] w-full gap-6 overflow-y-auto rounded-t-3xl bg-popover px-6 pt-6 pb-[max(2rem,env(safe-area-inset-bottom))] text-ui text-popover-foreground shadow-sheet duration-200 outline-none data-open:animate-in data-open:slide-in-from-bottom data-closed:animate-out data-closed:slide-out-to-bottom",
+          "md:inset-x-auto md:bottom-auto md:top-1/2 md:left-1/2 md:max-w-sm md:-translate-x-1/2 md:-translate-y-1/2 md:gap-4 md:rounded-lg md:p-4 md:duration-100 md:data-open:fade-in-0 md:data-open:zoom-in-95 md:data-open:slide-in-from-bottom-0 md:data-closed:fade-out-0 md:data-closed:zoom-out-95 md:data-closed:slide-out-to-bottom-0",
           className
         )}
         {...props}
@@ -104,7 +106,8 @@ function DialogFooter({
     <div
       data-slot="dialog-footer"
       className={cn(
-        "-mx-4 -mb-4 flex flex-col-reverse gap-2 rounded-b-lg border-t bg-panel p-3 sm:flex-row sm:justify-end",
+        // Stacked full-width buttons in a phone sheet, a right-aligned row in a laptop dialog.
+        "flex flex-col-reverse gap-2 md:-mx-4 md:-mb-4 md:flex-row md:justify-end md:rounded-b-lg md:border-t md:bg-panel md:p-3",
         className
       )}
       {...props}
@@ -112,7 +115,7 @@ function DialogFooter({
       {children}
       {showCloseButton && (
         <DialogPrimitive.Close asChild>
-          <Button>Close</Button>
+          <Button size="overlay">Close</Button>
         </DialogPrimitive.Close>
       )}
     </div>

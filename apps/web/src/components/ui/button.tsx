@@ -28,6 +28,9 @@ const buttonVariants = cva(
         // 44px tap target on phones.
         touch: "h-11 gap-1.5 px-3 md:h-control",
         xl: "h-12 gap-2 px-5 text-reading-strong md:h-11",
+        // Buttons in an overlay: 48px in a phone's bottom sheet, 36px (lg) in a laptop dialog.
+        overlay:
+          "h-12 gap-2 px-5 text-reading-strong md:h-control-lg md:px-3.5 md:text-ui-strong",
         icon: "size-control",
         "icon-sm": "size-control-sm [&_svg:not([class*='size-'])]:size-3.5",
         "icon-lg": "size-control-lg",

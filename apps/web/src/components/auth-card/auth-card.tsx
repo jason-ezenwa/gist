@@ -18,7 +18,7 @@ export function AuthCard({ title, description, submitLabel, submitting, onSubmit
         <div className="px-5 py-6 sm:px-10">{children}</div>
         <div className="mt-auto flex flex-col-reverse items-center gap-3 border-t border-border-soft px-4 pt-3 pb-5 sm:flex-row sm:justify-between sm:px-10 sm:py-4">
           {alternative}
-          <Button type="submit" variant="primary" size="lg" loading={submitting} className="w-full sm:w-auto">
+          <Button type="submit" variant="primary" size="xl" loading={submitting} className="w-full sm:w-auto">
             {submitLabel}
           </Button>
         </div>

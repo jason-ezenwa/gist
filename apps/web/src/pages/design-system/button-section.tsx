@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button'
 import { Section, Specimen } from './section.tsx'
 
 const variants = ['primary', 'secondary', 'ghost', 'destructive', 'link', 'brand'] as const
-const sizes = ['sm', 'default', 'touch', 'lg', 'xl'] as const
+const sizes = ['sm', 'default', 'touch', 'lg', 'xl', 'overlay'] as const
 const iconSizes = ['icon-sm', 'icon', 'icon-lg', 'icon-touch', 'icon-float'] as const
 
 export function ButtonSection() {
@@ -66,7 +66,7 @@ export function ButtonSection() {
         </Specimen>
         <Specimen label="On phones, the one button that submits a focused form (sign in, onboarding) goes full width">
           <div className="flex w-80 max-w-full flex-col">
-            <Button variant="primary" size="lg" className="w-full">
+            <Button variant="primary" size="xl" className="w-full">
               Sign in
             </Button>
           </div>
@@ -78,6 +78,14 @@ export function ButtonSection() {
             </Button>
             <Button size="icon-xl" aria-label="Chat about this book">
               <ChatCircleIcon />
+            </Button>
+          </div>
+        </Specimen>
+        <Specimen label='size="overlay": buttons in a sheet or dialog. 48px in a phone bottom sheet, 36px in a laptop dialog'>
+          <div className="flex w-80 max-w-full flex-col-reverse gap-2 md:flex-row md:justify-end">
+            <Button size="overlay">Cancel</Button>
+            <Button variant="primary" size="overlay">
+              Save
             </Button>
           </div>
         </Specimen>
