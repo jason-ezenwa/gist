@@ -20,7 +20,8 @@ export function LandingHero() {
       <div className="flex flex-col gap-4 px-6 pt-6 pb-8 md:gap-6 md:p-0">
         <h1 id="landing-title" className="text-hero">
           {LANDING_COPY.headline}{' '}
-          <span className="rounded-md bg-brand box-decoration-clone px-1.5 text-brand-foreground md:rounded-lg md:px-2">
+          {/* A block of its own lines, so the lime never reaches up into the line above. */}
+          <span className="mt-1 inline-block rounded-md bg-brand px-1.5 text-brand-foreground md:mt-1.5 md:rounded-lg md:px-2">
             {LANDING_COPY.headlineHighlight}
           </span>
         </h1>
