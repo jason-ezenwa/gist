@@ -15,6 +15,9 @@ const buttonVariants = cva(
           "bg-secondary text-secondary-foreground hover:bg-secondary-hover aria-expanded:bg-secondary-hover",
         ghost:
           "text-muted-foreground hover:bg-accent hover:text-accent-foreground aria-expanded:bg-accent aria-expanded:text-accent-foreground",
+        // A ghost button in ink, for a top bar's one text link, such as the landing page's Sign in.
+        "ghost-ink":
+          "text-foreground hover:bg-accent aria-expanded:bg-accent",
         destructive:
           "border-border bg-secondary text-destructive-ink hover:border-destructive hover:bg-destructive-tint",
         link: "text-foreground underline underline-offset-3 hover:text-primary",
