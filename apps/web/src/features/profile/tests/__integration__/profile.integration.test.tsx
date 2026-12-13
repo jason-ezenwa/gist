@@ -37,13 +37,12 @@ describe('Profile (integration)', () => {
     expect(router.state.location.pathname).toBe('/onboarding')
   })
 
-  it('shows who is signed in, their recap style and both reading preferences', async () => {
+  it('shows who is signed in and both reading preferences', async () => {
     const preferences = await openPreferences()
 
     const account = within(await screen.findByRole('region', { name: 'Ada Obi' }))
     expect(account.getByRole('heading', { name: 'Ada Obi' })).toBeInTheDocument()
     expect(account.getByText('ada@example.com')).toBeInTheDocument()
-    expect(account.getByText('Messy recaps')).toBeInTheDocument()
 
     expect(await preferences.findByRole('button', { name: /Genres\s*Romance, Mysteries/ })).toBeInTheDocument()
     expect(preferences.getByRole('button', { name: /Recap style\s*Messy/ })).toBeInTheDocument()

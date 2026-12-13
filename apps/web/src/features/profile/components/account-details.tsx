@@ -1,17 +1,13 @@
-import { recapStyleLabel } from '@gist/contracts'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
-import { Badge } from '@/components/ui/badge'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useCurrentUser } from '@/hooks/use-current-user'
 import { getInitials } from '@/lib/get-initials'
 import { ACCOUNT_NAME_ID } from '../profile.constants'
-import { useProfile } from '../use-profile'
 
-// The top of the You page: who is signed in, the account's email, and the recap style they read with.
+// The top of the You page: who is signed in and the account's email.
 export function AccountDetails() {
   const { data: user, isPending, isError } = useCurrentUser()
-  const { data: profile } = useProfile()
 
   if (isPending) return <Skeleton className="h-16 w-full max-w-72" />
 
@@ -33,7 +29,6 @@ export function AccountDetails() {
           {user.name}
         </h2>
         <p className="max-w-full text-small wrap-anywhere text-muted-foreground">{user.email}</p>
-        {profile ? <Badge variant="tag">{recapStyleLabel(profile.recapStyle)} recaps</Badge> : null}
       </div>
     </section>
   )
