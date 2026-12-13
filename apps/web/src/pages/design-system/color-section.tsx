@@ -47,6 +47,13 @@ const palettes = [
     ],
   },
   {
+    name: 'Landing page: the panels behind its phones',
+    steps: [
+      { name: 'showcase', swatch: 'bg-showcase' },
+      { name: 'showcase-warm (peach-soft)', swatch: 'bg-showcase-warm' },
+    ],
+  },
+  {
     name: 'Status',
     steps: [{ name: 'ochre-dark', swatch: 'bg-(--ochre-dark)' }],
   },

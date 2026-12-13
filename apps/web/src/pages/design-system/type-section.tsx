@@ -2,9 +2,10 @@ import { APP_CONFIG } from '@gist/contracts'
 import { Section, Specimen } from './section.tsx'
 
 const roles = [
-  { role: 'text-hero', spec: '34 / 36 · -3% → 60 from md → 76 from xl · 600 · -4% · landing page only', sample: `${APP_CONFIG.tagline}.` },
-  { role: 'text-lede', spec: '16 / 24 → 18 / 28 from md · landing page', sample: 'An agent that works through it with you.' },
-  { role: 'text-section', spec: '22 / 28 → 24 / 30 from md · 500 · -2% · landing page', sample: 'Start your first session.' },
+  { role: 'text-hero', spec: '44 / 48 · -3.5% → 64 / 68 · -4% from md · 600 · landing page only', sample: 'Your book club, in your pocket.' },
+  { role: 'text-lede', spec: '17 / 26 → 19 / 30 from md · landing page', sample: 'Finish a chapter, get a recap from the cast, then talk it through.' },
+  { role: 'text-section', spec: '30 / 36 · -3% → 44 / 50 · -3.5% from md · 600 · landing page', sample: 'Recaps written by the cast.' },
+  { role: 'text-sticker', spec: '15 / 22 → 17 from md · 500 · landing page chat stickers', sample: 'she did WHAT?' },
   { role: 'text-title', spec: '26 / 32 · 600 · -2% · single-action screens', sample: 'New session' },
   { role: 'text-subtitle', spec: '18 / 24 · 600 · -2% · a second heading on a single-action screen', sample: '…and I like my recaps' },
   { role: 'text-name', spec: '22 / 28 · 500 · -2% · the reader’s name on the You page, and its large avatar', sample: 'Ada Obi' },

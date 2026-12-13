@@ -1,31 +1,53 @@
-import { APP_CONFIG } from '@gist/contracts'
 import { Link } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { PATHS } from '@/lib/auth/auth.constants'
+import { HERO_STICKERS, LANDING_COPY } from '../landing.constants'
+import { BookScreen } from './showcase/book-screen'
+import { ChatSticker } from './showcase/chat-sticker'
+import { LanternKeeperCover, SmallFiresCover } from './showcase/landing-covers'
+import { PhoneFrame } from './showcase/phone-frame'
+import { ShowcasePanel } from './showcase/showcase-panel'
+import { TiltedCover } from './showcase/tilted-cover'
 
-// A placeholder hero: say what your agent does here.
+// The headline straight under the top bar, then the book page in a phone, with covers behind it and the
+// group chat's stickers over it. Side by side from md.
 export function LandingHero() {
   return (
     <section
       aria-labelledby="landing-title"
-      className="flex w-full max-w-300 flex-col gap-4.5 px-5 pt-10 md:gap-6 md:px-6 md:pt-24"
+      className="flex flex-col md:grid md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:items-center md:gap-16 md:pt-12 md:pb-24"
     >
-      <h1 id="landing-title" className="max-w-190 text-hero">
-        {APP_CONFIG.tagline}.
-      </h1>
-      <div className="flex flex-col gap-6 md:flex-row md:flex-wrap md:items-end md:justify-between md:gap-12">
-        <p className="max-w-125 text-lede text-muted-foreground">
-          {APP_CONFIG.agent.name} works through it with you, and keeps what matters beside the chat.
-        </p>
-        <div className="flex flex-row flex-wrap gap-2 md:gap-2.5">
-          <Button asChild variant="primary" size="xl">
+      <div className="flex flex-col gap-4 px-6 pt-6 pb-8 md:gap-6 md:p-0">
+        <h1 id="landing-title" className="text-hero">
+          {LANDING_COPY.headline}{' '}
+          <span className="rounded-md bg-brand box-decoration-clone px-1.5 text-brand-foreground md:rounded-lg md:px-2">
+            {LANDING_COPY.headlineHighlight}
+          </span>
+        </h1>
+        <p className="max-w-110 text-lede text-muted-foreground">{LANDING_COPY.lede}</p>
+        <div className="pt-2">
+          <Button asChild variant="primary" size="xl" className="w-full md:w-auto">
             <Link to={PATHS.signUp}>Get started</Link>
-          </Button>
-          <Button asChild variant="secondary" size="xl">
-            <Link to={PATHS.signIn}>Sign in</Link>
           </Button>
         </div>
       </div>
+      <ShowcasePanel tone="pebble" className="mx-4 h-125 [--phone-scale:0.62] md:mx-0 md:h-150 md:[--phone-scale:0.72]">
+        <TiltedCover className="top-50 -left-7 w-30 -rotate-12 md:top-52.5 md:left-10 md:w-37.5">
+          <LanternKeeperCover />
+        </TiltedCover>
+        <TiltedCover className="top-30 -right-7 w-30 rotate-10 md:top-32.5 md:right-10 md:w-37.5">
+          <SmallFiresCover />
+        </TiltedCover>
+        <PhoneFrame className="top-10 md:top-18">
+          <BookScreen />
+        </PhoneFrame>
+        <ChatSticker tone="paper" className="top-95 left-4 -rotate-4 md:top-107.5 md:left-14">
+          {HERO_STICKERS.surprise}
+        </ChatSticker>
+        <ChatSticker tone="lime" className="top-110 right-4 rotate-3 md:top-125 md:right-12">
+          {HERO_STICKERS.spoilers}
+        </ChatSticker>
+      </ShowcasePanel>
     </section>
   )
 }
