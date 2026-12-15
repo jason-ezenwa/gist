@@ -112,6 +112,34 @@ describe('Finishing a chapter (integration)', () => {
     expect(screen.getByRole('button', { name: 'Join the chat' })).toBeEnabled()
   })
 
+  it('keeps naming the tapped chapter until its recap opens', async () => {
+    signInAs()
+    let book = bookMidway()
+    server.use(http.get(apiUrl(`/api/books/${BOOK_ID}`), () => HttpResponse.json(book)))
+
+    server.use(
+      http.patch(apiUrl(`/api/books/${BOOK_ID}/chapters/chapter-3`), () => {
+        // Once chapter 3 is finished, the book's next chapter is 4.
+        book = { ...book, nextChapter: { marker: '4', name: 'chapter 4' } }
+        return HttpResponse.json({ chapter: finished(3, '3', 'chapter 3', 'Letters, Unsent', 'writing'), recap: { status: 'writing' } })
+      }),
+    )
+
+    serveRecap('chapter-3', { status: 'writing' })
+    const router = renderRoute(BOOK_PATH)
+    const labels = new Set<string>()
+    const observer = new MutationObserver(() => {
+      for (const button of document.querySelectorAll('button')) if (button.textContent?.startsWith('I’ve finished')) labels.add(button.textContent)
+    })
+    observer.observe(document.body, { subtree: true, childList: true, characterData: true })
+
+    await userEvent.click(await screen.findByRole('button', { name: 'I’ve finished chapter 3' }))
+    await waitFor(() => expect(router.state.location.pathname).toBe(recapPath('chapter-3')))
+    observer.disconnect()
+
+    expect([...labels]).toEqual(['I’ve finished chapter 3'])
+  })
+
   it('says so when the chapter was already finished elsewhere', async () => {
     signInAs()
     serveBook()
