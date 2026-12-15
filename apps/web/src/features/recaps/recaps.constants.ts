@@ -1,6 +1,6 @@
-// By cast position: the most prominent character first. Everyone after the third is white,
-// which keeps the lime to one avatar.
-export const CAST_TONES = ['beige', 'ink', 'lime', 'white'] as const
+// By cast position: the most prominent character first. Everyone after the third is card,
+// which keeps brand (lime) to one avatar.
+export const CAST_TONES = ['secondary', 'primary', 'brand', 'card'] as const
 
 // Words skipped for a name's initial, so "The Dowager" is D and "Lord Ashby" is A.
 export const NAME_PREFIXES: ReadonlySet<string> = new Set([

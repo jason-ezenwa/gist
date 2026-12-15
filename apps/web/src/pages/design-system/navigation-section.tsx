@@ -34,24 +34,24 @@ export function NavigationSection() {
             </Avatar>
           </div>
         </Specimen>
-        <Specimen label='Avatar tone: a recap cast by position, tone="beige", "ink", "lime" (one only), then "white"; AvatarGroup overlaps them'>
+        <Specimen label='Avatar tone: a recap cast by position, tone="secondary", "primary", "brand" (one only), then "card"; AvatarGroup overlaps them'>
           <div className="flex flex-col gap-3">
             <div className="flex items-center gap-3">
               <Avatar>
-                <AvatarFallback tone="beige">M</AvatarFallback>
+                <AvatarFallback tone="secondary">M</AvatarFallback>
               </Avatar>
               <Avatar>
-                <AvatarFallback tone="ink">C</AvatarFallback>
+                <AvatarFallback tone="primary">C</AvatarFallback>
               </Avatar>
               <Avatar>
-                <AvatarFallback tone="lime">D</AvatarFallback>
+                <AvatarFallback tone="brand">D</AvatarFallback>
               </Avatar>
               <Avatar>
-                <AvatarFallback tone="white">A</AvatarFallback>
+                <AvatarFallback tone="card">A</AvatarFallback>
               </Avatar>
             </div>
             <AvatarGroup>
-              {(['beige', 'ink', 'lime', 'white'] as const).map((tone, index) => (
+              {(['secondary', 'primary', 'brand', 'card'] as const).map((tone, index) => (
                 <Avatar key={tone} size="sm">
                   <AvatarFallback tone={tone}>{'MCDA'[index]}</AvatarFallback>
                 </Avatar>

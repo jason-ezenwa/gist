@@ -207,10 +207,10 @@ describe('Recap page (integration)', () => {
     const tones = [...cast.querySelectorAll('[data-slot=avatar-fallback]')].map((avatar) => [avatar.textContent, avatar.getAttribute('data-tone')])
 
     expect(tones).toEqual([
-      ['M', 'beige'],
-      ['C', 'ink'],
-      ['D', 'lime'],
-      ['A', 'white'],
+      ['M', 'secondary'],
+      ['C', 'primary'],
+      ['D', 'brand'],
+      ['A', 'card'],
     ])
 
     expect(screen.getByRole('button', { name: 'Join the chat' })).toBeEnabled()

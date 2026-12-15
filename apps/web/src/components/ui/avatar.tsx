@@ -24,17 +24,17 @@ function Avatar({
   )
 }
 
-// tone colours a recap character by their place in the cast: beige, ink, lime (only one), then white.
+// tone colours a recap character by their place in the cast: secondary, primary, brand (only one), then card.
 const avatarFallbackVariants = cva(
   "flex size-full items-center justify-center rounded-full text-foreground text-ui-strong group-data-[size=sm]/avatar:text-doc-caps group-data-[size=xl]/avatar:text-name",
   {
     variants: {
       tone: {
         default: "bg-muted",
-        beige: "bg-secondary text-secondary-foreground",
-        ink: "bg-primary text-primary-foreground",
-        lime: "bg-brand text-brand-foreground",
-        white: "bg-card ring-1 ring-border ring-inset",
+        secondary: "bg-secondary text-secondary-foreground",
+        primary: "bg-primary text-primary-foreground",
+        brand: "bg-brand text-brand-foreground",
+        card: "bg-card ring-1 ring-border ring-inset",
       },
     },
     defaultVariants: {

@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { castInitial, castTone, chapterDisplayName, recapTitle } from './recaps.utils'
 
 describe('castTone', () => {
-  it('colours the cast by position: beige, ink, lime, then white for everyone after', () => {
-    expect([0, 1, 2, 3, 4, 9].map(castTone)).toEqual(['beige', 'ink', 'lime', 'white', 'white', 'white'])
+  it('colours the cast by position: secondary, primary, brand, then card for everyone after', () => {
+    expect([0, 1, 2, 3, 4, 9].map(castTone)).toEqual(['secondary', 'primary', 'brand', 'card', 'card', 'card'])
   })
 })
 
