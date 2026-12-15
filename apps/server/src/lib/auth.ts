@@ -10,6 +10,7 @@ import {
   PASSWORD_MIN_LENGTH,
   USERS_COLLECTION,
 } from './auth.constants';
+import { refuseUninvitedSignUp } from './beta-invites/invite-guard';
 import { AUTH_RATE_LIMIT_RULES } from './auth-rate-limit.constants';
 import { RESOLVED_CLIENT_IP_HEADER } from './client-ip/client-ip.constants';
 import { DATABASE_NAME, getMongoUri } from './database';
@@ -78,6 +79,7 @@ async function verifyEmailOnPasswordReset({
 
 const client = new MongoClient(getMongoUri());
 const db = client.db(DATABASE_NAME);
+const refuseUninvited = refuseUninvitedSignUp(db);
 
 export const auth = betterAuth({
   baseURL: process.env.BETTER_AUTH_URL || 'http://localhost:3000',
@@ -115,7 +117,10 @@ export const auth = betterAuth({
     ipAddress: { ipAddressHeaders: [RESOLVED_CLIENT_IP_HEADER] },
   },
   hooks: {
-    before: createAuthMiddleware(async (ctx) => checkUserNameBeforeSaving(ctx)),
+    before: createAuthMiddleware(async (ctx) => {
+      await refuseUninvited(ctx);
+      return checkUserNameBeforeSaving(ctx);
+    }),
   },
   user: {
     modelName: USERS_COLLECTION,

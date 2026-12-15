@@ -24,3 +24,7 @@ The seed creates one user you can sign in with on the web app:
 
 - Email: `demo@app.test`
 - Password: `demo-password-123`
+
+## Beta invites
+
+Sign-up only takes invited emails. Invite one with `pnpm invite add <email> --name <first name>` (`list` and `remove` too). The seed invites the demo account.

@@ -4,6 +4,7 @@ import request from 'supertest';
 import {
   afterAll,
   beforeAll,
+  beforeEach,
   describe,
   expect,
   it,
@@ -13,6 +14,7 @@ import { createTestApp } from '../../../test/integration/create-test-app';
 import { getTestDatabase } from '../../../test/integration/database';
 import { fakeResend } from '../../../test/integration/fake-resend';
 import {
+  inviteToBeta,
   signUp,
   TEST_ORIGIN,
   TEST_PASSWORD,
@@ -29,6 +31,9 @@ describe('Password reset (integration)', () => {
     app = await createTestApp();
   });
 
+  beforeEach(async () => {
+    await inviteToBeta(EMAIL);
+  });
 
   afterAll(async () => {
     await app.close();

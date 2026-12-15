@@ -1,9 +1,10 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { INVALID_NAME_CODE, USER_NAME_INVALID_MESSAGE } from '@gist/contracts'
+import { INVALID_NAME_CODE, NOT_INVITED_CODE, USER_NAME_INVALID_MESSAGE } from '@gist/contracts'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
-import { Link, useNavigate } from 'react-router'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 import { AuthCard } from '@/components/auth-card/auth-card'
+import { NotInvitedAlert } from '@/components/auth-card/not-invited-alert'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
@@ -16,6 +17,8 @@ import type { SignUpProblem, SignUpValues } from '@/lib/auth/auth.types'
 
 export function SignUpPage() {
   const navigate = useNavigate()
+  // An invite email's link fills in the invited email and first name.
+  const [searchParams] = useSearchParams()
   const [problem, setProblem] = useState<SignUpProblem | null>(null)
 
   const {
@@ -26,8 +29,8 @@ export function SignUpPage() {
   } = useForm<SignUpValues>({
     resolver: zodResolver(signUpSchema),
     defaultValues: {
-      name: '',
-      email: '',
+      name: searchParams.get('name') ?? '',
+      email: searchParams.get('email') ?? '',
       password: '',
       confirmPassword: '',
     },
@@ -48,6 +51,11 @@ export function SignUpPage() {
       return
     }
 
+    if (error?.code === NOT_INVITED_CODE) {
+      setProblem({ kind: 'not-invited' })
+      return
+    }
+
     if (error) {
       setProblem({
         kind: 'error',
@@ -63,7 +71,7 @@ export function SignUpPage() {
   return (
     <AuthCard
       title="Create an account"
-      description="Upload a book, get chapter recaps, and talk through what you're reading."
+      description="Gist is in private beta. Sign up with the email your invite was sent to."
       submitLabel="Create account"
       submitting={isSubmitting}
       onSubmit={handleSubmit(onSubmit)}
@@ -77,6 +85,7 @@ export function SignUpPage() {
       }
     >
       <FieldGroup>
+        {problem?.kind === 'not-invited' ? <NotInvitedAlert /> : null}
         {problem?.kind === 'error' ? (
           <Alert variant="destructive">
             <AlertDescription>{problem.message}</AlertDescription>
