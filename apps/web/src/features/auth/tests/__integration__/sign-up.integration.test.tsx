@@ -92,4 +92,27 @@ describe('Sign up (integration)', () => {
     expect(await screen.findByText('Enter your name.')).toBeInTheDocument()
     expect(screen.getByLabelText('Name')).toHaveAttribute('aria-invalid', 'true')
   })
+
+  it('tells an email that is not invited it is a private beta', async () => {
+    server.use(
+      http.post(apiUrl('/api/auth/sign-up/email'), () =>
+        HttpResponse.json({ code: 'NOT_INVITED', message: 'Not invited.' }, { status: 403 }),
+      ),
+    )
+    const router = renderRoute('/sign-up')
+
+    await fillAndSubmit()
+
+    expect(
+      await screen.findByText("Gist is in private beta, and this email isn't on the invite list yet."),
+    ).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe('/sign-up')
+  })
+
+  it("fills in the invite link's email and name", async () => {
+    renderRoute('/sign-up?email=ada%40example.com&name=Ada')
+
+    expect(await screen.findByLabelText('Name')).toHaveValue('Ada')
+    expect(screen.getByLabelText('Email')).toHaveValue('ada@example.com')
+  })
 })

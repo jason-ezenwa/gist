@@ -1,9 +1,9 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { expect, test } from '@playwright/test'
-import { AGENT_REPLY, FIXTURES_DIR, OUTBOX_DIR, RECAP } from '../e2e.constants.mjs'
+import { AGENT_REPLY, FIXTURES_DIR, OUTBOX_DIR, READER, RECAP } from '../e2e.constants.mjs'
 
-const EMAIL = 'ada@example.com'
+const EMAIL = READER.email
 const PASSWORD = 'correct-horse-battery'
 
 async function emailedLink(to: string): Promise<string> {

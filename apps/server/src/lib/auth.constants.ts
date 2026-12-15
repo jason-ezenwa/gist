@@ -5,5 +5,5 @@ export const ONE_HOUR_IN_SECONDS = 60 * 60;
 
 export const PATHS_TAKING_A_NAME = new Set(['/sign-up/email', '/update-user']);
 
-// Better Auth's users collection.
+// Better Auth's users collection, also read when listing beta invites.
 export const USERS_COLLECTION = 'users';

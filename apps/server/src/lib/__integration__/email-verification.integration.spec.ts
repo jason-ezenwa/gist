@@ -4,6 +4,7 @@ import request from 'supertest';
 import {
   afterAll,
   beforeAll,
+  beforeEach,
   describe,
   expect,
   it,
@@ -12,7 +13,7 @@ import {
 import { createTestApp } from '../../../test/integration/create-test-app';
 import { getTestDatabase } from '../../../test/integration/database';
 import { fakeResend } from '../../../test/integration/fake-resend';
-import { TEST_ORIGIN, TEST_PASSWORD } from './sign-up.fixture';
+import { inviteToBeta, TEST_ORIGIN, TEST_PASSWORD } from './sign-up.fixture';
 
 const EMAIL = 'ada@example.com';
 const CALLBACK_URL = `${TEST_ORIGIN}/email-verified`;
@@ -25,6 +26,9 @@ describe('Email verification (integration)', () => {
     app = await createTestApp();
   });
 
+  beforeEach(async () => {
+    await inviteToBeta(EMAIL);
+  });
 
   afterAll(async () => {
     await app.close();

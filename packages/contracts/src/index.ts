@@ -1,4 +1,5 @@
 export * from "./app-config.js";
+export * from "./beta-invites.js";
 export * from "./books.js";
 export * from "./is-one-of.js";
 export * from "./profile.js";
