@@ -1,4 +1,5 @@
 import * as React from "react"
+import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 import { Avatar as AvatarPrimitive } from "radix-ui"
 
@@ -23,20 +24,49 @@ function Avatar({
   )
 }
 
+// tone colours a recap character by their place in the cast: beige, ink, lime (only one), then white.
+const avatarFallbackVariants = cva(
+  "flex size-full items-center justify-center rounded-full text-foreground text-ui-strong group-data-[size=sm]/avatar:text-doc-caps group-data-[size=xl]/avatar:text-name",
+  {
+    variants: {
+      tone: {
+        default: "bg-muted",
+        beige: "bg-secondary text-secondary-foreground",
+        ink: "bg-primary text-primary-foreground",
+        lime: "bg-brand text-brand-foreground",
+        white: "bg-card ring-1 ring-border ring-inset",
+      },
+    },
+    defaultVariants: {
+      tone: "default",
+    },
+  }
+)
+
 function AvatarFallback({
   className,
+  tone,
   ...props
-}: React.ComponentProps<typeof AvatarPrimitive.Fallback>) {
+}: React.ComponentProps<typeof AvatarPrimitive.Fallback> & VariantProps<typeof avatarFallbackVariants>) {
   return (
     <AvatarPrimitive.Fallback
       data-slot="avatar-fallback"
-      className={cn(
-        "flex size-full items-center justify-center rounded-full bg-muted text-foreground text-ui-strong group-data-[size=sm]/avatar:text-doc-caps group-data-[size=xl]/avatar:text-name",
-        className
-      )}
+      data-tone={tone ?? "default"}
+      className={cn(avatarFallbackVariants({ tone }), className)}
       {...props}
     />
   )
 }
 
-export { Avatar, AvatarFallback }
+// Avatars overlapping in a row, each ringed in the page colour, such as a recap's cast.
+function AvatarGroup({ className, ...props }: React.ComponentProps<"div">) {
+  return (
+    <div
+      data-slot="avatar-group"
+      className={cn("flex -space-x-1.5 *:data-[slot=avatar]:ring-2 *:data-[slot=avatar]:ring-background", className)}
+      {...props}
+    />
+  )
+}
+
+export { Avatar, AvatarFallback, AvatarGroup }

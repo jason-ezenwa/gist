@@ -1,21 +1,11 @@
-import { SESSION_LIMITS } from '@gist/contracts';
-import { Transform, Type } from 'class-transformer';
-import {
-  IsBoolean,
-  IsInt,
-  IsMongoId,
-  IsOptional,
-  Max,
-  Min,
-} from 'class-validator';
+import { SESSION_LIMITS, type ListSessionsQuery } from '@gist/contracts';
+import { Type } from 'class-transformer';
+import { IsInt, IsMongoId, IsOptional, Max, Min } from 'class-validator';
 
-export class ListSessionsDto {
+export class ListSessionsDto implements ListSessionsQuery {
   @IsOptional()
-  @Transform(({ value }) =>
-    value === 'true' ? true : value === 'false' ? false : value,
-  )
-  @IsBoolean()
-  archived?: boolean;
+  @IsMongoId()
+  bookId?: string;
 
   @IsOptional()
   @IsMongoId()

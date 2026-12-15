@@ -3,13 +3,12 @@ import { isOneOf, SESSION_ERROR_CODES, type SessionDetail } from '@gist/contract
 import { useQueryClient } from '@tanstack/react-query'
 import { APICallError, DefaultChatTransport, type UIMessage } from 'ai'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { asUIMessages, hasUnansweredMessage, messageBlocks, messageText } from '../../session-parts'
+import { asUIMessages, messageBlocks, messageText } from '../../session-parts'
 import { sessionQueryOptions, stopTurn, turnsUrl } from '../../sessions-api'
 import { SESSION_QUERY_KEYS } from '../../sessions.constants'
 import { REFUSED_TURN_CODES } from '../chat.constants'
 import type { ChatErrorCode, SessionChatState, TurnErrorCode, UnsentDraft } from '../chat.types'
 import { useRefreshSessionLists } from '../../hooks/use-sessions'
-import { useJustStarted } from './use-just-started'
 
 // A refused request carries its code in the response; a turn that failed while streaming, as the error's text.
 function errorCode(error: Error | undefined): TurnErrorCode | null {
@@ -25,7 +24,7 @@ function errorCode(error: Error | undefined): TurnErrorCode | null {
   }
 }
 
-// Archived, at the limit or already answered: the composer and the session query show the real state.
+// At the limit or already answered: the composer and the session query show the real state.
 // A turn running elsewhere shows as working; once it has stopped, the refused message is back to send again.
 function visibleError(code: TurnErrorCode | null, working: boolean): ChatErrorCode | null {
   if (code === 'turn-running') return working ? null : 'not-sent'
@@ -48,8 +47,8 @@ function createTransport(sessionId: string) {
 }
 
 // Seeded from the stored messages; takes in a reply written elsewhere once the session query brings it.
-// `fresh`: the session has been fetched since the page opened.
-export function useSessionChat(session: SessionDetail, fresh: boolean): SessionChatState {
+// `fresh`: the session has been fetched since the page opened. `opener`: sent first when the chat is empty.
+export function useSessionChat(session: SessionDetail, fresh: boolean, opener: string): SessionChatState {
   const queryClient = useQueryClient()
   const refreshLists = useRefreshSessionLists()
 
@@ -69,7 +68,7 @@ export function useSessionChat(session: SessionDetail, fresh: boolean): SessionC
       id: session.id,
       messages: asUIMessages(session.messages),
       transport: createTransport(session.id),
-      // The reply is saved by the time the stream ends, so the session, its title and the lists are current.
+      // The reply is saved by the time the stream ends, so the session and the lists are current.
       onFinish: () => {
         void queryClient.invalidateQueries({ queryKey: SESSION_QUERY_KEYS.detail(session.id) })
         void refreshLists()
@@ -111,31 +110,18 @@ export function useSessionChat(session: SessionDetail, fresh: boolean): SessionC
   const chat = useChat<UIMessage>({ chat: instance, throttle: 32 })
 
   const idle = (chat.status === 'ready' || chat.status === 'error') && stopState !== 'stopping'
-  const { messages, regenerate, setMessages, clearError } = chat
-  const canStart = session.status === 'ready' && !session.archivedAt
+  const { messages, regenerate, setMessages, clearError, sendMessage } = chat
+  const canStart = session.status === 'ready'
 
-  // Only a session just started from Home answers its first message on open. Anything else left
-  // unanswered, such as a stopped reply after a reload, waits for Retry.
-  const [justStarted, forgetJustStarted] = useJustStarted()
-
-  // The message the page answers itself on open, if any; undefined until the first fresh render. Set during render, as React allows.
-  const [autoStartId, setAutoStartId] = useState<string | null | undefined>(undefined)
-
-  if (fresh && autoStartId === undefined) {
-    setAutoStartId(justStarted && canStart && hasUnansweredMessage(messages) ? (messages.at(-1)?.id ?? null) : null)
-  }
-
-  // The page answers it once a fresh fetch shows no turn running, then forgets it was just
-  // started, so a reload never runs the turn again.
-  const checked = useRef(false)
+  // A chat with no messages yet opens with the reader's opener, once a fresh fetch shows it is still
+  // empty, so the chat is never blank. The ref keeps it to one send.
+  const opened = useRef(false)
 
   useEffect(() => {
-    if (checked.current || !fresh) return
-    checked.current = true
-    if (!justStarted) return
-    forgetJustStarted()
-    if (canStart && hasUnansweredMessage(messages)) void regenerate()
-  }, [fresh, canStart, messages, regenerate, justStarted, forgetJustStarted])
+    if (opened.current || !fresh || !canStart || session.messages.length > 0 || messages.length > 0) return
+    opened.current = true
+    void sendMessage({ text: opener })
+  }, [fresh, canStart, session.messages.length, messages.length, sendMessage, opener])
 
   // Takes the stored history when it's at least as far along as the chat, so
   // an idle chat never loses a reply it already shows.
@@ -154,8 +140,7 @@ export function useSessionChat(session: SessionDetail, fresh: boolean): SessionC
   // A stored message left unanswered elsewhere can be retried; the one the page answers on open shows its own error.
   const last = messages.at(-1)
 
-  const stalled =
-    autoStartId !== undefined && idle && canStart && last?.role === 'user' && last.id !== autoStartId && stored.has(last.id)
+  const stalled = fresh && idle && canStart && last?.role === 'user' && stored.has(last.id)
 
   // A reply that landed before the stop reached the server isn't a stopped one.
   const stopped = stopState === 'stopped' && session.messages.at(-1)?.role !== 'assistant'

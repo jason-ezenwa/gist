@@ -1,6 +1,6 @@
 // Every icon a tool may name. The web app maps each to a drawn icon, so a
 // name missing on either side fails to compile.
-export const TOOL_ICONS = ["note", "pencil", "list"] as const;
+export const TOOL_ICONS = ["list", "book", "chat"] as const;
 
 export type ToolIcon = (typeof TOOL_ICONS)[number];
 

@@ -17,9 +17,12 @@ import {
 import { FileInterceptor } from '@nestjs/platform-express';
 import {
   addToShelfSchema,
+  finishChapterSchema,
   UPLOAD_PURPOSES,
   type AddBookResponse,
   type BookDetail,
+  type FinishChapterResponse,
+  type RecapResponse,
   type ShelfBook,
 } from '@gist/contracts';
 import type { Response } from 'express';
@@ -30,12 +33,16 @@ import { RequireProfileGuard } from '../profile/require-profile.guard';
 import { ThrottlePerUser } from '../throttle/throttle-per-user.decorator';
 import { BOOK_UPLOAD_THROTTLE } from './books.constants';
 import { BooksService } from './books.service';
+import { RecapsService } from './recaps/recaps.service';
 
 // Every query is scoped to the session user, so another reader's book is a 404.
 @Controller('books')
 @UseGuards(RequireProfileGuard)
 export class BooksController {
-  constructor(private readonly booksService: BooksService) {}
+  constructor(
+    private readonly booksService: BooksService,
+    private readonly recapsService: RecapsService,
+  ) {}
 
   // Uploads and reads a book into a draft for the preview.
   @Post()
@@ -79,6 +86,38 @@ export class BooksController {
     @Body(new ParseWithSchemaPipe(addToShelfSchema)) _body: unknown,
   ): Promise<ShelfBook> {
     return this.booksService.addToShelf(user.id, bookId);
+  }
+
+  // "I've finished …". The body can only say that.
+  @Patch(':bookId/chapters/:chapterId')
+  finishChapter(
+    @CurrentUser() user: SessionUser,
+    @Param('bookId') bookId: string,
+    @Param('chapterId') chapterId: string,
+    @Body(new ParseWithSchemaPipe(finishChapterSchema)) _body: unknown,
+  ): Promise<FinishChapterResponse> {
+    return this.booksService.finishChapter(user.id, bookId, chapterId);
+  }
+
+  // Polled while the recap is being written.
+  @Get(':bookId/chapters/:chapterId/recap')
+  getRecap(
+    @CurrentUser() user: SessionUser,
+    @Param('bookId') bookId: string,
+    @Param('chapterId') chapterId: string,
+  ): Promise<RecapResponse> {
+    return this.recapsService.get(user.id, bookId, chapterId);
+  }
+
+  // "Try again" on a failed recap.
+  @Post(':bookId/chapters/:chapterId/recap')
+  @HttpCode(HttpStatus.OK)
+  retryRecap(
+    @CurrentUser() user: SessionUser,
+    @Param('bookId') bookId: string,
+    @Param('chapterId') chapterId: string,
+  ): Promise<RecapResponse> {
+    return this.recapsService.retry(user.id, bookId, chapterId);
   }
 
   // "Remove from shelf".

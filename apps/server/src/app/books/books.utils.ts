@@ -311,6 +311,14 @@ export function summariseProgress(chapters: ChapterProgress[]): {
   };
 }
 
+// Chapters are finished in reading order: only the first unfinished one can be.
+export function isNextToFinish(
+  chapters: { id: string; finishedAt?: Date }[],
+  chapterId: string,
+): boolean {
+  return chapters.find((chapter) => !chapter.finishedAt)?.id === chapterId;
+}
+
 export function pageText(page: PdfPageText): string {
   return itemsToText(page.items);
 }

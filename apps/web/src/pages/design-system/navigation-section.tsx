@@ -1,5 +1,5 @@
 import { SignOutIcon } from '@phosphor-icons/react/dist/csr/SignOut'
-import { Avatar, AvatarFallback } from '@/components/ui/avatar'
+import { Avatar, AvatarFallback, AvatarGroup } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -34,6 +34,31 @@ export function NavigationSection() {
             </Avatar>
           </div>
         </Specimen>
+        <Specimen label='Avatar tone: a recap cast by position, tone="beige", "ink", "lime" (one only), then "white"; AvatarGroup overlaps them'>
+          <div className="flex flex-col gap-3">
+            <div className="flex items-center gap-3">
+              <Avatar>
+                <AvatarFallback tone="beige">M</AvatarFallback>
+              </Avatar>
+              <Avatar>
+                <AvatarFallback tone="ink">C</AvatarFallback>
+              </Avatar>
+              <Avatar>
+                <AvatarFallback tone="lime">D</AvatarFallback>
+              </Avatar>
+              <Avatar>
+                <AvatarFallback tone="white">A</AvatarFallback>
+              </Avatar>
+            </div>
+            <AvatarGroup>
+              {(['beige', 'ink', 'lime', 'white'] as const).map((tone, index) => (
+                <Avatar key={tone} size="sm">
+                  <AvatarFallback tone={tone}>{'MCDA'[index]}</AvatarFallback>
+                </Avatar>
+              ))}
+            </AvatarGroup>
+          </div>
+        </Specimen>
         <Specimen label="Dropdown menu and sheet">
           <div className="flex flex-wrap items-center gap-3">
             <DropdownMenu>
@@ -58,24 +83,31 @@ export function NavigationSection() {
               </SheetTrigger>
               <SheetContent className="gap-1 p-4">
                 <SheetTitle>Menu</SheetTitle>
-                <SheetDescription>On phones a session's outputs open here.</SheetDescription>
+                <SheetDescription>On phones a menu or picker opens here.</SheetDescription>
               </SheetContent>
             </Sheet>
           </div>
         </Specimen>
-        <Specimen label="Tabs, and filled across the width as on phones">
+        <Specimen label='Tabs, filled across the width as on phones, and variant="pill" for the Chats tab filters'>
           <div className="flex flex-col gap-3">
-            <Tabs defaultValue="notes">
-              <TabsList aria-label="Outputs">
-                <TabsTrigger value="notes">Notes</TabsTrigger>
-                <TabsTrigger value="files">Files</TabsTrigger>
-                <TabsTrigger value="summary">Summary</TabsTrigger>
+            <Tabs defaultValue="reading">
+              <TabsList aria-label="Example">
+                <TabsTrigger value="reading">Reading</TabsTrigger>
+                <TabsTrigger value="finished">Finished</TabsTrigger>
+                <TabsTrigger value="all">All</TabsTrigger>
               </TabsList>
             </Tabs>
-            <Tabs defaultValue="active" className="max-w-sm">
-              <TabsList fill aria-label="Sessions">
-                <TabsTrigger value="active">Active</TabsTrigger>
-                <TabsTrigger value="archived">Archived</TabsTrigger>
+            <Tabs defaultValue="reading" className="max-w-sm">
+              <TabsList fill aria-label="Example filled">
+                <TabsTrigger value="reading">Reading</TabsTrigger>
+                <TabsTrigger value="finished">Finished</TabsTrigger>
+              </TabsList>
+            </Tabs>
+            <Tabs defaultValue="all" className="max-w-md">
+              <TabsList variant="pill" aria-label="Filter chats by book">
+                <TabsTrigger value="all">All</TabsTrigger>
+                <TabsTrigger value="duchess">The Duchess Affair</TabsTrigger>
+                <TabsTrigger value="fires">Small Fires</TabsTrigger>
               </TabsList>
             </Tabs>
           </div>

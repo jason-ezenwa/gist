@@ -3,6 +3,7 @@ import { queryOptions } from '@tanstack/react-query'
 import { apiFetch } from '@/lib/api/api-fetch'
 import { apiUpload } from '@/lib/api/api-upload'
 import type { UploadProgress } from '@/lib/api/api.types'
+import { RECAP_POLL_INTERVAL_MS } from '@/features/recaps/recaps.constants'
 import { BOOK_QUERY_KEYS } from './books.constants'
 import { withBookType } from './books.utils'
 
@@ -16,10 +17,13 @@ export const shelfQueryOptions = queryOptions({
   queryFn: () => apiFetch<ShelfBook[]>('/api/books'),
 })
 
+// Asked for again while any recap is being written, so its preview shows without a reload.
 export function bookQueryOptions(bookId: string) {
   return queryOptions({
     queryKey: BOOK_QUERY_KEYS.detail(bookId),
     queryFn: () => apiFetch<BookDetail>(bookUrl(bookId)),
+    refetchInterval: (query) =>
+      query.state.data?.chapters.some((chapter) => chapter.recap?.status === 'writing') ? RECAP_POLL_INTERVAL_MS : false,
   })
 }
 

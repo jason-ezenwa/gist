@@ -44,7 +44,7 @@ export function ButtonSection() {
             <Button variant="primary">Start</Button>
             <Button>
               <PlusIcon data-icon="inline-start" />
-              New session
+              Add book
             </Button>
             <Button variant="ghost">
               <DownloadSimpleIcon data-icon="inline-start" />

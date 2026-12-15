@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { GENRE_VALUES } from "./profile.js";
+import type { ChapterRecapSummary } from "./recaps.js";
 
 // A draft waits for "Add to my shelf"; only on-shelf books are listed.
 export const BOOK_STATUSES = ["draft", "on-shelf"] as const;
@@ -158,6 +159,8 @@ export type BookChapter = {
   heading: string;
   part: string | null;
   finishedAt: string | null;
+  // Set once the chapter is finished.
+  recap: ChapterRecapSummary | null;
 };
 
 export type BookDetail = ShelfBook & { chapters: BookChapter[] };

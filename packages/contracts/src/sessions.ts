@@ -9,13 +9,11 @@ export const SESSION_LIMITS = {
   messageIdMaxLength: 100,
   sessionsPageSize: 20,
   sessionsPageMaxSize: 50,
-  titleMaxLength: 60,
 } as const;
 
 export const SESSION_ERROR_CODES = [
   "monthly-session-limit",
   "turn-running",
-  "session-archived",
   "session-message-limit",
   "nothing-to-answer",
   // Sent as a turn stream's error: the message was declined and taken back.
@@ -26,28 +24,38 @@ export const SESSION_ERROR_CODES = [
 
 export type SessionErrorCode = (typeof SESSION_ERROR_CODES)[number];
 
-// The session's first message, which its first turn answers.
-export type CreateSessionRequest = { message: string };
-
-export type CreateSessionResponse = { id: string };
-
 export type RunTurnRequest = {
   message?: { id: string; text: string };
 };
 
-export type UpdateSessionRequest = { archived: boolean };
+// The book and chapter a chat is about. A whole-book chat (later) has no chapter.
+export type SessionBook = {
+  id: string;
+  title: string;
+  author: string;
+  coverUrl: string | null;
+};
+
+export type SessionChapter = {
+  id: string;
+  marker: string;
+  name: string;
+};
 
 export type SessionSummary = {
   id: string;
-  title: string;
   status: SessionStatus;
-  archivedAt: string | null;
+  book: SessionBook;
+  chapter: SessionChapter | null;
+  // The latest message's text, for the Chats tab.
+  lastMessage: { role: "user" | "assistant"; text: string } | null;
   createdAt: string;
+  updatedAt: string;
 };
 
-// GET /sessions, newest first. `cursor` is the last id of the previous page.
+// GET /sessions, newest activity first. `cursor` is the last id of the previous page.
 export type ListSessionsQuery = {
-  archived?: boolean;
+  bookId?: string;
   cursor?: string;
   limit?: number;
 };
@@ -62,9 +70,9 @@ export type SessionPage = {
 // depend on the SDK.
 export type SessionDetail = {
   id: string;
-  title: string;
   status: SessionStatus;
-  archivedAt: string | null;
+  book: SessionBook;
+  chapter: SessionChapter | null;
   userMessageCount: number;
   messageLimit: number;
   messages: SessionMessage[];

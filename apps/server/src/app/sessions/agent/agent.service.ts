@@ -23,6 +23,7 @@ import {
 import type { ServerResponse } from 'node:http';
 import { ANTHROPIC } from '../../ai/ai.constants';
 import { errorName } from '../../common/error-name';
+import { ReadingService } from '../../books/reading.service';
 import { ProfileService } from '../../profile/profile.service';
 import { MessageUsage } from '../message.schema';
 import { SessionsService } from '../sessions.service';
@@ -40,7 +41,11 @@ import {
   REPLY_FAILED_TEXT,
 } from './agent.constants';
 import type { RunningTurn, TurnFailure } from './agent.types';
-import { droppedThinking, profileSystemMessage } from './agent.utils';
+import {
+  chatSystemMessage,
+  droppedThinking,
+  profileSystemMessage,
+} from './agent.utils';
 
 const generateMessageId = createIdGenerator({ prefix: 'msg', size: 16 });
 
@@ -78,8 +83,8 @@ function isAnswerPart(part: UIMessage['parts'][number]): boolean {
   );
 }
 
-// Logs carry ids, counts and durations only: never profile, document or
-// message content.
+// Logs carry ids, counts and durations only: never profile, chapter, recap
+// or message content.
 @Injectable()
 export class AgentService {
   private readonly logger = new Logger(AgentService.name);
@@ -91,12 +96,14 @@ export class AgentService {
     private readonly sessionsService: SessionsService,
     private readonly profileService: ProfileService,
     private readonly agentToolsFactory: AgentToolsFactory,
+    private readonly readingService: ReadingService,
   ) {}
 
   // Streams the reply to `response` while consuming a copy here, so the
   // reply is saved even if the client goes away. Always releases the lock.
   async runTurn(turn: ClaimedTurn, response: ServerResponse): Promise<void> {
     const context = { userId: turn.userId, sessionId: turn.sessionId };
+    const chat = { ...context, bookId: turn.bookId, chapterId: turn.chapterId };
     const startedAt = Date.now();
     // Once the reply is being saved, that path releases the lock itself.
     let settled: Promise<TurnFailure | null> | undefined;
@@ -114,7 +121,7 @@ export class AgentService {
       this.logger.log('Agent turn started', context);
 
       const history = await this.sessionsService.turnHistory(turn);
-      const tools = this.agentToolsFactory.build(context);
+      const tools = this.agentToolsFactory.build(chat);
 
       let stopReason: string | undefined;
 
@@ -238,7 +245,7 @@ export class AgentService {
   }
 
   // Saves the reply, or drops it whole and says why: a failed one may hold
-  // unsigned thinking that breaks later requests. Saved documents stay.
+  // unsigned thinking that breaks later requests.
   private async saveReply(
     turn: ClaimedTurn,
     result: {
@@ -286,7 +293,18 @@ export class AgentService {
     if (!reply) return 'empty-reply';
 
     const usage = this.toUsage(await result.totalUsage);
-    await this.sessionsService.appendAssistantMessage(turn, reply, usage);
+
+    if (
+      !(await this.sessionsService.appendAssistantMessage(turn, reply, usage))
+    ) {
+      this.logger.warn('Agent turn not saved', {
+        ...context,
+        reason: 'session-removed',
+        durationMs: Date.now() - startedAt,
+      });
+
+      return 'session-removed';
+    }
 
     if (reply.parts.some(isCompactionPart)) {
       this.logger.log('Session context compacted', context);
@@ -308,7 +326,7 @@ export class AgentService {
   }
 
   // Why a finished reply can't be kept. A declined message is taken back (not the
-  // first, nor one whose tools already saved something) or later turns fail too.
+  // first, nor one whose tools already ran) or later turns fail too.
   private async unanswered(
     turn: ClaimedTurn,
     reply: UIMessage | null,
@@ -325,16 +343,38 @@ export class AgentService {
     return reply?.parts.some(isAnswerPart) ? null : 'empty-reply';
   }
 
-  // Static prompt, then the profile, each with its own cache marker.
+  // Static prompt, then the chat's book and chapters, then the profile, each
+  // with its own cache marker.
   private async systemMessages(
     turn: ClaimedTurn,
   ): Promise<SystemModelMessage[]> {
-    const profile = await this.profileService.findByUserId(turn.userId);
+    const [profile, book, finished] = await Promise.all([
+      this.profileService.findByUserId(turn.userId),
+      this.readingService.findBook(turn.userId, turn.bookId),
+      this.readingService.finishedChapters(turn.userId, turn.bookId),
+    ]);
 
     if (!profile) throw new Error('Profile missing');
 
+    const chapter = finished.find(
+      ({ _id }) => _id.toString() === turn.chapterId,
+    );
+
+    const furthest = finished.at(-1);
+
+    if (!chapter || !furthest) throw new Error('Chapter missing');
+
     return [
       { role: 'system', content: AGENT_SYSTEM_PROMPT, providerOptions: CACHED },
+      {
+        role: 'system',
+        content: chatSystemMessage({
+          bookTitle: book.title,
+          chapterName: chapter.name,
+          furthestChapterName: furthest.name,
+        }),
+        providerOptions: CACHED,
+      },
       {
         role: 'system',
         content: profileSystemMessage(profile),

@@ -7,6 +7,7 @@ import {
   entriesPromptText,
   resolveEpubHref,
   entriesFromOutline,
+  isNextToFinish,
   selectChapters,
   summariseProgress,
 } from './books.utils';
@@ -356,6 +357,30 @@ describe('summariseProgress', () => {
     expect(
       summariseProgress([{ marker: '1', name: 'chapter 1', finishedAt: new Date() }]),
     ).toEqual({ finishedCount: 1, nextChapter: null });
+  });
+});
+
+describe('isNextToFinish', () => {
+  const chapters = [
+    { id: 'pro', finishedAt: new Date() },
+    { id: 'one' },
+    { id: 'two' },
+  ];
+
+  it('allows the first unfinished chapter', () => {
+    expect(isNextToFinish(chapters, 'one')).toBe(true);
+  });
+
+  it.each([
+    ['a later chapter', 'two'],
+    ['a finished chapter', 'pro'],
+    ['a chapter not in the book', 'other'],
+  ])('refuses %s', (_, chapterId) => {
+    expect(isNextToFinish(chapters, chapterId)).toBe(false);
+  });
+
+  it('refuses every chapter once the book is finished', () => {
+    expect(isNextToFinish([{ id: 'one', finishedAt: new Date() }], 'one')).toBe(false);
   });
 });
 

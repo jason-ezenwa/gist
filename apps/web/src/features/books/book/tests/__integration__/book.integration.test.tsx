@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { apiUrl } from '@/test/integration/handlers'
 import { renderRoute, signInAs } from '@/test/integration/render-route'
 import { server } from '@/test/integration/server'
+import { REPLY_TEXT, summary } from '@/features/sessions/tests/__integration__/session-fixtures'
 import { BOOK_ID, bookDetail, shelfBook } from '../../../tests/__integration__/book-fixtures'
 
 const BOOK_PATH = `/books/${BOOK_ID}`
@@ -14,7 +15,7 @@ function serveBook() {
 }
 
 describe('Book page (integration)', () => {
-  it('shows a circle per chapter, the first up next and the rest locked, with the finish button disabled', async () => {
+  it('shows a circle per chapter, the first up next and the rest locked, and offers to finish the one up next', async () => {
     signInAs()
     serveBook()
     renderRoute(BOOK_PATH)
@@ -30,7 +31,7 @@ describe('Book page (integration)', () => {
 
     expect(circles.map((circle) => circle.textContent)).toEqual(['Pro', '1', '2'])
     expect(screen.getByRole('meter', { name: '0 of 3 chapters finished' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'I’ve finished the prologue' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'I’ve finished the prologue' })).toBeEnabled()
   })
 
   it('removes the book from the shelf after the confirm step, then goes back to the shelf', async () => {
@@ -54,12 +55,45 @@ describe('Book page (integration)', () => {
     await userEvent.click(await screen.findByRole('menuitem', { name: 'Remove from shelf' }))
 
     const dialog = await screen.findByRole('dialog', { name: 'Remove from shelf?' })
+    expect(within(dialog).getByText("The Duchess Affair and everything about it (including chats) will be deleted. This can't be undone.")).toBeInTheDocument()
     expect(deletes).toEqual([])
     await userEvent.click(within(dialog).getByRole('button', { name: 'Remove' }))
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/home'))
     expect(deletes).toEqual([BOOK_ID])
     expect(await screen.findByText('Your shelf is empty')).toBeInTheDocument()
+  })
+
+  it('takes the book’s chats off the Chats tab straight away once it is removed', async () => {
+    signInAs()
+    serveBook()
+    let removed = false
+    const otherChat = summary({ id: 'chat-other', book: { id: 'book-2', title: 'Small Fires', author: 'Ama Osei', coverUrl: null }, lastMessage: { role: 'user', text: 'Who lit the mill?' } })
+
+    server.use(
+      http.get(apiUrl('/api/sessions'), () => HttpResponse.json({ items: removed ? [otherChat] : [summary(), otherChat], nextCursor: null })),
+      http.delete(apiUrl(`/api/books/${BOOK_ID}`), () => {
+        removed = true
+        return new HttpResponse(null, { status: 204 })
+      }),
+    )
+
+    const router = renderRoute('/sessions')
+    expect(await screen.findByText(REPLY_TEXT)).toBeInTheDocument()
+
+    await router.navigate(BOOK_PATH)
+    await userEvent.click(await screen.findByRole('button', { name: 'Book settings' }))
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Remove from shelf' }))
+    await userEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Remove' }))
+    await waitFor(() => expect(router.state.location.pathname).toBe('/home'))
+
+    await router.navigate('/sessions')
+
+    // The list shows its first rows without the removed book's chat, not even from the cache.
+    expect(await screen.findByText('Who lit the mill?')).toBeInTheDocument()
+    expect(screen.queryByText(REPLY_TEXT)).not.toBeInTheDocument()
+    await waitFor(() => expect(screen.getAllByRole('link', { name: /Small Fires/ })).toHaveLength(1))
+    expect(screen.queryByText(REPLY_TEXT)).not.toBeInTheDocument()
   })
 
   it('keeps the book when the confirm step is cancelled', async () => {

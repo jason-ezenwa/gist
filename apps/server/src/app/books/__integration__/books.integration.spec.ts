@@ -600,6 +600,7 @@ describe('Books (integration)', () => {
           heading: 'Prologue',
           part: null,
           finishedAt: null,
+          recap: null,
         },
         expect.objectContaining({ position: 2, marker: '1' }),
         expect.objectContaining({ position: 3, marker: '2' }),
