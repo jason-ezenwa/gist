@@ -102,8 +102,12 @@ export class AgentService {
   // Streams the reply to `response` while consuming a copy here, so the
   // reply is saved even if the client goes away. Always releases the lock.
   async runTurn(turn: ClaimedTurn, response: ServerResponse): Promise<void> {
-    const context = { userId: turn.userId, sessionId: turn.sessionId };
-    const chat = { ...context, bookId: turn.bookId, chapterId: turn.chapterId };
+    const context = {
+      userId: turn.userId,
+      sessionId: turn.sessionId,
+      bookId: turn.bookId,
+      chapterId: turn.chapterId,
+    };
     const startedAt = Date.now();
     // Once the reply is being saved, that path releases the lock itself.
     let settled: Promise<TurnFailure | null> | undefined;
@@ -121,7 +125,7 @@ export class AgentService {
       this.logger.log('Agent turn started', context);
 
       const history = await this.sessionsService.turnHistory(turn);
-      const tools = this.agentToolsFactory.build(chat);
+      const tools = this.agentToolsFactory.build(context);
 
       let stopReason: string | undefined;
 
