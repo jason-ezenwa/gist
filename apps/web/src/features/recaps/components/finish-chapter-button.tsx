@@ -18,16 +18,16 @@ export function FinishChapterButton({
   className?: string
 }) {
   const navigate = useNavigate()
-  const finish = useFinishChapter(bookId)
+  const finishChapter = useFinishChapter(bookId)
 
   // Once tapped, the button keeps naming that chapter until its recap opens: the book refetches
   // before the redirect, and would otherwise flip to the following chapter for a moment.
-  const label = finish.isIdle || finish.isError ? nextChapter : finish.variables
+  const label = finishChapter.isIdle || finishChapter.isError ? nextChapter : finishChapter.variables
 
   if (!label) return null
 
   function finishNext(label: ChapterLabel) {
-    finish.mutate(label, {
+    finishChapter.mutate(label, {
       onSuccess: ({ chapter }) => navigate(chapterRecapPath(bookId, chapter.id)),
       onError: (error) =>
         toast.error(
@@ -39,7 +39,7 @@ export function FinishChapterButton({
   }
 
   return (
-    <Button variant="primary" size="xl" loading={finish.isPending || finish.isSuccess} className={cn('min-w-0', className)} onClick={() => finishNext(label)}>
+    <Button variant="primary" size="xl" loading={finishChapter.isPending || finishChapter.isSuccess} className={cn('min-w-0', className)} onClick={() => finishNext(label)}>
       <span className="truncate">I’ve finished {label.name}</span>
     </Button>
   )
