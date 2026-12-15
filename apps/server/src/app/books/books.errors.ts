@@ -39,6 +39,10 @@ export function bookNotFound(): NotFoundException {
   return new NotFoundException('Book not found');
 }
 
+export function chapterNotFound(): NotFoundException {
+  return new NotFoundException('Chapter not found');
+}
+
 // The file is the problem. Caught where the book is read and turned into a 422.
 export class BookUnreadableError extends Error {
   constructor(readonly reason: string) {

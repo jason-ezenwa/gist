@@ -1,6 +1,8 @@
 import { createBrowserRouter, type RouteObject } from 'react-router'
 import { AddBookPage } from './pages/add-book/index.tsx'
 import { BookPage } from './pages/books/[bookId]/index.tsx'
+import { ChapterChatPage } from './pages/books/[bookId]/chapters/[chapterId]/chat/index.tsx'
+import { RecapPage } from './pages/books/[bookId]/chapters/[chapterId]/recap/index.tsx'
 import { AppFrame } from './components/app-frame/app-frame.tsx'
 import { RootErrorBoundary, RootHydrateFallback, RootLayout } from './layouts/root-layout.tsx'
 import { PATHS } from './lib/auth/auth.constants.ts'
@@ -17,7 +19,6 @@ import { LandingPage } from './pages/landing/index.tsx'
 import { OnboardingPage } from './pages/onboarding/index.tsx'
 import { ProfilePage } from './pages/profile/index.tsx'
 import { ResetPasswordPage } from './pages/reset-password/index.tsx'
-import { SessionPage } from './pages/sessions/[sessionId]/index.tsx'
 import { SessionsPage } from './pages/sessions/index.tsx'
 import { ShelfPage } from './pages/shelf/index.tsx'
 import { SignInPage } from './pages/sign-in/index.tsx'
@@ -49,8 +50,9 @@ export const routes: RouteObject[] = [
           { path: PATHS.profile, Component: ProfilePage },
           { path: PATHS.addBook, Component: AddBookPage },
           { path: PATHS.book, Component: BookPage },
+          { path: PATHS.chapterRecap, Component: RecapPage },
+          { path: PATHS.chapterChat, Component: ChapterChatPage },
           { path: PATHS.sessions, Component: SessionsPage },
-          { path: PATHS.session, Component: SessionPage },
         ],
       },
       // No loader: the landing page shows to everyone, even while the API wakes up.

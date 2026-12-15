@@ -1,5 +1,4 @@
 import { SESSION_LIMITS } from '@gist/contracts'
-import { Link } from 'react-router'
 import {
   Composer,
   ComposerActions,
@@ -9,41 +8,31 @@ import {
   ComposerNotice,
   ComposerSubmit,
 } from '@/components/session/composer'
-import { PATHS } from '@/lib/auth/auth.constants'
 import type { SessionComposerState } from '../chat.types'
 
-// Stop replaces Send while a reply is written. Closed when archived or at the message limit, saying why.
+// Stop replaces Send while a reply is written. Closed at the message limit, saying so.
 export function SessionComposer({
   state,
   messageLimit,
+  placeholder,
   draft,
   onSend,
   onStop,
 }: {
   state: SessionComposerState
   messageLimit: number
+  placeholder: string
   draft?: string
   onSend: (text: string) => void
   onStop: () => void
 }) {
-  const status = state === 'archived' || state === 'limit' ? 'closed' : state
+  const status = state === 'limit' ? 'closed' : state
 
   return (
     <Composer status={status} draft={draft} onSend={onSend} onStop={onStop}>
-      {state === 'archived' ? (
-        <ComposerNotice>This session is archived. Unarchive it from the menu to keep working.</ComposerNotice>
-      ) : null}
-      {state === 'limit' ? (
-        <ComposerNotice>
-          This session has used its {messageLimit} messages.{' '}
-          <Link to={PATHS.sessions} className="text-foreground underline underline-offset-3">
-            Start a new session
-          </Link>{' '}
-          to keep going.
-        </ComposerNotice>
-      ) : null}
+      {state === 'limit' ? <ComposerNotice>This chat has used its {messageLimit} messages.</ComposerNotice> : null}
       <ComposerForm>
-        <ComposerInput label="Message" maxLength={SESSION_LIMITS.turnMessageMaxLength} placeholder="Reply" />
+        <ComposerInput label="Message" maxLength={SESSION_LIMITS.turnMessageMaxLength} placeholder={placeholder} />
         <ComposerActions>
           <ComposerDictate />
           <ComposerSubmit />

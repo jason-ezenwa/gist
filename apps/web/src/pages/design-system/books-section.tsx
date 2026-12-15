@@ -2,12 +2,13 @@ import { CheckCircleIcon } from '@phosphor-icons/react/dist/csr/CheckCircle'
 import { Card } from '@/components/ui/card'
 import { ChapterCircle } from '@/features/books/book/components/chapter-circle'
 import { GeneratedCover } from '@/features/books/components/generated-cover'
-import { GENERATED_TITLES } from './design-system.constants'
+import { RecapMessages } from '@/features/recaps/components/recap-messages'
+import { GENERATED_TITLES, SPECIMEN_CAST, SPECIMEN_RECAP } from './design-system.constants'
 import { Section, Specimen } from './section.tsx'
 
 export function BooksSection() {
   return (
-    <Section title="Books" description="Covers at each size, the generated cover's colours, chapter circles and the book row card.">
+    <Section title="Books" description="Covers at each size, the generated cover's colours, chapter circles, the book row card and a recap.">
       <div className="flex flex-col gap-6">
         <Specimen label='Generated cover sizes: size="hero" (Reading now), "shelf" (a grid cell), "preview" (Add book, initials)'>
           <div className="flex flex-wrap items-end gap-6">
@@ -25,12 +26,18 @@ export function BooksSection() {
             ))}
           </div>
         </Specimen>
-        <Specimen label="Chapter circles: read, up next, locked">
+        <Specimen label="Chapter circles: read, read and selected (a button when it can be picked), up next, locked">
           <ol className="flex gap-3">
             <ChapterCircle chapter={{ marker: 'Pro', name: 'the prologue' }} state="read" />
-            <ChapterCircle chapter={{ marker: '1', name: 'chapter 1' }} state="up-next" />
-            <ChapterCircle chapter={{ marker: '2', name: 'chapter 2' }} state="locked" />
+            <ChapterCircle chapter={{ marker: '1', name: 'chapter 1' }} state="read" selected onSelect={() => {}} />
+            <ChapterCircle chapter={{ marker: '2', name: 'chapter 2' }} state="up-next" />
+            <ChapterCircle chapter={{ marker: '3', name: 'chapter 3' }} state="locked" />
           </ol>
+        </Specimen>
+        <Specimen label="Recap: the cast's group chat, with a deleted and a left line">
+          <div className="max-w-md">
+            <RecapMessages cast={SPECIMEN_CAST} messages={SPECIMEN_RECAP} />
+          </div>
         </Specimen>
         <Specimen label='Card variant="row": a thumbnail, its text and an end mark, as in the Add book preview'>
           <Card variant="row" className="max-w-md">

@@ -32,7 +32,7 @@ describe('Shelf (integration)', () => {
     )
 
     expect(within(readingNow).getByRole('meter', { name: '0 of 3 chapters finished' })).toHaveValue(0)
-    expect(within(readingNow).getByRole('button', { name: 'I’ve finished the prologue' })).toBeDisabled()
+    expect(within(readingNow).getByRole('button', { name: 'I’ve finished the prologue' })).toBeEnabled()
     expect(within(readingNow).getByRole('button', { name: 'Chat about this book' })).toBeDisabled()
 
     const grid = screen.getByRole('region', { name: 'On your shelf' })

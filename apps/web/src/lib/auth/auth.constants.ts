@@ -15,20 +15,30 @@ export const PATHS = {
   profile: '/profile',
   addBook: '/add-book',
   book: '/books/:bookId',
+  chapterRecap: '/books/:bookId/chapters/:chapterId/recap',
+  chapterChat: '/books/:bookId/chapters/:chapterId/chat',
+  // The Chats tab.
   sessions: '/sessions',
-  session: '/sessions/:sessionId',
   verifyEmail: '/verify-email',
   emailVerified: '/email-verified',
   forgotPassword: '/forgot-password',
   resetPassword: '/reset-password',
 } as const
 
-export function sessionPath(sessionId: string): string {
-  return `${PATHS.sessions}/${encodeURIComponent(sessionId)}`
-}
-
 export function bookPath(bookId: string): string {
   return `/books/${encodeURIComponent(bookId)}`
+}
+
+function chapterPath(bookId: string, chapterId: string): string {
+  return `${bookPath(bookId)}/chapters/${encodeURIComponent(chapterId)}`
+}
+
+export function chapterRecapPath(bookId: string, chapterId: string): string {
+  return `${chapterPath(bookId, chapterId)}/recap`
+}
+
+export function chapterChatPath(bookId: string, chapterId: string): string {
+  return `${chapterPath(bookId, chapterId)}/chat`
 }
 
 export const SIGN_UP_ERRORS: Record<number, string> = {

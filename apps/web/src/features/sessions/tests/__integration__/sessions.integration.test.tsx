@@ -8,59 +8,54 @@ import { renderRoute, signInAs } from '@/test/integration/render-route'
 import { server } from '@/test/integration/server'
 import { setViewport } from '@/test/integration/viewport'
 import {
+  CHAT_PATH,
   detail,
+  emptySession,
   FIRST_MESSAGE,
-  note,
-  NOTE_METADATA,
-  noteDocument,
-  noteReplyMessage,
-  noteTurnChunks,
+  OPENER,
   openUiStream,
-  savedText,
-  serveSession,
+  READ_METADATA,
+  readReplyMessage,
+  readTurnChunks,
+  REPLY_TEXT,
+  serveChapter,
+  serveChapterChat,
   SESSION_ID,
-  summary,
   uiStream,
   userMessage,
 } from './session-fixtures'
 
-const SESSION_PATH = `/sessions/${SESSION_ID}`
-const REPLY_TEXT = savedText(noteDocument())
 const AGENT_NAME = APP_CONFIG.agent.name
+const SENT_OPENER = { message: { id: expect.any(String), text: OPENER } }
 
-// Opens a session just started from Home, which answers its first message itself.
-const openStartedSession = () => renderRoute(SESSION_PATH, { startTurn: true })
+// Opens the chapter's chat.
+const openChat = () => renderRoute(CHAT_PATH)
 
-// A session right after creation: the first message, not answered yet.
-function freshSession(text = FIRST_MESSAGE) {
-  return detail({ title: text, messages: [userMessage('msg-1', text)] })
+// A chat that was joined, with the opener stored and not answered yet.
+function unansweredSession() {
+  return detail({ messages: [userMessage('msg-1', OPENER)] })
 }
 
-describe('Session page (integration)', () => {
+describe('Chapter chat (integration)', () => {
   it('sends only the new message and shows the reply', async () => {
     setViewport('desktop')
     signInAs()
-    const recorded = serveSession(detail(), noteTurnChunks(noteDocument('note-2', 'Shorter plan')))
-    renderRoute(SESSION_PATH)
+    const recorded = serveChapterChat(detail(), readTurnChunks('msg-streamed', 'Celia hid the letter.'))
+    openChat()
 
     const composer = await screen.findByRole('textbox', { name: 'Message' })
-    await waitFor(() => expect(recorded.documentReads).toHaveLength(1))
-    const sessionReads = recorded.sessionReads
-    await userEvent.type(composer, 'Make it shorter{Enter}')
+    await userEvent.type(composer, 'What about Celia?{Enter}')
 
-    expect(await screen.findByText('Saved Shorter plan.')).toBeInTheDocument()
-    expect(recorded.turns).toEqual([{ message: { id: expect.any(String), text: 'Make it shorter' } }])
-    expect(screen.getByText('Make it shorter')).toBeInTheDocument()
-    // Refreshing the session after the turn leaves documents already fetched alone.
-    await waitFor(() => expect(recorded.sessionReads).toBeGreaterThan(sessionReads))
-    await waitFor(() => expect(recorded.documentReads).toEqual(['note-1', 'note-2']))
+    expect(await screen.findByText('Celia hid the letter.')).toBeInTheDocument()
+    expect(recorded.turns).toEqual([{ message: { id: expect.any(String), text: 'What about Celia?' } }])
+    expect(screen.getByText('What about Celia?')).toBeInTheDocument()
   })
 
   it('draws the reply Markdown instead of showing its symbols', async () => {
     signInAs()
     const reply = { id: 'reply-md', role: 'assistant' as const, parts: [{ type: 'text', text: '- **Monday:** draft the post' }] }
-    serveSession(detail({ messages: [userMessage('msg-1', 'Hi'), reply] }))
-    renderRoute(SESSION_PATH)
+    serveChapterChat(detail({ messages: [userMessage('msg-1', 'Hi'), reply] }))
+    openChat()
 
     const item = await screen.findByRole('listitem')
     expect(item).toHaveTextContent('Monday: draft the post')
@@ -69,8 +64,8 @@ describe('Session page (integration)', () => {
 
   it('does not start a turn when the last message is already answered', async () => {
     signInAs()
-    const recorded = serveSession(detail())
-    renderRoute(SESSION_PATH)
+    const recorded = serveChapterChat(detail())
+    openChat()
 
     expect(await screen.findByText(REPLY_TEXT)).toBeInTheDocument()
     expect(recorded.turns).toEqual([])
@@ -83,23 +78,23 @@ describe('Session page (integration)', () => {
       id: 'msg-reply',
       role: 'assistant' as const,
       parts: [
-        { type: 'tool-save_note', toolCallId: 'a', state: 'output-available', input: {}, output: { note: 'Launch plan' }, toolMetadata: NOTE_METADATA },
+        { type: 'tool-get_chapter', toolCallId: 'a', state: 'output-available', input: {}, output: { note: 'The Letter' }, toolMetadata: READ_METADATA },
         { type: 'tool-mystery', toolCallId: 'b', state: 'output-available', input: {}, output: {} },
-        { type: 'tool-save_note', toolCallId: 'd', state: 'output-available', input: {}, output: { ok: false, note: 'Something went wrong on our side' }, toolMetadata: NOTE_METADATA },
+        { type: 'tool-get_chapter', toolCallId: 'd', state: 'output-available', input: {}, output: { ok: false, note: 'Not read yet' }, toolMetadata: READ_METADATA },
         { type: 'tool-odd_icon', toolCallId: 'c', state: 'output-available', input: {}, output: {}, toolMetadata: { icon: 'not-an-icon', active: 'Doing', done: 'Did' } },
         { type: 'text', text: 'Done.' },
       ],
     }
 
-    serveSession(detail({ messages: [userMessage('msg-1', 'Hi'), reply] }))
-    renderRoute(SESSION_PATH)
+    serveChapterChat(detail({ messages: [userMessage('msg-1', 'Hi'), reply] }))
+    openChat()
 
     await userEvent.click(await screen.findByRole('button', { name: '4 steps' }))
 
-    expect(screen.getByText('Saved a note')).toBeInTheDocument()
-    expect(screen.getByText('Launch plan')).toBeInTheDocument()
-    expect(screen.getByText("Couldn't save the note")).toBeInTheDocument()
-    expect(screen.getByText('Something went wrong on our side')).toBeInTheDocument()
+    expect(screen.getByText('Read chapter 1')).toBeInTheDocument()
+    expect(screen.getByText('The Letter')).toBeInTheDocument()
+    expect(screen.getByText("Couldn't read that chapter")).toBeInTheDocument()
+    expect(screen.getByText('Not read yet')).toBeInTheDocument()
     expect(screen.getAllByText('Worked')).toHaveLength(2)
     expect(screen.queryByText('Did')).not.toBeInTheDocument()
   })
@@ -111,173 +106,31 @@ describe('Session page (integration)', () => {
       id: 'msg-reply',
       role: 'assistant' as const,
       parts: [
-        { type: 'tool-save_note', toolCallId: 'a', state: 'output-available', input: {}, output: { note: 'Launch plan' }, toolMetadata: NOTE_METADATA },
+        { type: 'tool-get_chapter', toolCallId: 'a', state: 'output-available', input: {}, output: { note: 'The Letter' }, toolMetadata: READ_METADATA },
         { type: 'text', text: 'Done.' },
       ],
     }
 
-    serveSession(detail({ messages: [userMessage('msg-1', 'Hi'), reply] }))
-    renderRoute(SESSION_PATH)
+    serveChapterChat(detail({ messages: [userMessage('msg-1', 'Hi'), reply] }))
+    openChat()
 
-    expect(await screen.findByText('Saved a note')).toBeInTheDocument()
-    expect(screen.getByText('Launch plan')).toBeInTheDocument()
+    expect(await screen.findByText('Read chapter 1')).toBeInTheDocument()
+    expect(screen.getByText('The Letter')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: '1 step' })).not.toBeInTheDocument()
-  })
-
-  it('opens each note from its own card, and a new note takes over the tab as it streams in', async () => {
-    setViewport('desktop')
-    signInAs()
-    const first = noteDocument('note-1', 'Launch plan')
-    const second = noteDocument('note-2', 'Packing list')
-    const shorter = noteDocument('note-3', 'Shorter plan')
-    let finishTurn = () => {}
-
-    const turnFinished = new Promise<void>((resolve) => {
-      finishTurn = resolve
-    })
-
-    serveSession(
-      detail({
-        messages: [
-          ...detail().messages,
-          userMessage('msg-2', 'And a packing list'),
-          noteReplyMessage('msg-3', second),
-        ],
-      }),
-      noteTurnChunks(shorter),
-      [
-        note({ id: first.id, name: first.name }),
-        note({ id: second.id, name: second.name, body: 'Laptop and charger.' }),
-        note({ id: shorter.id, name: shorter.name, body: 'Post on Monday.' }),
-      ],
-      turnFinished,
-    )
-
-    renderRoute(SESSION_PATH)
-
-    // The newest note shows first.
-    const panel = await screen.findByRole('complementary', { name: 'Output' })
-    expect(await within(panel).findByRole('article', { name: 'Note: Packing list' })).toBeInTheDocument()
-
-    await userEvent.click(screen.getByRole('button', { name: 'Open note: Launch plan' }))
-    expect(await within(panel).findByRole('article', { name: 'Note: Launch plan' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Open note: Launch plan' })).toHaveAttribute('aria-pressed', 'true')
-
-    // The new note shows while its reply is still streaming, even though the first was opened from its card.
-    await userEvent.type(screen.getByRole('textbox', { name: 'Message' }), 'Make it shorter{Enter}')
-    expect(await within(panel).findByRole('article', { name: 'Note: Shorter plan' })).toBeInTheDocument()
-    expect(within(panel).getByText('Post on Monday.')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Open note: Shorter plan' })).toHaveAttribute('aria-pressed', 'true')
-    finishTurn()
-
-    await userEvent.click(screen.getByRole('button', { name: 'Open note: Packing list' }))
-    expect(await within(panel).findByRole('article', { name: 'Note: Packing list' })).toBeInTheDocument()
-    expect(within(panel).getByText('Laptop and charger.')).toBeInTheDocument()
-  })
-
-  it('opens a document full screen on a phone', async () => {
-    setViewport('phone')
-    signInAs()
-    serveSession(detail())
-    renderRoute(SESSION_PATH)
-
-    expect(await screen.findByText(REPLY_TEXT)).toBeInTheDocument()
-    expect(screen.queryByRole('complementary', { name: 'Output' })).not.toBeInTheDocument()
-
-    await userEvent.click(screen.getByRole('button', { name: 'Open note: Launch plan' }))
-
-    const dialog = await screen.findByRole('dialog', { name: 'Plan the launch' })
-    expect(await within(dialog).findByRole('article', { name: 'Note: Launch plan' })).toBeInTheDocument()
-    await userEvent.click(within(dialog).getByRole('button', { name: 'Close' }))
-    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
-  })
-
-  it('opens the outputs from the page header on a phone, without a card, showing the latest document', async () => {
-    setViewport('phone')
-    signInAs()
-    serveSession(detail())
-    renderRoute(SESSION_PATH)
-
-    await userEvent.click(await screen.findByRole('button', { name: 'Open panel' }))
-
-    const dialog = await screen.findByRole('dialog', { name: 'Plan the launch' })
-    expect(within(dialog).getByRole('tab', { name: 'Note' })).toHaveAttribute('aria-selected', 'true')
-    expect(await within(dialog).findByRole('article', { name: 'Note: Launch plan' })).toBeInTheDocument()
-  })
-
-  it('closes the panel beside the chat and opens it again from the page header', async () => {
-    setViewport('desktop')
-    signInAs()
-    serveSession(detail())
-    renderRoute(SESSION_PATH)
-
-    const panel = await screen.findByRole('complementary', { name: 'Output' })
-    expect(screen.queryByRole('button', { name: 'Open panel' })).not.toBeInTheDocument()
-
-    await userEvent.click(within(panel).getByRole('button', { name: 'Close panel' }))
-    expect(screen.queryByRole('complementary', { name: 'Output' })).not.toBeInTheDocument()
-
-    await userEvent.click(screen.getByRole('button', { name: 'Open panel' }))
-    expect(await screen.findByRole('complementary', { name: 'Output' })).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Open panel' })).not.toBeInTheDocument()
-  })
-
-  it('says when a note could not load', async () => {
-    setViewport('desktop')
-    signInAs()
-    serveSession(detail({ messages: [...detail().messages, noteReplyMessage('msg-3', noteDocument('missing', 'Gone'))] }))
-    renderRoute(SESSION_PATH)
-
-    const panel = await screen.findByRole('complementary', { name: 'Output' })
-    expect(await within(panel).findByText("We couldn't load this note.")).toBeInTheDocument()
-  })
-
-  it('says where notes will show before any is saved', async () => {
-    setViewport('desktop')
-    signInAs()
-    serveSession(detail({ messages: [userMessage('msg-1', 'Hi'), { id: 'reply', role: 'assistant', parts: [{ type: 'text', text: 'Hello.' }] }] }))
-    renderRoute(SESSION_PATH)
-
-    expect(await within(await screen.findByRole('complementary', { name: 'Output' })).findByText('Ask for a note and it shows here.')).toBeInTheDocument()
-  })
-
-  it('archives into the Archived tab with the composer closed, and unarchives back', async () => {
-    signInAs()
-    const recorded = serveSession(detail())
-    renderRoute(SESSION_PATH)
-
-    await userEvent.click(await screen.findByRole('button', { name: 'More' }))
-    await userEvent.click(await screen.findByRole('menuitem', { name: 'Archive' }))
-
-    expect(await screen.findByText(/This session is archived/)).toBeInTheDocument()
-    expect(screen.getByRole('textbox', { name: 'Message' })).toBeDisabled()
-
-    const tabBar = screen.getAllByRole('navigation', { name: 'Main' }).at(-1)
-    if (!tabBar) throw new Error('No tab bar')
-    await userEvent.click(within(tabBar).getByRole('link', { name: 'Chats' }))
-    expect(await screen.findByText('No sessions yet.', { exact: false })).toBeInTheDocument()
-    await userEvent.click(screen.getByRole('tab', { name: 'Archived' }))
-    await userEvent.click(await screen.findByRole('link', { name: /Plan the launch/ }))
-
-    await userEvent.click(await screen.findByRole('button', { name: 'More' }))
-    await userEvent.click(await screen.findByRole('menuitem', { name: 'Unarchive' }))
-
-    await waitFor(() => expect(screen.getByRole('textbox', { name: 'Message' })).toBeEnabled())
-    expect(recorded.patches).toEqual([{ archived: true }, { archived: false }])
   })
 
   it('closes the composer at the message limit', async () => {
     signInAs()
-    serveSession(detail({ userMessageCount: 40 }))
-    renderRoute(SESSION_PATH)
+    serveChapterChat(detail({ userMessageCount: 40 }))
+    openChat()
 
     expect(await screen.findByText(/has used its 40 messages/)).toBeInTheDocument()
     expect(screen.getByRole('textbox', { name: 'Message' })).toBeDisabled()
-    expect(screen.getByRole('link', { name: 'Start a new session' })).toHaveAttribute('href', '/sessions')
   })
 
   it('shows the working state for a turn running elsewhere, then the reply once it lands', async () => {
     signInAs()
+    serveChapter(detail({ status: 'working', messages: [userMessage('msg-1', 'Hi')] }))
     let polls = 0
     let turnsSent = 0
 
@@ -292,7 +145,7 @@ describe('Session page (integration)', () => {
       }),
     )
 
-    renderRoute(SESSION_PATH)
+    openChat()
 
     expect(await screen.findByText('Thinking')).toBeInTheDocument()
     expect(await screen.findByText(REPLY_TEXT, {}, { timeout: 5000 })).toBeInTheDocument()
@@ -302,6 +155,7 @@ describe('Session page (integration)', () => {
 
   it('offers a retry when a turn running elsewhere fails, without starting one itself', async () => {
     signInAs()
+    serveChapter(detail({ status: 'working', messages: [userMessage('msg-1', 'Hi')] }))
     let polls = 0
     let turnsSent = 0
 
@@ -316,7 +170,7 @@ describe('Session page (integration)', () => {
       }),
     )
 
-    renderRoute(SESSION_PATH)
+    openChat()
 
     expect(await screen.findByRole('button', { name: 'Retry' }, { timeout: 5000 })).toBeInTheDocument()
     expect(turnsSent).toBe(0)
@@ -324,7 +178,7 @@ describe('Session page (integration)', () => {
 
   it('puts a message the server never stored back in the composer when Retry finds nothing to answer', async () => {
     signInAs()
-    serveSession(detail())
+    serveChapterChat(detail())
     const turns: unknown[] = []
 
     server.use(
@@ -335,7 +189,7 @@ describe('Session page (integration)', () => {
       }),
     )
 
-    renderRoute(SESSION_PATH)
+    openChat()
 
     await userEvent.type(await screen.findByRole('textbox', { name: 'Message' }), 'Make it shorter{Enter}')
     await userEvent.click(await screen.findByRole('button', { name: 'Retry' }))
@@ -347,7 +201,7 @@ describe('Session page (integration)', () => {
 
   it('puts a message refused because a turn is running back in the composer and says why', async () => {
     signInAs()
-    serveSession(detail())
+    serveChapterChat(detail())
 
     server.use(
       http.post(apiUrl(`/api/sessions/${SESSION_ID}/turns`), () =>
@@ -355,7 +209,7 @@ describe('Session page (integration)', () => {
       ),
     )
 
-    renderRoute(SESSION_PATH)
+    openChat()
 
     const composer = await screen.findByRole('textbox', { name: 'Message' })
     await userEvent.type(composer, 'Make it shorter{Enter}')
@@ -367,9 +221,9 @@ describe('Session page (integration)', () => {
 
   it('shows Retry instead of rerunning an unanswered message when the page is reopened', async () => {
     signInAs()
-    const recorded = serveSession(freshSession())
+    const recorded = serveChapterChat(unansweredSession())
 
-    renderRoute(SESSION_PATH)
+    openChat()
 
     expect(await screen.findByText("This message hasn't been answered.")).toBeInTheDocument()
     expect(recorded.turns).toEqual([])
@@ -380,27 +234,10 @@ describe('Session page (integration)', () => {
     expect(recorded.turns).toEqual([{}])
   })
 
-  it('answers a just-started session once, and not again on reload', async () => {
-    signInAs()
-    const recorded = serveSession(freshSession(), noteTurnChunks().slice(0, 3))
-    const router = openStartedSession()
-
-    await waitFor(() => expect(recorded.turns).toEqual([{}]))
-    await waitFor(() => expect(router.state.location.state).toBeNull())
-
-    // A reload opens the page again with the state it was left with.
-    cleanup()
-    const reads = recorded.sessionReads
-    renderRoute(SESSION_PATH, router.state.location.state ?? undefined)
-
-    await waitFor(() => expect(recorded.sessionReads).toBeGreaterThan(reads))
-    expect(await screen.findByRole('textbox')).toBeInTheDocument()
-    expect(recorded.turns).toEqual([{}])
-  })
-
   it('shows a reply that came back empty as a failed turn with Retry, not as a blank reply', async () => {
     signInAs()
-    let session = freshSession()
+    let session = emptySession()
+    serveChapter(session)
     const turns: unknown[] = []
 
     server.use(
@@ -418,24 +255,24 @@ describe('Session page (integration)', () => {
           ])
         }
 
-        session = detail()
-        return uiStream(noteTurnChunks())
+        session = detail({ messages: [userMessage('msg-1', OPENER), readReplyMessage()] })
+        return uiStream(readTurnChunks())
       }),
     )
 
-    openStartedSession()
+    openChat()
 
     expect(await screen.findByText('Something went wrong. Try again.')).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Retry' }))
 
     // In one check: the streamed reply is redrawn from the stored session once it lands.
     await waitFor(() => expect(screen.getByText(REPLY_TEXT)).toBeInTheDocument())
-    expect(turns).toEqual([{}, {}])
+    expect(turns).toEqual([SENT_OPENER, {}])
   })
 
   it('puts a message the agent declined back in the composer and says so', async () => {
     signInAs()
-    serveSession(detail())
+    serveChapterChat(detail())
 
     server.use(
       http.post(apiUrl(`/api/sessions/${SESSION_ID}/turns`), () =>
@@ -449,7 +286,7 @@ describe('Session page (integration)', () => {
       ),
     )
 
-    renderRoute(SESSION_PATH)
+    openChat()
 
     await userEvent.type(await screen.findByRole('textbox', { name: 'Message' }), 'Something it declines{Enter}')
 
@@ -459,9 +296,9 @@ describe('Session page (integration)', () => {
     expect(screen.queryByRole('button', { name: 'Retry' })).not.toBeInTheDocument()
   })
 
-  it('tells the user to start over when the first message of a session is declined', async () => {
+  it('says so when the opener is declined, without a Retry', async () => {
     signInAs()
-    serveSession(freshSession())
+    serveChapterChat(emptySession())
 
     server.use(
       http.post(apiUrl(`/api/sessions/${SESSION_ID}/turns`), () =>
@@ -475,15 +312,16 @@ describe('Session page (integration)', () => {
       ),
     )
 
-    openStartedSession()
+    openChat()
 
-    expect(await screen.findByText(`${AGENT_NAME} couldn't answer this. Start a new session and word it differently.`)).toBeInTheDocument()
+    expect(await screen.findByText(`${AGENT_NAME} couldn't answer that. Try asking another way.`)).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Retry' })).not.toBeInTheDocument()
   })
 
   it('offers a retry after a failed turn, which reruns it without resending the message', async () => {
     signInAs()
-    let session = freshSession()
+    let session = emptySession()
+    serveChapter(session)
     const turns: unknown[] = []
 
     server.use(
@@ -491,29 +329,30 @@ describe('Session page (integration)', () => {
       http.post(apiUrl(`/api/sessions/${SESSION_ID}/turns`), async ({ request }) => {
         turns.push(await request.json())
         if (turns.length === 1) return HttpResponse.json({ message: 'Internal server error' }, { status: 500 })
-        session = detail()
-        return uiStream(noteTurnChunks())
+        session = detail({ messages: [userMessage('msg-1', OPENER), readReplyMessage()] })
+        return uiStream(readTurnChunks())
       }),
     )
 
-    openStartedSession()
+    openChat()
 
     await userEvent.click(await screen.findByRole('button', { name: 'Retry' }))
 
     // In one check: the streamed reply is redrawn from the stored session once it lands.
     await waitFor(() => expect(screen.getByText(REPLY_TEXT)).toBeInTheDocument())
-    expect(turns).toEqual([{}, {}])
+    expect(turns).toEqual([SENT_OPENER, {}])
   })
 })
 
 describe('Stopping a turn (integration)', () => {
   const TURNS_URL = apiUrl(`/api/sessions/${SESSION_ID}/turns`)
-  // The reply has started saving a note when it is stopped.
-  const runningChunks = () => noteTurnChunks().slice(0, 3)
+  // The reply has started reading a chapter when it is stopped.
+  const runningChunks = () => readTurnChunks().slice(0, 3)
 
   it('stops a running turn, leaves the composer usable and retries the same message', async () => {
     signInAs()
-    let session = freshSession()
+    let session = emptySession()
+    serveChapter(session)
     const turns: unknown[] = []
     const stops: unknown[] = []
 
@@ -522,8 +361,8 @@ describe('Stopping a turn (integration)', () => {
       http.post(TURNS_URL, async ({ request }) => {
         turns.push(await request.json())
         if (turns.length === 1) return openUiStream(runningChunks())
-        session = detail()
-        return uiStream(noteTurnChunks())
+        session = detail({ messages: [userMessage('msg-1', OPENER), readReplyMessage()] })
+        return uiStream(readTurnChunks())
       }),
       http.post(`${TURNS_URL}/stop`, async ({ request }) => {
         stops.push(await request.json())
@@ -531,13 +370,13 @@ describe('Stopping a turn (integration)', () => {
       }),
     )
 
-    openStartedSession()
+    openChat()
 
     await userEvent.click(await screen.findByRole('button', { name: 'Stop' }))
 
     expect(await screen.findByText('You stopped this reply.')).toBeInTheDocument()
     // Names the message the stopped turn answers.
-    expect(stops).toEqual([{ messageId: 'msg-1' }])
+    expect(stops).toEqual([{ messageId: expect.any(String) }])
     // A lone step shows as it is, marked where the reply was cut off.
     expect(screen.getByText("Didn't finish")).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: '1 step' })).not.toBeInTheDocument()
@@ -549,14 +388,15 @@ describe('Stopping a turn (integration)', () => {
 
     // In one check: the streamed reply is redrawn from the stored session once it lands.
     await waitFor(() => expect(screen.getByText(REPLY_TEXT)).toBeInTheDocument())
-    expect(turns).toEqual([{}, {}])
+    expect(turns).toEqual([SENT_OPENER, {}])
     expect(screen.queryByText('You stopped this reply.')).not.toBeInTheDocument()
   })
 
   it('drops the stopped reply when a new message is sent instead', async () => {
     signInAs()
     // The server stores each sent message, and a reply only when the turn isn't stopped.
-    let session = freshSession()
+    let session = emptySession()
+    serveChapter(session)
     const turns: unknown[] = []
 
     server.use(
@@ -567,13 +407,13 @@ describe('Stopping a turn (integration)', () => {
         const sent = body.message ? [userMessage(body.message.id, body.message.text)] : []
         session = { ...session, messages: [...session.messages, ...sent] }
         if (turns.length === 1) return openUiStream(runningChunks())
-        session = detail({ messages: [...session.messages, noteReplyMessage('msg-streamed')] })
-        return uiStream(noteTurnChunks())
+        session = detail({ messages: [...session.messages, readReplyMessage('msg-streamed')] })
+        return uiStream(readTurnChunks())
       }),
       http.post(`${TURNS_URL}/stop`, () => new HttpResponse(null, { status: 204 })),
     )
 
-    openStartedSession()
+    openChat()
 
     await userEvent.click(await screen.findByRole('button', { name: 'Stop' }))
     await screen.findByText('You stopped this reply.')
@@ -582,23 +422,24 @@ describe('Stopping a turn (integration)', () => {
     expect(await screen.findByText(REPLY_TEXT)).toBeInTheDocument()
     expect(screen.queryByText("Didn't finish")).not.toBeInTheDocument()
     expect(screen.queryByText('You stopped this reply.')).not.toBeInTheDocument()
-    expect(turns).toEqual([{}, { message: { id: expect.any(String), text: 'Keep it short' } }])
+    expect(turns).toEqual([SENT_OPENER, { message: { id: expect.any(String), text: 'Keep it short' } }])
   })
 
   it('keeps a reply that was saved before the stop reached the server', async () => {
     signInAs()
-    let session = freshSession()
+    let session = emptySession()
+    serveChapter(session)
 
     server.use(
       http.get(apiUrl(`/api/sessions/${SESSION_ID}`), () => HttpResponse.json(session)),
       http.post(TURNS_URL, () => openUiStream(runningChunks())),
       http.post(`${TURNS_URL}/stop`, () => {
-        session = detail()
+        session = detail({ messages: [userMessage('msg-1', OPENER), readReplyMessage()] })
         return new HttpResponse(null, { status: 204 })
       }),
     )
 
-    openStartedSession()
+    openChat()
 
     await userEvent.click(await screen.findByRole('button', { name: 'Stop' }))
 
@@ -608,14 +449,21 @@ describe('Stopping a turn (integration)', () => {
 
   it('offers a retry when the stop ended the turn but its answer was lost', async () => {
     signInAs()
-    serveSession(freshSession(), runningChunks())
+    // The server stores the opener, then the stop ends the turn with no reply.
+    let session = emptySession()
+    serveChapter(session)
 
     server.use(
-      http.post(TURNS_URL, () => openUiStream(runningChunks())),
+      http.get(apiUrl(`/api/sessions/${SESSION_ID}`), () => HttpResponse.json(session)),
+      http.post(TURNS_URL, async ({ request }) => {
+        const body = (await request.json()) as { message: { id: string; text: string } }
+        session = { ...session, messages: [userMessage(body.message.id, body.message.text)] }
+        return openUiStream(runningChunks())
+      }),
       http.post(`${TURNS_URL}/stop`, () => HttpResponse.error()),
     )
 
-    openStartedSession()
+    openChat()
 
     await userEvent.click(await screen.findByRole('button', { name: 'Stop' }))
 
@@ -625,7 +473,8 @@ describe('Stopping a turn (integration)', () => {
 
   it('waits for the reply when the server could not stop the turn', async () => {
     signInAs()
-    let session = freshSession()
+    let session = emptySession()
+    serveChapter(session)
     let reads = 0
 
     server.use(
@@ -639,14 +488,14 @@ describe('Stopping a turn (integration)', () => {
         session = { ...session, status: 'working' }
 
         setTimeout(() => {
-          session = detail()
+          session = detail({ messages: [userMessage('msg-1', OPENER), readReplyMessage()] })
         }, 500)
 
         return HttpResponse.json({ message: 'Internal server error' }, { status: 500 })
       }),
     )
 
-    openStartedSession()
+    openChat()
 
     await userEvent.click(await screen.findByRole('button', { name: 'Stop' }))
 
@@ -656,29 +505,84 @@ describe('Stopping a turn (integration)', () => {
   })
 })
 
-describe('Sessions page (integration)', () => {
-  it('shows more sessions a page at a time', async () => {
+describe('Joining a chapter chat (integration)', () => {
+  it('joins from the recap, then sends the opener as the reader’s first message and shows the reply', async () => {
     signInAs()
+    const recorded = serveChapterChat(null)
+    const router = renderRoute(CHAT_PATH.replace(/chat$/, 'recap'))
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Join the chat' }))
+
+    await waitFor(() => expect(router.state.location.pathname).toBe(CHAT_PATH))
+    expect(await screen.findByText(REPLY_TEXT)).toBeInTheDocument()
+    expect(screen.getByText(OPENER)).toBeInTheDocument()
+    expect(recorded.joins).toBe(1)
+    expect(recorded.turns).toEqual([SENT_OPENER])
+    expect(screen.getByRole('textbox', { name: 'Message' })).toHaveAttribute('placeholder', 'Ask about chapter 2')
+  })
+
+  it('sends the opener to a joined chat that has no messages, once, and not again on reload', async () => {
+    signInAs()
+    const recorded = serveChapterChat(emptySession())
+    openChat()
+
+    expect(await screen.findByText(REPLY_TEXT)).toBeInTheDocument()
+    expect(recorded.turns).toEqual([SENT_OPENER])
+
+    cleanup()
+    const reads = recorded.sessionReads
+    openChat()
+
+    await waitFor(() => expect(recorded.sessionReads).toBeGreaterThan(reads))
+    expect(await screen.findByText(REPLY_TEXT)).toBeInTheDocument()
+    expect(recorded.turns).toEqual([SENT_OPENER])
+  })
+
+  it('opens the same chat with its history when the reader comes back', async () => {
+    signInAs()
+    const recorded = serveChapterChat(detail())
+    openChat()
+
+    expect(await screen.findByText(FIRST_MESSAGE)).toBeInTheDocument()
+    expect(screen.getByText(REPLY_TEXT)).toBeInTheDocument()
+    await waitFor(() => expect(recorded.sessionReads).toBeGreaterThan(0))
+    expect(recorded.joins).toBe(0)
+    expect(recorded.turns).toEqual([])
+  })
+
+  it('shows Join the chat beside the recap on a laptop before joining, then the chat in its place', async () => {
+    setViewport('desktop')
+    signInAs()
+    serveChapterChat(null)
+    openChat()
+
+    const recap = await screen.findByRole('complementary', { name: 'Chapter 2 recap' })
+    expect(await within(recap).findByText('it was ONE dance')).toBeInTheDocument()
+    expect(screen.queryByRole('textbox', { name: 'Message' })).not.toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Join the chat' }))
+
+    expect(await screen.findByText(REPLY_TEXT)).toBeInTheDocument()
+    expect(screen.getByRole('textbox', { name: 'Message' })).toBeInTheDocument()
+    expect(screen.getByRole('complementary', { name: 'Chapter 2 recap' })).toBeInTheDocument()
+  })
+
+  it('says when the monthly chat limit is reached', async () => {
+    signInAs()
+    serveChapterChat(null)
 
     server.use(
-      http.get(apiUrl('/api/sessions'), ({ request }) => {
-        const cursor = new URL(request.url).searchParams.get('cursor')
-
-        return HttpResponse.json(
-          cursor
-            ? { items: [summary({ id: 'older', title: 'Write the newsletter' })], nextCursor: null }
-            : { items: [summary()], nextCursor: SESSION_ID },
-        )
-      }),
+      http.post(apiUrl(`/api/books/book-1/chapters/chapter-2/session`), () =>
+        HttpResponse.json(
+          { code: 'monthly-session-limit', message: 'Limit', used: 10, limit: 10, resetsAt: '2027-01-01T00:00:00.000Z' },
+          { status: 429 },
+        ),
+      ),
     )
 
-    renderRoute('/sessions')
+    openChat()
+    await userEvent.click(await screen.findByRole('button', { name: 'Join the chat' }))
 
-    const list = await screen.findByRole('tabpanel', { name: 'Active' })
-    expect(await within(list).findByRole('link', { name: /Plan the launch/ })).toBeInTheDocument()
-    await userEvent.click(within(list).getByRole('button', { name: 'Show more' }))
-
-    expect(await within(list).findByRole('link', { name: /Write the newsletter/ })).toBeInTheDocument()
-    expect(within(list).queryByRole('button', { name: 'Show more' })).not.toBeInTheDocument()
+    expect(await screen.findByText("You've used all 10 chats this month. More on January 1.")).toBeInTheDocument()
   })
 })

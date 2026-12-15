@@ -33,7 +33,7 @@ export function RemoveBookDialog({
         <DialogHeader>
           <DialogTitle>Remove from shelf?</DialogTitle>
           <DialogDescription>
-            {title} and everything about it will be deleted. This can't be undone.
+            {title} and everything about it (including chats) will be deleted. This can't be undone.
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>

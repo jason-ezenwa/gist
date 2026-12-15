@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { monthlyPeriod, titleFromMessage } from './sessions.utils';
+import { lastMessageOf, monthlyPeriod } from './sessions.utils';
 
 describe('monthlyPeriod', () => {
   it('runs from the start of the UTC month to the start of the next', () => {
@@ -27,21 +27,49 @@ describe('monthlyPeriod', () => {
   });
 });
 
-describe('titleFromMessage', () => {
-  it('keeps a short message whole, on one line', () => {
-    expect(titleFromMessage('Plan my\n  week')).toBe('Plan my week');
+describe('lastMessageOf', () => {
+  it("joins the message's text, leaving out tool steps", () => {
+    expect(
+      lastMessageOf({
+        role: 'assistant',
+        parts: [
+          { type: 'step-start' },
+          { type: 'text', text: 'Margaret was mortified.' },
+          {
+            type: 'tool-get_recap',
+            toolCallId: 't1',
+            state: 'output-available',
+            input: {},
+            output: {},
+          },
+          { type: 'text', text: ' And the Dowager?' },
+        ],
+      }),
+    ).toEqual({
+      role: 'assistant',
+      text: 'Margaret was mortified. And the Dowager?',
+    });
   });
 
-  it('cuts a long message at a word and marks the cut', () => {
-    const title = titleFromMessage(
-      'Help me write a short plan for the launch of our new product next month',
-    );
-
-    expect(title).toBe('Help me write a short plan for the launch of our new…');
-    expect(title.length).toBeLessThanOrEqual(60);
+  it('leaves out a compaction summary', () => {
+    expect(
+      lastMessageOf({
+        role: 'assistant',
+        parts: [
+          {
+            type: 'text',
+            text: 'Earlier: the reader likes Celia.',
+            providerMetadata: { anthropic: { type: 'compaction' } },
+          },
+          { type: 'text', text: 'Hello.' },
+        ],
+      }),
+    ).toEqual({ role: 'assistant', text: 'Hello.' });
   });
 
-  it('cuts a long message with no spaces at the limit', () => {
-    expect(titleFromMessage('a'.repeat(80))).toBe(`${'a'.repeat(59)}…`);
+  it('is null for a message with no text', () => {
+    expect(
+      lastMessageOf({ role: 'assistant', parts: [{ type: 'step-start' }] }),
+    ).toBeNull();
   });
 });

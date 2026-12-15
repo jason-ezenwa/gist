@@ -1,13 +1,17 @@
 import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 import { ProfileGateModule } from '../profile/profile-gate.module';
+import { SessionsModule } from '../sessions/sessions.module';
 import { StorageModule } from '../storage/storage.module';
 import { AnalysisModule } from './analysis/analysis.module';
 import { Book, BookSchema } from './book.schema';
 import { BooksController } from './books.controller';
 import { BooksService } from './books.service';
 import { Chapter, ChapterSchema } from './chapter.schema';
+import { ReadingModule } from './reading.module';
+import { RecapsModule } from './recaps/recaps.module';
 
+// Sits above recaps and sessions: they never import it.
 @Module({
   imports: [
     MongooseModule.forFeature([
@@ -17,6 +21,9 @@ import { Chapter, ChapterSchema } from './chapter.schema';
     ProfileGateModule,
     StorageModule,
     AnalysisModule,
+    ReadingModule,
+    RecapsModule,
+    SessionsModule,
   ],
   controllers: [BooksController],
   providers: [BooksService],

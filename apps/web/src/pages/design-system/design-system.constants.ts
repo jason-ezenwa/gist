@@ -1,3 +1,5 @@
+import type { RecapMessage } from '@gist/contracts'
+
 export const SPECIMEN_CHOICES = [
   { value: 'email', label: 'Email' },
   { value: 'chat', label: 'Chat' },
@@ -21,3 +23,14 @@ export const SPECIMEN_GENRES = [
 
 // Titles that land on each of the five generated colours.
 export const GENERATED_TITLES = ['Small Fires', 'Paper Moons', 'Loud Weather', 'Sunday Bread', 'Night Swim', 'The Quiet Hours']
+
+export const SPECIMEN_CAST = ['Margaret', 'Celia', 'The Dowager', 'Lord Ashby']
+
+export const SPECIMEN_RECAP: RecapMessage[] = [
+  { kind: 'text', from: 'Margaret', text: 'it was ONE dance' },
+  { kind: 'text', from: 'Celia', text: 'with the wrong brother. in front of everyone.' },
+  { kind: 'deleted', from: 'Margaret', count: 2 },
+  { kind: 'text', from: 'Lord Ashby', text: 'I was standing right there' },
+  { kind: 'text', from: 'The Dowager', text: 'I have never been so delighted' },
+  { kind: 'left', from: 'The Dowager' },
+]

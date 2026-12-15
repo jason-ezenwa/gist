@@ -4,7 +4,6 @@ import { MongooseModule } from '@nestjs/mongoose';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { AuthModule } from '@thallesp/nestjs-better-auth';
 import { BooksModule } from './app/books/books.module';
-import { DocumentsModule } from './app/documents/documents.module';
 import { ProfileModule } from './app/profile/profile.module';
 import { SessionsModule } from './app/sessions/sessions.module';
 import { StorageModule } from './app/storage/storage.module';
@@ -24,7 +23,6 @@ import { DATABASE_NAME, getMongoUri } from './lib/database';
     UserModule,
     StorageModule,
     ProfileModule,
-    DocumentsModule,
     SessionsModule,
     BooksModule,
   ],

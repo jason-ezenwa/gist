@@ -17,6 +17,20 @@ import {
   fakeAnthropicApi,
   type AnthropicReply,
 } from '../../../../test/integration/fake-anthropic-api';
+import { runTools } from '../../../../test/integration/run-tools';
+import {
+  chapterText,
+  deferred,
+  findMessages,
+  findSession,
+  recapOutput,
+  seedBook,
+  seedFinished,
+  seedOnboarded,
+  seedSessions,
+  setSession,
+  type SeededBook,
+} from '../../../../test/integration/session-fixtures';
 import {
   AGENT_MODEL,
   COMPACTION_TRIGGER_TOKENS,
@@ -26,33 +40,24 @@ import {
   signUp,
   TEST_ORIGIN,
 } from '../../../lib/__integration__/sign-up.fixture';
-import {
-  deferred,
-  findMessages,
-  findSession,
-  seedOnboarded,
-  seedSessions,
-  setSession,
-} from '../../../../test/integration/session-fixtures';
 
-const FIRST_MESSAGE = 'Help me plan a launch for next week.';
-
-const noteInput = {
-  name: 'Launch plan',
-  body: '- Draft the post\n- Book the review',
+const OPENER = {
+  message: { id: 'msg-opener', text: "Let's talk about chapter 1" },
 };
 
-// A first turn that saves a note, then says a line about it.
-const noteReplies = (): AnthropicReply[] => [
+const getChapter = { position: 1 };
+
+// A first turn that reads the chapter, then says a line about it.
+const chapterReplies = (): AnthropicReply[] => [
   {
     kind: 'stream',
     blocks: [
-      { type: 'thinking', thinking: 'Planning the week.', signature: 'sig-1' },
+      { type: 'thinking', thinking: 'Reading first.', signature: 'sig-1' },
       {
         type: 'tool_use',
-        id: 'toolu_note',
-        name: 'save_note',
-        input: noteInput,
+        id: 'toolu_chapter',
+        name: 'get_chapter',
+        input: getChapter,
       },
     ],
     stopReason: 'tool_use',
@@ -65,7 +70,7 @@ const noteReplies = (): AnthropicReply[] => [
   },
   {
     kind: 'stream',
-    blocks: [{ type: 'text', text: 'I saved your plan.' }],
+    blocks: [{ type: 'text', text: 'What a dance.' }],
     usage: {
       input_tokens: 3600,
       output_tokens: 50,
@@ -116,80 +121,128 @@ describe('Sessions (integration)', () => {
       .set('Origin', TEST_ORIGIN)
       .set('Cookie', cookie);
 
+  // A reader with a three-chapter book, the first two finished with ready recaps.
   const onboardedUser = async (email?: string) => {
     const user = await signUp(app, email ? { email } : {});
     await seedOnboarded(user.userId);
 
-    return user;
+    const book = await seedBook(user.userId);
+    await seedFinished(user.userId, book, 2);
+
+    return { ...user, book };
   };
 
-  const start = async (cookie: string[], message = FIRST_MESSAGE) => {
-    const created = await api('post', '/sessions', cookie).send({ message });
+  const chatPath = ({ bookId, chapterIds }: SeededBook, index = 0) =>
+    `/books/${bookId}/chapters/${chapterIds[index]}/session`;
 
-    return created.body.id as string;
+  const join = (cookie: string[], book: SeededBook, index = 0) =>
+    api('post', chatPath(book, index), cookie);
+
+  // A reader and their chapter 1 chat, with no messages yet.
+  const startedChat = async (email?: string) => {
+    const user = await onboardedUser(email);
+    const created = await join(user.cookie, user.book).expect(201);
+
+    return { ...user, id: created.body.id as string };
   };
 
-  describe('POST /sessions', () => {
-    it('starts a session named after its first message, with the message stored', async () => {
-      const { cookie } = await onboardedUser();
+  const turn = (cookie: string[], id: string, body: object = {}) =>
+    api('post', `/sessions/${id}/turns`, cookie).send(body);
 
-      const created = await api('post', '/sessions', cookie).send({
-        message: `  ${FIRST_MESSAGE}  `,
-      });
+  describe('a chapter chat', () => {
+    it('is created once the recap is ready, with no messages, and found by its chapter', async () => {
+      const { cookie, book } = await onboardedUser();
 
-      expect(created.status).toBe(201);
-      expect(created.body).toEqual({ id: expect.any(String) });
+      const created = await join(cookie, book).expect(201);
 
-      const session = await api('get', `/sessions/${created.body.id}`, cookie);
-
-      expect(session.body).toEqual({
-        id: created.body.id,
-        title: FIRST_MESSAGE,
+      const expected = {
+        id: expect.any(String),
         status: 'ready',
-        archivedAt: null,
-        userMessageCount: 1,
+        book: {
+          id: book.bookId,
+          title: 'The Duchess Affair',
+          author: 'Ada Writer',
+          coverUrl: null,
+        },
+        chapter: { id: book.chapterIds[0], marker: '1', name: 'chapter 1' },
+        userMessageCount: 0,
         messageLimit: SESSION_LIMITS.userMessagesPerSession,
-        messages: [
-          {
-            id: expect.any(String),
-            role: 'user',
-            parts: [{ type: 'text', text: FIRST_MESSAGE }],
-          },
-        ],
-      });
+        messages: [],
+      };
+
+      expect(created.body).toEqual(expected);
+
+      const found = await api('get', chatPath(book), cookie).expect(200);
+      expect(found.body).toEqual(created.body);
+
+      const byId = await api('get', `/sessions/${created.body.id}`, cookie);
+      expect(byId.body).toEqual(created.body);
     });
 
-    it('cuts a long first message at a word for the title', async () => {
-      const { cookie } = await onboardedUser();
-      const message = `${'word '.repeat(30)}end`;
+    it('returns the existing chat when joined again, even twice at once', async () => {
+      const { cookie, book, userId } = await onboardedUser();
 
-      const id = await start(cookie, message);
-      const title = String((await findSession(id))?.title);
+      const [first, second] = await Promise.all([
+        join(cookie, book),
+        join(cookie, book),
+      ]);
 
-      expect(title.length).toBeLessThanOrEqual(SESSION_LIMITS.titleMaxLength);
-      expect(title).toMatch(/^word( word)*…$/);
+      expect([first.status, second.status].sort()).toEqual([200, 201]);
+      expect(first.body.id).toBe(second.body.id);
 
-      const [stored] = await findMessages(id);
-      expect(stored.parts).toEqual([{ type: 'text', text: message }]);
+      const again = await join(cookie, book).expect(200);
+      expect(again.body.id).toBe(first.body.id);
+
+      expect(
+        await getTestDatabase()
+          .collection('agent-sessions')
+          .countDocuments({ user: new Types.ObjectId(userId) }),
+      ).toBe(1);
     });
 
-    it.each([
-      ['no message', {}],
-      ['an empty message', { message: '   ' }],
-      [
-        'a message over the cap',
-        { message: 'x'.repeat(SESSION_LIMITS.turnMessageMaxLength + 1) },
-      ],
-    ])('refuses %s with a 400', async (_case, body) => {
-      const { cookie } = await onboardedUser();
+    it('is refused with a 409 until the recap is ready', async () => {
+      const { cookie, book, userId } = await onboardedUser();
 
-      expect((await api('post', '/sessions', cookie).send(body)).status).toBe(
-        400,
-      );
+      const unfinished = await join(cookie, book, 2).expect(409);
+      expect(unfinished.body.code).toBe('recap-not-ready');
+
+      await getTestDatabase()
+        .collection('recaps')
+        .updateOne(
+          { chapter: new Types.ObjectId(book.chapterIds[1]) },
+          { $set: { status: 'writing' } },
+        );
+
+      const writing = await join(cookie, book, 1).expect(409);
+      expect(writing.body.code).toBe('recap-not-ready');
+
+      expect(
+        await getTestDatabase()
+          .collection('agent-sessions')
+          .countDocuments({ user: new Types.ObjectId(userId) }),
+      ).toBe(0);
     });
 
-    it('allows 10 sessions a calendar month, archived ones included', async () => {
-      const { cookie, userId } = await onboardedUser();
+    it('answers 404 before it is created', async () => {
+      const { cookie, book } = await onboardedUser();
+
+      await api('get', chatPath(book), cookie).expect(404);
+    });
+
+    it("answers 404 for another reader's book or chapter", async () => {
+      const owner = await startedChat();
+      const other = await onboardedUser('bola@example.com');
+
+      await api('get', chatPath(owner.book), other.cookie).expect(404);
+      await join(other.cookie, owner.book).expect(404);
+
+      // Another reader's chapter under one's own book.
+      const mixed = { ...other.book, chapterIds: owner.book.chapterIds };
+      await join(other.cookie, mixed).expect(404);
+    });
+
+    it('allows 10 chats a calendar month', async () => {
+      const { cookie, userId, book } = await onboardedUser();
       const monthStart = new Date('2026-11-01T00:00:00.000Z');
       const resetsAt = '2026-12-01T00:00:00.000Z';
 
@@ -204,21 +257,15 @@ describe('Sessions (integration)', () => {
       });
 
       // One from the last moment of the previous month, which doesn't count.
-      await seedSessions(userId, [new Date('2026-10-31T23:59:59.999Z')]);
-      await seedSessions(userId, Array(8).fill(monthStart));
-      await seedSessions(userId, [monthStart], { archivedAt: monthStart });
+      await seedSessions(userId, book.bookId, [
+        new Date('2026-10-31T23:59:59.999Z'),
+      ]);
 
-      const tenth = await api('post', '/sessions', cookie).send({
-        message: FIRST_MESSAGE,
-      });
+      await seedSessions(userId, book.bookId, Array(9).fill(monthStart));
 
-      expect(tenth.status).toBe(201);
+      await join(cookie, book, 0).expect(201);
 
-      const eleventh = await api('post', '/sessions', cookie).send({
-        message: FIRST_MESSAGE,
-      });
-
-      expect(eleventh.status).toBe(429);
+      const eleventh = await join(cookie, book, 1).expect(429);
 
       expect(eleventh.body).toMatchObject({
         code: 'monthly-session-limit',
@@ -235,76 +282,80 @@ describe('Sessions (integration)', () => {
     });
 
     it('needs a profile', async () => {
-      const { cookie } = await signUp(app);
+      const { cookie, userId } = await signUp(app);
+      const book = await seedBook(userId);
 
-      expect(
-        (
-          await api('post', '/sessions', cookie).send({
-            message: FIRST_MESSAGE,
-          })
-        ).status,
-      ).toBe(403);
+      await join(cookie, book).expect(403);
     });
   });
 
-  describe('listing and archiving', () => {
-    it('lists active sessions newest first and moves archived ones to their own list', async () => {
-      const { cookie } = await onboardedUser();
+  describe('listing', () => {
+    it('lists chats latest activity first, with book, chapter and last message', async () => {
+      const { cookie, book } = await onboardedUser();
+      const first = (await join(cookie, book, 0).expect(201)).body.id;
+      const second = (await join(cookie, book, 1).expect(201)).body.id;
 
-      const first = await start(cookie, 'First session');
-      const second = await start(cookie, 'Second session');
+      fakeAnthropicApi.reply(textReply('Margaret was mortified.'));
+      await turn(cookie, first, OPENER).expect(200);
 
-      const active = await api('get', '/sessions', cookie);
+      const listed = await api('get', '/sessions', cookie).expect(200);
 
-      expect(active.body.nextCursor).toBeNull();
+      expect(listed.body.nextCursor).toBeNull();
 
-      expect(active.body.items).toEqual([
+      expect(listed.body.items).toEqual([
         {
-          id: second,
-          title: 'Second session',
+          id: first,
           status: 'ready',
-          archivedAt: null,
+          book: {
+            id: book.bookId,
+            title: 'The Duchess Affair',
+            author: 'Ada Writer',
+            coverUrl: null,
+          },
+          chapter: { id: book.chapterIds[0], marker: '1', name: 'chapter 1' },
+          lastMessage: { role: 'assistant', text: 'Margaret was mortified.' },
           createdAt: expect.any(String),
+          updatedAt: expect.any(String),
         },
-        expect.objectContaining({ id: first, title: 'First session' }),
+        expect.objectContaining({
+          id: second,
+          chapter: expect.objectContaining({ name: 'chapter 2' }),
+          lastMessage: null,
+        }),
       ]);
-
-      const archived = await api('patch', `/sessions/${first}`, cookie).send({
-        archived: true,
-      });
-
-      expect(archived.status).toBe(200);
-      expect(archived.body.archivedAt).toEqual(expect.any(String));
-
-      const activeAfter = await api('get', '/sessions?archived=false', cookie);
-      const archivedList = await api('get', '/sessions?archived=true', cookie);
-
-      expect(
-        activeAfter.body.items.map(({ id }: { id: string }) => id),
-      ).toEqual([second]);
-
-      expect(
-        archivedList.body.items.map(({ id }: { id: string }) => id),
-      ).toEqual([first]);
-
-      await api('patch', `/sessions/${first}`, cookie).send({
-        archived: false,
-      });
-
-      expect((await api('get', '/sessions', cookie)).body.items).toHaveLength(
-        2,
-      );
     });
 
-    it('pages through sessions newest first with a cursor', async () => {
-      const { cookie, userId } = await onboardedUser();
-      const createdAt = new Date('2026-11-10T12:00:00Z');
+    it('lists only one book’s chats when asked', async () => {
+      const { cookie, userId, book } = await onboardedUser();
+      const other = await seedBook(userId, { title: 'Other' });
+      await seedFinished(userId, other, 1);
+
+      const mine = (await join(cookie, book).expect(201)).body.id;
+      await join(cookie, other).expect(201);
+
+      const listed = await api(
+        'get',
+        `/sessions?bookId=${book.bookId}`,
+        cookie,
+      );
+
+      expect(listed.body.items.map(({ id }: { id: string }) => id)).toEqual([
+        mine,
+      ]);
+
+      const all = await api('get', '/sessions', cookie);
+      expect(all.body.items).toHaveLength(2);
+    });
+
+    it('pages through chats latest first with a cursor', async () => {
+      const { cookie, userId, book } = await onboardedUser();
+      const updatedAt = new Date('2026-11-10T12:00:00Z');
 
       // Five sessions, two sharing a timestamp, so ties are paged by id.
-      await seedSessions(userId, [
+      await seedSessions(userId, book.bookId, [
         new Date('2026-11-01T00:00:00Z'),
-        createdAt,
-        createdAt,
+        updatedAt,
+        updatedAt,
         new Date('2026-11-15T00:00:00Z'),
         new Date('2026-11-20T00:00:00Z'),
       ]);
@@ -330,7 +381,7 @@ describe('Sessions (integration)', () => {
       expect(pages.flat()).toEqual(ids);
 
       expect(
-        all.body.items.map(({ createdAt }: { createdAt: string }) => createdAt),
+        all.body.items.map(({ updatedAt }: { updatedAt: string }) => updatedAt),
       ).toEqual([
         '2026-11-20T00:00:00.000Z',
         '2026-11-15T00:00:00.000Z',
@@ -340,79 +391,225 @@ describe('Sessions (integration)', () => {
       ]);
     });
 
-    it("refuses a cursor that isn't one of the user's sessions", async () => {
-      const owner = await onboardedUser();
+    it("refuses a cursor that isn't one of the user's sessions, and a bad query", async () => {
+      const owner = await startedChat();
       const other = await onboardedUser('bola@example.com');
-      const id = await start(owner.cookie);
 
-      const foreign = await api('get', `/sessions?cursor=${id}`, other.cookie);
-
-      const malformed = await api(
-        'get',
-        '/sessions?cursor=not-an-id',
-        owner.cookie,
+      const statuses = await Promise.all(
+        [
+          [`/sessions?cursor=${owner.id}`, other.cookie],
+          ['/sessions?cursor=not-an-id', owner.cookie],
+          ['/sessions?bookId=not-an-id', owner.cookie],
+          [
+            `/sessions?limit=${SESSION_LIMITS.sessionsPageMaxSize + 1}`,
+            owner.cookie,
+          ],
+        ].map(
+          async ([path, cookie]) =>
+            (await api('get', path as string, cookie as string[])).status,
+        ),
       );
 
-      const tooMany = await api(
-        'get',
-        `/sessions?limit=${SESSION_LIMITS.sessionsPageMaxSize + 1}`,
-        owner.cookie,
-      );
-
-      expect([foreign.status, malformed.status, tooMany.status]).toEqual([
-        400, 400, 400,
-      ]);
+      expect(statuses).toEqual([400, 400, 400, 400]);
     });
 
     it("returns 404 for another user's session", async () => {
-      const owner = await onboardedUser();
+      const owner = await startedChat();
       const other = await onboardedUser('bola@example.com');
-      const id = await start(owner.cookie);
 
-      expect((await api('get', `/sessions/${id}`, other.cookie)).status).toBe(
-        404,
-      );
-
-      expect(
-        (
-          await api('patch', `/sessions/${id}`, other.cookie).send({
-            archived: true,
-          })
-        ).status,
-      ).toBe(404);
-
-      expect(
-        (await api('post', `/sessions/${id}/turns`, other.cookie).send({}))
-          .status,
-      ).toBe(404);
-
-      expect(
-        (await api('get', '/sessions/not-an-id', other.cookie)).status,
-      ).toBe(404);
+      await api('get', `/sessions/${owner.id}`, other.cookie).expect(404);
+      await turn(other.cookie, owner.id, OPENER).expect(404);
+      await api('get', '/sessions/not-an-id', other.cookie).expect(404);
     });
   });
 
+  describe('tools', () => {
+    // The output of each tool step in the chat's last reply, by tool name.
+    const toolOutputs = async (id: string) => {
+      const messages = await findMessages(id);
+
+      const parts = messages.at(-1)?.parts as {
+        type: string;
+        input?: object;
+        output?: unknown;
+      }[];
+
+      return parts
+        .filter(({ type }) => type.startsWith('tool-'))
+        .map(({ type, input, output }) => ({
+          tool: type.slice('tool-'.length),
+          input,
+          output,
+        }));
+    };
+
+    it('lists and reads finished chapters and their recaps', async () => {
+      const { cookie, id } = await startedChat();
+
+      await runTools(app, cookie, id, [
+        { name: 'list_chapters', input: {} },
+        { name: 'get_chapter', input: { position: 2 } },
+        { name: 'list_recaps', input: {} },
+        { name: 'get_recap', input: { position: 1 } },
+      ]);
+
+      const [list, chapter, recaps, recap] = await toolOutputs(id);
+
+      expect(list.output).toEqual({
+        chapters: [1, 2].map((position) => ({
+          position,
+          marker: String(position),
+          name: `chapter ${position}`,
+          heading: `Chapter ${position}`,
+          wordCount: 12,
+        })),
+      });
+
+      expect(chapter.output).toEqual({
+        position: 2,
+        marker: '2',
+        name: 'chapter 2',
+        heading: 'Chapter 2',
+        text: chapterText(2),
+      });
+
+      expect(recaps.output).toEqual({
+        recaps: [1, 2].map((position) => ({
+          position,
+          name: `chapter ${position}`,
+          cast: ['Margaret', 'Celia', 'The Dowager'],
+          preview: [
+            'Celia: with the wrong brother. in front of everyone.',
+            'The Dowager: I have never been so delighted',
+          ],
+        })),
+      });
+
+      const { cast, messages } = recapOutput(1);
+      expect(recap.output).toEqual({ cast, messages });
+    });
+
+    it("refuses a chapter or recap the reader hasn't finished, or another book's", async () => {
+      const { cookie, id, userId } = await startedChat();
+      const other = await seedBook(userId, { title: 'Other' });
+      await seedFinished(userId, other, 3);
+
+      await runTools(app, cookie, id, [
+        { name: 'get_chapter', input: { position: 3 } },
+        { name: 'get_recap', input: { position: 3 } },
+        { name: 'get_chapter', input: { position: 99 } },
+      ]);
+
+      const outputs = await toolOutputs(id);
+
+      expect(outputs.map(({ output }) => output)).toEqual(
+        Array(3).fill({
+          ok: false,
+          reason: 'not-read-yet',
+          note: "The reader hasn't finished that chapter",
+        }),
+      );
+
+      expect(JSON.stringify(outputs)).not.toContain(chapterText(3));
+    });
+
+    it("says a finished chapter's recap isn't ready while it is being written", async () => {
+      const { cookie, id, book } = await startedChat();
+
+      await getTestDatabase()
+        .collection('recaps')
+        .updateOne(
+          { chapter: new Types.ObjectId(book.chapterIds[1]) },
+          { $set: { status: 'writing' } },
+        );
+
+      await runTools(app, cookie, id, [
+        { name: 'get_recap', input: { position: 2 } },
+        { name: 'list_recaps', input: {} },
+      ]);
+
+      const [recap, recaps] = await toolOutputs(id);
+
+      expect(recap.output).toMatchObject({ ok: false, reason: 'no-recap' });
+
+      expect(
+        (recaps.output as { recaps: { position: number }[] }).recaps.map(
+          ({ position }) => position,
+        ),
+      ).toEqual([1]);
+    });
+  });
+
+  it('finishes two chapters, chats about each, and lists both chats for the book', async () => {
+    const { cookie, userId } = await signUp(app);
+    await seedOnboarded(userId);
+    const book = await seedBook(userId);
+
+    const chapterPath = (index: number) =>
+      `/books/${book.bookId}/chapters/${book.chapterIds[index]}`;
+
+    for (const index of [0, 1]) {
+      fakeAnthropicApi.reply({ kind: 'object', value: recapOutput(index + 1) });
+
+      await api('patch', chapterPath(index), cookie)
+        .send({ finished: true })
+        .expect(200);
+
+      await vi.waitFor(
+        async () =>
+          expect(
+            (await api('get', `${chapterPath(index)}/recap`, cookie)).body
+              .status,
+          ).toBe('ready'),
+        { timeout: 5_000, interval: 20 },
+      );
+
+      const chat = await join(cookie, book, index).expect(201);
+
+      fakeAnthropicApi.reply(...chapterReplies());
+
+      const opened = await turn(cookie, chat.body.id, {
+        message: {
+          id: `opener-${index}`,
+          text: `Let's talk about chapter ${index + 1}`,
+        },
+      }).expect(200);
+
+      expect(streamedText(opened.text)).toContain('What a dance.');
+    }
+
+    const listed = await api('get', `/sessions?bookId=${book.bookId}`, cookie);
+
+    expect(
+      listed.body.items.map(
+        ({ chapter }: { chapter: { name: string } }) => chapter.name,
+      ),
+    ).toEqual(['chapter 2', 'chapter 1']);
+  });
+
   describe('turns', () => {
-    const turn = (cookie: string[], id: string, body: object = {}) =>
-      api('post', `/sessions/${id}/turns`, cookie).send(body);
+    it("streams the opener's turn, reads the chapter with its display metadata and records usage", async () => {
+      const { cookie, id } = await startedChat();
+      fakeAnthropicApi.reply(...chapterReplies());
 
-    it('streams the first turn, saves the note with its display metadata and records usage', async () => {
-      const { cookie } = await onboardedUser();
-      const id = await start(cookie);
-      fakeAnthropicApi.reply(...noteReplies());
-
-      const response = await turn(cookie, id);
+      const response = await turn(cookie, id, OPENER);
 
       expect(response.status).toBe(200);
       expect(response.headers['content-type']).toContain('text/event-stream');
-      expect(streamedText(response.text)).toContain('I saved your plan.');
+      expect(streamedText(response.text)).toContain('What a dance.');
 
       expect(await findSession(id)).toMatchObject({
-        title: FIRST_MESSAGE,
+        userMessageCount: 1,
         turnStartedAt: null,
       });
 
-      const [, assistant] = await findMessages(id);
+      const [opener, assistant] = await findMessages(id);
+
+      expect(opener).toMatchObject({
+        uiId: 'msg-opener',
+        role: 'user',
+        parts: [{ type: 'text', text: OPENER.message.text }],
+      });
 
       expect(assistant.role).toBe('assistant');
 
@@ -425,70 +622,71 @@ describe('Sessions (integration)', () => {
         cacheWriteTokens: 2000,
       });
 
-      const [note] = await getTestDatabase()
-        .collection('notes')
-        .find({ session: new Types.ObjectId(id) })
-        .toArray();
-
-      expect(note).toMatchObject({
-        title: noteInput.name,
-        body: noteInput.body,
-      });
-
       expect(withoutCustomParts(assistant.parts)).toEqual([
         { type: 'step-start' },
         expect.objectContaining({
           type: 'reasoning',
-          text: 'Planning the week.',
+          text: 'Reading first.',
           providerMetadata: { anthropic: { signature: 'sig-1' } },
         }),
         expect.objectContaining({
-          type: 'tool-save_note',
-          toolCallId: 'toolu_note',
+          type: 'tool-get_chapter',
+          toolCallId: 'toolu_chapter',
           state: 'output-available',
-          input: noteInput,
+          input: getChapter,
           toolMetadata: {
-            icon: 'note',
-            active: 'Saving a note',
-            done: 'Saved a note',
-            failed: "Couldn't save the note",
+            icon: 'book',
+            active: 'Reading a chapter',
+            done: 'Read a chapter',
+            failed: "Couldn't read that chapter",
           },
-          output: {
-            document: {
-              kind: 'note',
-              id: note._id.toHexString(),
-              name: noteInput.name,
-            },
-          },
+          output: expect.objectContaining({
+            position: 1,
+            text: chapterText(1),
+          }),
         }),
         { type: 'step-start' },
         expect.objectContaining({
           type: 'text',
-          text: 'I saved your plan.',
+          text: 'What a dance.',
         }),
       ]);
     });
 
     it('asks Sonnet with medium effort, cached system messages, the tools and compaction at 100k', async () => {
-      const { cookie } = await onboardedUser();
-      const id = await start(cookie);
+      const { cookie, id } = await startedChat();
       fakeAnthropicApi.reply(textReply('Hello.'));
 
-      await turn(cookie, id);
+      await turn(cookie, id, OPENER);
 
       const [sent] = fakeAnthropicApi.requests;
 
       expect(sent.model).toBe(AGENT_MODEL);
       expect(sent.output_config?.effort).toBe('medium');
-      expect(sent.system).toHaveLength(2);
-      expect(sent.system?.[1].text).toContain('Mysteries');
-      expect(sent.system?.[1].text).toContain('Messy');
+      expect(sent.system).toHaveLength(3);
+      expect(sent.system?.[1].text).toContain('The Duchess Affair');
+
+      expect(sent.system?.[1].text).toContain(
+        `"This chat's chapter":"chapter 1"`,
+      );
+
+      expect(sent.system?.[1].text).toContain(
+        '"Furthest chapter the reader has finished":"chapter 2"',
+      );
+
+      expect(sent.system?.[2].text).toContain('Mysteries');
+      expect(sent.system?.[2].text).toContain('Messy');
 
       for (const block of sent.system ?? []) {
         expect(block.cache_control).toEqual({ type: 'ephemeral' });
       }
 
-      expect(sent.tools?.map(({ name }) => name).sort()).toEqual(['save_note']);
+      expect(sent.tools?.map(({ name }) => name).sort()).toEqual([
+        'get_chapter',
+        'get_recap',
+        'list_chapters',
+        'list_recaps',
+      ]);
 
       expect(sent.tool_choice).toEqual({ type: 'auto' });
 
@@ -512,10 +710,9 @@ describe('Sessions (integration)', () => {
     });
 
     it('resends the stored history unchanged on the next turn', async () => {
-      const { cookie } = await onboardedUser();
-      const id = await start(cookie);
-      fakeAnthropicApi.reply(...noteReplies());
-      await turn(cookie, id);
+      const { cookie, id } = await startedChat();
+      fakeAnthropicApi.reply(...chapterReplies());
+      await turn(cookie, id, OPENER);
 
       fakeAnthropicApi.reply(textReply('Sure.'));
 
@@ -538,27 +735,27 @@ describe('Sessions (integration)', () => {
       expect(sent.messages[1].content).toEqual([
         {
           type: 'thinking',
-          thinking: 'Planning the week.',
+          thinking: 'Reading first.',
           signature: 'sig-1',
         },
         expect.objectContaining({
           type: 'tool_use',
-          id: 'toolu_note',
-          name: 'save_note',
-          input: noteInput,
+          id: 'toolu_chapter',
+          name: 'get_chapter',
+          input: getChapter,
         }),
       ]);
 
       expect(sent.messages[2].content).toEqual([
         expect.objectContaining({
           type: 'tool_result',
-          tool_use_id: 'toolu_note',
+          tool_use_id: 'toolu_chapter',
         }),
       ]);
 
-      // The agent reads back the saved note's name and id.
+      // The agent reads back the chapter it read.
       expect(JSON.stringify(sent.messages[2].content)).toContain(
-        String.raw`\"name\":\"Launch plan\"`,
+        chapterText(1),
       );
 
       expect(sent.messages[4].content).toEqual([
@@ -578,8 +775,7 @@ describe('Sessions (integration)', () => {
     });
 
     it('stores a compaction block, sends it back and hides it from the chat', async () => {
-      const { cookie } = await onboardedUser();
-      const id = await start(cookie);
+      const { cookie, id } = await startedChat();
 
       fakeAnthropicApi.reply({
         kind: 'stream',
@@ -593,7 +789,7 @@ describe('Sessions (integration)', () => {
         ],
       });
 
-      await turn(cookie, id);
+      await turn(cookie, id, OPENER);
 
       fakeAnthropicApi.reply(textReply('Again.'));
       await turn(cookie, id, { message: { id: 'msg-2', text: 'Again' } });
@@ -619,8 +815,7 @@ describe('Sessions (integration)', () => {
     });
 
     it('runs one of two overlapping turns and refuses the other with a 409', async () => {
-      const { cookie } = await onboardedUser();
-      const id = await start(cookie);
+      const { cookie, id } = await startedChat();
       const gate = deferred();
 
       fakeAnthropicApi.reply({
@@ -632,7 +827,7 @@ describe('Sessions (integration)', () => {
         pauseAfterFirstBlock: gate.promise,
       });
 
-      const first = turn(cookie, id).then((response) => response);
+      const first = turn(cookie, id, OPENER).then((response) => response);
 
       await vi.waitFor(
         async () => expect((await findSession(id))?.turnStartedAt).toBeTruthy(),
@@ -660,8 +855,7 @@ describe('Sessions (integration)', () => {
     });
 
     it('clears every turn lock when the server starts', async () => {
-      const { cookie } = await onboardedUser();
-      const id = await start(cookie);
+      const { id } = await startedChat();
       await setSession(id, { turnStartedAt: new Date() });
 
       await app.get(TurnLockReset).onApplicationBootstrap();
@@ -670,8 +864,7 @@ describe('Sessions (integration)', () => {
     });
 
     it('refuses the 41st user message with a 429', async () => {
-      const { cookie } = await onboardedUser();
-      const id = await start(cookie);
+      const { cookie, id } = await startedChat();
 
       await setSession(id, {
         userMessageCount: SESSION_LIMITS.userMessagesPerSession,
@@ -686,22 +879,10 @@ describe('Sessions (integration)', () => {
       expect(fakeAnthropicApi.requests).toHaveLength(0);
     });
 
-    it('refuses turns on an archived session', async () => {
-      const { cookie } = await onboardedUser();
-      const id = await start(cookie);
-      await api('patch', `/sessions/${id}`, cookie).send({ archived: true });
-
-      const refused = await turn(cookie, id);
-
-      expect(refused.status).toBe(409);
-      expect(refused.body.code).toBe('session-archived');
-    });
-
     it('refuses a turn without a message once everything is answered', async () => {
-      const { cookie } = await onboardedUser();
-      const id = await start(cookie);
+      const { cookie, id } = await startedChat();
       fakeAnthropicApi.reply(textReply('Hello.'));
-      await turn(cookie, id);
+      await turn(cookie, id, OPENER);
 
       const refused = await turn(cookie, id);
 
@@ -711,11 +892,10 @@ describe('Sessions (integration)', () => {
     });
 
     it('saves nothing and releases the lock when Claude fails', async () => {
-      const { cookie } = await onboardedUser();
-      const id = await start(cookie);
+      const { cookie, id } = await startedChat();
       fakeAnthropicApi.reply({ kind: 'error', status: 400 });
 
-      const response = await turn(cookie, id);
+      const response = await turn(cookie, id, OPENER);
 
       expect(response.status).toBe(200);
       expect(response.text).toContain('Something went wrong');
@@ -724,12 +904,11 @@ describe('Sessions (integration)', () => {
     });
 
     it('drops a reply that fails after a tool step and releases the lock', async () => {
-      const { cookie } = await onboardedUser();
-      const id = await start(cookie);
-      const [toolStep] = noteReplies();
+      const { cookie, id } = await startedChat();
+      const [toolStep] = chapterReplies();
       fakeAnthropicApi.reply(toolStep, { kind: 'error', status: 400 });
 
-      const response = await turn(cookie, id);
+      const response = await turn(cookie, id, OPENER);
 
       expect(response.text).toContain('Something went wrong');
       expect(await findMessages(id)).toHaveLength(1);
@@ -744,11 +923,10 @@ describe('Sessions (integration)', () => {
     };
 
     it('stores nothing from an empty reply and fails the turn so it can be retried', async () => {
-      const { cookie } = await onboardedUser();
-      const id = await start(cookie);
+      const { cookie, id } = await startedChat();
       fakeAnthropicApi.reply({ kind: 'stream', blocks: [] });
 
-      const response = await turn(cookie, id);
+      const response = await turn(cookie, id, OPENER);
 
       expect(response.status).toBe(200);
       expect(response.text).toContain('"type":"error"');
@@ -764,10 +942,9 @@ describe('Sessions (integration)', () => {
     });
 
     it('takes back a declined message so the next one is answered', async () => {
-      const { cookie } = await onboardedUser();
-      const id = await start(cookie);
+      const { cookie, id } = await startedChat();
       fakeAnthropicApi.reply(textReply('Hello.'));
-      await turn(cookie, id);
+      await turn(cookie, id, OPENER);
 
       fakeAnthropicApi.reply(declined);
       const response = await turn(cookie, id, {
@@ -799,33 +976,31 @@ describe('Sessions (integration)', () => {
       );
     });
 
-    it('keeps a declined first message, since the session was started with it', async () => {
-      const { cookie } = await onboardedUser();
-      const id = await start(cookie);
+    it('keeps a declined opener, so the chat is never empty', async () => {
+      const { cookie, id } = await startedChat();
       fakeAnthropicApi.reply(declined);
 
-      const response = await turn(cookie, id);
+      const response = await turn(cookie, id, OPENER);
 
       expect(response.text).toContain('"errorText":"first-message-declined"');
       expect(await findMessages(id)).toHaveLength(1);
       expect((await findSession(id))?.turnStartedAt).toBeNull();
     });
 
-    it('keeps a reply declined after a tool step, so history matches what the tool saved', async () => {
-      const { cookie } = await onboardedUser();
-      const id = await start(cookie);
+    it('keeps a reply declined after a tool step, so history matches what the tool read', async () => {
+      const { cookie, id } = await startedChat();
       fakeAnthropicApi.reply(textReply('Hello.'));
-      await turn(cookie, id);
+      await turn(cookie, id, OPENER);
 
-      const [toolStep] = noteReplies();
+      const [toolStep] = chapterReplies();
       fakeAnthropicApi.reply(toolStep, declined);
       const response = await turn(cookie, id, {
-        message: { id: 'msg-note', text: 'Save my plan' },
+        message: { id: 'msg-tool', text: 'What happened at the ball?' },
       });
 
       expect(response.text).not.toContain('"type":"error"');
       const messages = await findMessages(id);
-      expect(messages.map(({ uiId }) => uiId)).toContain('msg-note');
+      expect(messages.map(({ uiId }) => uiId)).toContain('msg-tool');
       expect(messages).toHaveLength(4);
       expect(await findSession(id)).toMatchObject({
         userMessageCount: 2,
@@ -834,10 +1009,9 @@ describe('Sessions (integration)', () => {
     });
 
     it('stores and counts a resent message only once', async () => {
-      const { cookie } = await onboardedUser();
-      const id = await start(cookie);
+      const { cookie, id } = await startedChat();
       fakeAnthropicApi.reply(textReply('Hello.'));
-      await turn(cookie, id);
+      await turn(cookie, id, OPENER);
 
       const message = { id: 'msg-user-2', text: 'Thanks' };
       fakeAnthropicApi.reply(textReply('Sure.'));
@@ -851,9 +1025,41 @@ describe('Sessions (integration)', () => {
       expect((await findSession(id))?.userMessageCount).toBe(2);
     });
 
+    it('stores no reply for a chat whose book was removed during the turn', async () => {
+      const { cookie, id, book } = await startedChat();
+      const gate = deferred();
+
+      fakeAnthropicApi.reply({
+        kind: 'stream',
+        blocks: [
+          { type: 'text', text: 'First half. ' },
+          { type: 'text', text: 'Second half.' },
+        ],
+        pauseAfterFirstBlock: gate.promise,
+      });
+
+      const running = turn(cookie, id, OPENER).then((response) => response);
+
+      await vi.waitFor(
+        async () => expect((await findSession(id))?.turnStartedAt).toBeTruthy(),
+        { timeout: 5_000, interval: 20 },
+      );
+
+      await request(app.getHttpServer())
+        .delete(`/api/books/${book.bookId}`)
+        .set('Origin', TEST_ORIGIN)
+        .set('Cookie', cookie)
+        .expect(204);
+
+      gate.resolve();
+      await running;
+
+      expect(await findSession(id)).toBeNull();
+      expect(await findMessages(id)).toHaveLength(0);
+    });
+
     it('still saves the reply when the client disconnects mid-turn', async () => {
-      const { cookie } = await onboardedUser();
-      const id = await start(cookie);
+      const { cookie, id } = await startedChat();
       const gate = deferred();
 
       fakeAnthropicApi.reply({
@@ -882,7 +1088,7 @@ describe('Sessions (integration)', () => {
             Cookie: cookie.join('; '),
             'Content-Type': 'application/json',
           },
-          body: '{}',
+          body: JSON.stringify(OPENER),
           signal: controller.signal,
         },
       );
@@ -922,10 +1128,9 @@ describe('Sessions (integration)', () => {
           { timeout: 5_000, interval: 20 },
         );
 
-      it('stores none of a stopped reply, keeps a saved document and releases the lock', async () => {
-        const { cookie } = await onboardedUser();
-        const id = await start(cookie);
-        const [toolStep] = noteReplies();
+      it('stores none of a stopped reply and releases the lock', async () => {
+        const { cookie, id } = await startedChat();
+        const [toolStep] = chapterReplies();
         // Held open after its first block until the test ends.
         const never = deferred();
         onTestFinished(() => never.resolve());
@@ -939,7 +1144,7 @@ describe('Sessions (integration)', () => {
           pauseAfterFirstBlock: never.promise,
         });
 
-        const running = turn(cookie, id).then((response) => response);
+        const running = turn(cookie, id, OPENER).then((response) => response);
 
         await vi.waitFor(
           () => expect(fakeAnthropicApi.requests).toHaveLength(2),
@@ -956,12 +1161,6 @@ describe('Sessions (integration)', () => {
         expect((await findSession(id))?.turnStartedAt).toBeNull();
         expect(await findMessages(id)).toHaveLength(1);
 
-        expect(
-          await getTestDatabase()
-            .collection('notes')
-            .countDocuments({ session: new Types.ObjectId(id) }),
-        ).toBe(1);
-
         // Retry answers the same message without counting it again.
         fakeAnthropicApi.reply(textReply('Here it is.'));
         const retried = await turn(cookie, id);
@@ -972,17 +1171,15 @@ describe('Sessions (integration)', () => {
       });
 
       it('answers a stop with no turn running', async () => {
-        const { cookie } = await onboardedUser();
-        const id = await start(cookie);
+        const { cookie, id } = await startedChat();
 
-        const stopped = await stop(cookie, id, await firstMessageId(id));
+        const stopped = await stop(cookie, id, OPENER.message.id);
 
         expect(stopped.status).toBe(204);
       });
 
       it('leaves a turn answering another message running', async () => {
-        const { cookie } = await onboardedUser();
-        const id = await start(cookie);
+        const { cookie, id } = await startedChat();
         const gate = deferred();
         onTestFinished(() => gate.resolve());
 
@@ -995,7 +1192,7 @@ describe('Sessions (integration)', () => {
           pauseAfterFirstBlock: gate.promise,
         });
 
-        const running = turn(cookie, id).then((response) => response);
+        const running = turn(cookie, id, OPENER).then((response) => response);
         await waitForTurn(id);
 
         const stopped = await stop(cookie, id, 'msg-earlier');
@@ -1007,9 +1204,8 @@ describe('Sessions (integration)', () => {
       });
 
       it("returns 404 for another user's session", async () => {
-        const { cookie } = await onboardedUser();
-        const id = await start(cookie);
-        const other = await onboardedUser('other@example.com');
+        const { cookie, id } = await startedChat();
+        const other = await startedChat('other@example.com');
         const gate = deferred();
         onTestFinished(() => gate.resolve());
 
@@ -1022,7 +1218,7 @@ describe('Sessions (integration)', () => {
           pauseAfterFirstBlock: gate.promise,
         });
 
-        const running = turn(cookie, id).then((response) => response);
+        const running = turn(cookie, id, OPENER).then((response) => response);
         await waitForTurn(id);
 
         const refused = await stop(other.cookie, id, await firstMessageId(id));

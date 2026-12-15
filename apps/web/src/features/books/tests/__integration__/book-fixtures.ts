@@ -31,8 +31,8 @@ export function shelfBook(overrides: Partial<ShelfBook> = {}): ShelfBook {
   }
 }
 
-function chapter(position: number, marker: string, name: string): BookChapter {
-  return { id: `chapter-${position}`, position, marker, name, heading: name, part: null, finishedAt: null }
+export function chapter(position: number, marker: string, name: string): BookChapter {
+  return { id: `chapter-${position}`, position, marker, name, heading: name, part: null, finishedAt: null, recap: null }
 }
 
 export function bookDetail(overrides: Partial<BookDetail> = {}): BookDetail {

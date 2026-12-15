@@ -3,8 +3,10 @@ import { InjectConnection, InjectModel } from '@nestjs/mongoose';
 import {
   UPLOAD_PURPOSES,
   type AddBookResponse,
+  type BookChapter,
   type BookDetail,
   type BookFormat,
+  type FinishChapterResponse,
   type LabelPiecesInput,
   type ShelfBook,
   type UploadedFileRef,
@@ -24,12 +26,12 @@ import {
   assertAllowedUpload,
   buildStorageFolder,
 } from '../storage/storage.utils';
+import { SessionsService } from '../sessions/sessions.service';
 import { AnalysisService } from './analysis/analysis.service';
 import { Book, BookDocument } from './book.schema';
 import {
   BOOK_LIMITS,
   COVER_PURPOSE,
-  COVER_URL_TTL_MS,
   DRAFT_TTL_MS,
   EPUB_CONTAINER_PATH,
   OPEN_LIBRARY_COVERS_URL,
@@ -59,6 +61,7 @@ import {
   cutPdf,
   entriesFromOutline,
   entriesPromptText,
+  isNextToFinish,
   openingOf,
   pageText,
   resolveEpubHref,
@@ -67,6 +70,14 @@ import {
   countWords,
 } from './books.utils';
 import { Chapter, ChapterDocument } from './chapter.schema';
+import { ReadingService } from './reading.service';
+import { recapError } from './recaps/recaps.errors';
+import { RecapsService } from './recaps/recaps.service';
+import { toRecapResponse, toRecapSummary } from './recaps/recaps.utils';
+
+function chapterNotNext() {
+  return recapError('chapter-not-next', 'Finish the chapters in order');
+}
 
 // Elements by local name (namespace prefix dropped), in document order.
 function elementsByName(root: { children: unknown[] }, name: string): Element[] {
@@ -122,6 +133,9 @@ export class BooksService {
     private readonly chapterModel: Model<ChapterDocument>,
     private readonly storageService: StorageService,
     private readonly analysisService: AnalysisService,
+    private readonly readingService: ReadingService,
+    private readonly recapsService: RecapsService,
+    private readonly sessionsService: SessionsService,
   ) {}
 
   // A draft for the preview. A file already on the shelf costs nothing.
@@ -204,7 +218,7 @@ export class BooksService {
         title: saved.title,
         author: saved.author,
         chapterCount: saved.chapterCount,
-        coverUrl: await this.coverUrl(saved),
+        coverUrl: await this.readingService.coverUrl(saved),
         chapters: chapters.map(({ marker, name }) => ({ marker, name })),
       },
     };
@@ -281,34 +295,92 @@ export class BooksService {
   }
 
   async getBook(userId: string, bookId: string): Promise<BookDetail> {
-    const book = await this.findOwned(userId, bookId);
-    if (!book || book.status !== 'on-shelf') throw bookNotFound();
+    const book = await this.readingService.findBook(userId, bookId);
 
     const chapters = await this.chapterModel
       .find({ book: book._id }, { text: 0 })
       .sort({ position: 1 })
       .lean();
 
+    const recaps = await this.recapsService.summaries(
+      chapters.filter((chapter) => chapter.finishedAt).map((chapter) => chapter._id),
+    );
+
     return {
       ...(await this.toShelfBook(book, chapters)),
-      chapters: chapters.map((chapter) => ({
-        id: chapter._id.toString(),
-        position: chapter.position,
-        marker: chapter.marker,
-        name: chapter.name,
-        heading: chapter.heading,
-        part: chapter.part ?? null,
-        finishedAt: chapter.finishedAt?.toISOString() ?? null,
-      })),
+      chapters: chapters.map((chapter) =>
+        this.toBookChapter(chapter, recaps.get(chapter._id.toString()) ?? null),
+      ),
     };
   }
 
-  // "Remove from shelf": the book, its chapters and its files.
+  // "I've finished …": only the next unfinished chapter, and its recap starts
+  // writing once the finish is saved.
+  async finishChapter(
+    userId: string,
+    bookId: string,
+    chapterId: string,
+  ): Promise<FinishChapterResponse> {
+    const { book, chapter } = await this.readingService.findChapter(
+      userId,
+      bookId,
+      chapterId,
+    );
+
+    const chapters = await this.chapterModel
+      .find({ book: book._id }, { finishedAt: 1 })
+      .sort({ position: 1 })
+      .lean();
+
+    const next = isNextToFinish(
+      chapters.map(({ _id, finishedAt }) => ({ id: _id.toString(), finishedAt })),
+      chapter._id.toString(),
+    );
+
+    if (!next) throw chapterNotNext();
+
+    const finishedAt = new Date();
+
+    const recap = await this.connection.transaction(async (session) => {
+      // Of two finishes at once, only one sets it.
+      const { modifiedCount } = await this.chapterModel.updateOne(
+        { _id: chapter._id, finishedAt: { $exists: false } },
+        { $set: { finishedAt } },
+        { session },
+      );
+
+      if (modifiedCount === 0) throw chapterNotNext();
+
+      await this.bookModel.updateOne(
+        { _id: book._id },
+        { $set: { lastChapterFinishedAt: finishedAt } },
+        { session },
+      );
+
+      return this.recapsService.create(chapter, session);
+    });
+
+    this.logger.log('Chapter finished', {
+      userId,
+      bookId: book.id,
+      chapterId: chapter._id.toString(),
+    });
+
+    this.recapsService.startWriting(recap);
+
+    return {
+      chapter: this.toBookChapter({ ...chapter, finishedAt }, toRecapSummary(recap)),
+      recap: toRecapResponse(recap),
+    };
+  }
+
+  // "Remove from shelf": the book with everything about it, then its files.
   async removeBook(userId: string, bookId: string): Promise<void> {
-    const book = await this.findOwned(userId, bookId);
-    if (!book || book.status !== 'on-shelf') throw bookNotFound();
+    const book = await this.readingService.findBook(userId, bookId);
 
     await this.connection.transaction(async (session) => {
+      await this.sessionsService.removeForBook(book._id, session);
+      await this.recapsService.removeForBook(book._id, session);
       await this.chapterModel.deleteMany({ book: book._id }, { session });
       await this.bookModel.deleteOne({ _id: book._id }, { session });
     });
@@ -316,6 +388,22 @@ export class BooksService {
     await this.deleteFiles(this.filePaths(book, 'users'));
 
     this.logger.log('Book removed', { userId, bookId: book.id });
+  }
+
+  private toBookChapter(
+    chapter: Omit<Chapter, 'text'> & { _id: Types.ObjectId },
+    recap: BookChapter['recap'],
+  ): BookChapter {
+    return {
+      id: chapter._id.toString(),
+      position: chapter.position,
+      marker: chapter.marker,
+      name: chapter.name,
+      heading: chapter.heading,
+      part: chapter.part ?? null,
+      finishedAt: chapter.finishedAt?.toISOString() ?? null,
+      recap: chapter.finishedAt ? recap : null,
+    };
   }
 
   private findOnShelf(user: Types.ObjectId, fileHash: string) {
@@ -451,20 +539,6 @@ export class BooksService {
     return `${buildStorageFolder(stage, book.user.toString(), purpose)}/${ref.key}`;
   }
 
-  private async coverUrl(book: BookDocument): Promise<string | null> {
-    return book.coverKey
-      ? this.storageService.getSignedUrl(
-          this.storedPath(
-            book.status === 'on-shelf' ? 'users' : 'pending',
-            book,
-            COVER_PURPOSE,
-            book.coverKey,
-          ),
-          COVER_URL_TTL_MS,
-        )
-      : null;
-  }
-
   private async toShelfBook(
     book: BookDocument,
     chapters?: { marker: string; name: string; finishedAt?: Date }[],
@@ -481,7 +555,7 @@ export class BooksService {
       id: book.id,
       title: book.title,
       author: book.author,
-      coverUrl: await this.coverUrl(book),
+      coverUrl: await this.readingService.coverUrl(book),
       chapterCount: book.chapterCount,
       ...progress,
     };

@@ -13,4 +13,6 @@ export type TurnFailure =
   | 'stopped'
   | 'declined-and-kept'
   | 'declined-and-withdrawn'
-  | 'empty-reply';
+  | 'empty-reply'
+  // The chat was removed with its book during the turn.
+  | 'session-removed';

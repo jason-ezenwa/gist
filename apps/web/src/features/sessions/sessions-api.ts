@@ -1,15 +1,6 @@
-import type {
-  CreateSessionRequest,
-  CreateSessionResponse,
-  DocumentKind,
-  DocumentResponse,
-  SessionDetail,
-  SessionPage,
-  SessionSummary,
-  UsageResponse,
-} from '@gist/contracts'
+import type { SessionDetail, SessionPage } from '@gist/contracts'
 import { infiniteQueryOptions, queryOptions } from '@tanstack/react-query'
-import { apiFetch } from '@/lib/api/api-fetch'
+import { ApiError, apiFetch } from '@/lib/api/api-fetch'
 import { API_BASE_URL } from '@/lib/api/base-url'
 import { SESSION_QUERY_KEYS, TURN_POLL_INTERVAL_MS } from './sessions.constants'
 
@@ -17,19 +8,25 @@ function sessionUrl(sessionId: string): string {
   return `/api/sessions/${encodeURIComponent(sessionId)}`
 }
 
+function chapterSessionUrl(bookId: string, chapterId: string): string {
+  return `/api/books/${encodeURIComponent(bookId)}/chapters/${encodeURIComponent(chapterId)}/session`
+}
+
 // Absolute: the chat transport calls fetch itself, without apiFetch's base URL.
 export function turnsUrl(sessionId: string): string {
   return `${API_BASE_URL}${sessionUrl(sessionId)}/turns`
 }
 
-// Newest first, a page at a time; `nextCursor` is null on the last page.
-export function sessionListQueryOptions(archived: boolean) {
+// The Chats tab: newest activity first, a page at a time, for every book or one. `nextCursor` is null on the last page.
+export function sessionListQueryOptions(bookId: string | null) {
   return infiniteQueryOptions({
-    queryKey: SESSION_QUERY_KEYS.list(archived),
+    queryKey: SESSION_QUERY_KEYS.list(bookId),
     queryFn: ({ pageParam }) => {
-      const params = new URLSearchParams({ archived: String(archived) })
+      const params = new URLSearchParams()
+      if (bookId) params.set('bookId', bookId)
       if (pageParam) params.set('cursor', pageParam)
-      return apiFetch<SessionPage>(`/api/sessions?${params.toString()}`)
+      const query = params.toString()
+      return apiFetch<SessionPage>(`/api/sessions${query ? `?${query}` : ''}`)
     },
     initialPageParam: null as string | null,
     getNextPageParam: (page) => page.nextCursor,
@@ -46,30 +43,21 @@ export function sessionQueryOptions(sessionId: string, pollWhileWorking = false)
   })
 }
 
-export const usageQueryOptions = queryOptions({
-  queryKey: SESSION_QUERY_KEYS.usage,
-  queryFn: () => apiFetch<UsageResponse>('/api/usage'),
-})
-
-function documentUrl(sessionId: string, kind: DocumentKind, documentId: string): string {
-  return `${sessionUrl(sessionId)}/documents/${kind}/${encodeURIComponent(documentId)}`
-}
-
-// A saved document never changes, so it is fetched once.
-export function documentQueryOptions<Kind extends DocumentKind>(sessionId: string, kind: Kind, documentId: string) {
+// A chapter's chat, or null before the reader has joined it.
+export function chapterSessionQueryOptions(bookId: string, chapterId: string) {
   return queryOptions({
-    queryKey: SESSION_QUERY_KEYS.document(sessionId, kind, documentId),
-    queryFn: () => apiFetch<Extract<DocumentResponse, { kind: Kind }>>(documentUrl(sessionId, kind, documentId)),
-    staleTime: Infinity,
+    queryKey: SESSION_QUERY_KEYS.chapter(bookId, chapterId),
+    queryFn: () =>
+      apiFetch<SessionDetail>(chapterSessionUrl(bookId, chapterId)).catch((error: unknown) => {
+        if (error instanceof ApiError && error.status === 404) return null
+        throw error
+      }),
   })
 }
 
-export function createSession(request: CreateSessionRequest): Promise<CreateSessionResponse> {
-  return apiFetch<CreateSessionResponse>('/api/sessions', { method: 'POST', body: JSON.stringify(request) })
-}
-
-export function setSessionArchived(sessionId: string, archived: boolean): Promise<SessionSummary> {
-  return apiFetch<SessionSummary>(sessionUrl(sessionId), { method: 'PATCH', body: JSON.stringify({ archived }) })
+// Joins the chapter's chat: creates it, or answers the one already there. Only for a ready recap.
+export function joinChapterChat(bookId: string, chapterId: string): Promise<SessionDetail> {
+  return apiFetch<SessionDetail>(chapterSessionUrl(bookId, chapterId), { method: 'POST' })
 }
 
 // Stops the turn answering `messageId`. Resolves once the server has dropped its reply and released the session.
