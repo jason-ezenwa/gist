@@ -7,6 +7,7 @@ import {
   API_URL,
   FAKE_APIS,
   OUTBOX_DIR,
+  READER,
   SERVER_DIR,
   WEB_DIR,
   WEB_OUT_DIR,
@@ -92,6 +93,7 @@ const serverEnv = {
 
 await run('pnpm', ['build'], { cwd: SERVER_DIR })
 await run('pnpm', ['migrate:up'], { cwd: SERVER_DIR, env: serverEnv })
+await run('pnpm', ['invite', 'add', READER.email, '--name', READER.name], { cwd: SERVER_DIR, env: serverEnv })
 
 await run('pnpm', ['exec', 'vite', 'build', '--outDir', WEB_OUT_DIR, '--emptyOutDir'], {
   cwd: WEB_DIR,

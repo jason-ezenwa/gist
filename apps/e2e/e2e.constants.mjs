@@ -11,6 +11,9 @@ export const WEB_OUT_DIR = fileURLToPath(new URL('./.web-dist/', import.meta.url
 export const FAKE_APIS = fileURLToPath(new URL('./fake-apis.mjs', import.meta.url))
 export const OUTBOX_DIR = fileURLToPath(new URL('./.outbox/', import.meta.url))
 
+// Sign-up only takes invited emails, so start-stack invites this reader first.
+export const READER = { email: 'ada@example.com', name: 'Ada' }
+
 export const FIXTURES_DIR = fileURLToPath(new URL('./fixtures/', import.meta.url))
 
 // Must match the R2_* values start-stack gives the server.
