@@ -7,7 +7,7 @@ import { Card } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { EditPreferencesDialog } from './edit-preferences-dialog'
 import { PreferenceRow } from './preference-row'
-import { useProfile } from '../use-profile'
+import { useProfile } from '../hooks/use-profile'
 
 // The reader's genres and recap style. Either row opens the editor.
 export function ReadingPreferences() {

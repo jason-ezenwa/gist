@@ -17,7 +17,7 @@ import { Input } from '@/components/ui/input'
 import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText } from '@/components/ui/input-group'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
-import { SPECIMEN_CHOICES, SPECIMEN_COUNTRIES, SPECIMEN_GENRES } from './design-system.constants'
+import { SPECIMEN_CHOICES, SPECIMEN_COUNTRIES, SPECIMEN_GENRES } from '../design-system.constants'
 import { Section, Specimen } from './section.tsx'
 
 export function FormSection() {
@@ -80,7 +80,9 @@ function ProfileControls() {
   const [roles, setRoles] = useState(['Research', 'Planning'])
   const [setups, setSetups] = useState<string[]>(['email'])
   const [genres, setGenres] = useState<string[]>(['romance'])
+
   const [file, setFile] = useState<File | null>(null)
+
   const [country, setCountry] = useState('NG')
   const [currency, setCurrency] = useState('USD')
 

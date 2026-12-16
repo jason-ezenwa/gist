@@ -3,7 +3,7 @@ import { Card } from '@/components/ui/card'
 import { ChapterCircle } from '@/features/books/book/components/chapter-circle'
 import { GeneratedCover } from '@/features/books/components/generated-cover'
 import { RecapMessages } from '@/features/recaps/components/recap-messages'
-import { GENERATED_TITLES, SPECIMEN_CAST, SPECIMEN_RECAP } from './design-system.constants'
+import { GENERATED_TITLES, SPECIMEN_CAST, SPECIMEN_RECAP } from '../design-system.constants'
 import { Section, Specimen } from './section.tsx'
 
 export function BooksSection() {
