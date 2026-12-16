@@ -1,14 +1,6 @@
-import type { ReactNode } from 'react'
+import type { SectionProps, SpecimenProps } from './design-system.types'
 
-export function Section({
-  title,
-  description,
-  children,
-}: {
-  title: string
-  description?: string
-  children: ReactNode
-}) {
+export function Section({ title, description, children }: SectionProps) {
   return (
     <section className="flex flex-col gap-6">
       <div className="flex flex-col gap-1 border-b pb-3">
@@ -22,13 +14,7 @@ export function Section({
   )
 }
 
-export function Specimen({
-  label,
-  children,
-}: {
-  label: string
-  children: ReactNode
-}) {
+export function Specimen({ label, children }: SpecimenProps) {
   return (
     <div className="flex flex-col gap-2">
       <p className="text-label text-muted-foreground">{label}</p>
