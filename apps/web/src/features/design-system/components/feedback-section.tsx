@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Callout, CalloutActions, CalloutContent, CalloutMeta, CalloutTitle } from '@/components/ui/callout'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Spinner } from '@/components/ui/spinner'
-import { alertVariants, badgeVariants } from './design-system.constants'
+import { alertVariants, badgeVariants } from '../design-system.constants'
 import { Section, Specimen } from './section.tsx'
 
 export function FeedbackSection() {

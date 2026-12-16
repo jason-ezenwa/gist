@@ -17,7 +17,7 @@ import { Input } from '@/components/ui/input'
 import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText } from '@/components/ui/input-group'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
-import { SPECIMEN_CHOICES, SPECIMEN_COUNTRIES, SPECIMEN_GENRES } from './design-system.constants'
+import { SPECIMEN_CHOICES, SPECIMEN_COUNTRIES, SPECIMEN_GENRES } from '../design-system.constants'
 import { Section, Specimen } from './section.tsx'
 
 export function FormSection() {

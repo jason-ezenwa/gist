@@ -32,7 +32,7 @@
   },
   "overrides": [
     {
-      "files": ["src/components/ui/**", "src/pages/design-system/**"],
+      "files": ["src/components/ui/**", "src/features/design-system/**"],
       "rules": { "react/only-export-components": "off" }
     }
   ]

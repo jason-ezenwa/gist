@@ -1,5 +1,5 @@
 import { cn } from '@/lib/utils'
-import { palettes, semanticTokens, signals } from './design-system.constants'
+import { palettes, semanticTokens, signals } from '../design-system.constants'
 import { Section, Specimen } from './section.tsx'
 
 export function ColorSection() {

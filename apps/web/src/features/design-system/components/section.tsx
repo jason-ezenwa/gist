@@ -1,4 +1,4 @@
-import type { SectionProps, SpecimenProps } from './design-system.types'
+import type { SectionProps, SpecimenProps } from '../design-system.types'
 
 export function Section({ title, description, children }: SectionProps) {
   return (

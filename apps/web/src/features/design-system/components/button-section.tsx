@@ -3,7 +3,7 @@ import { ArrowRightIcon } from '@phosphor-icons/react/dist/csr/ArrowRight'
 import { DownloadSimpleIcon } from '@phosphor-icons/react/dist/csr/DownloadSimple'
 import { PlusIcon } from '@phosphor-icons/react/dist/csr/Plus'
 import { Button } from '@/components/ui/button'
-import { variants, sizes, iconSizes } from './design-system.constants'
+import { variants, sizes, iconSizes } from '../design-system.constants'
 import { Section, Specimen } from './section.tsx'
 
 export function ButtonSection() {

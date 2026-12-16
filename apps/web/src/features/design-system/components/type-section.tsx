@@ -1,4 +1,4 @@
-import { roles } from './design-system.constants'
+import { roles } from '../design-system.constants'
 import { Section, Specimen } from './section.tsx'
 
 export function TypeSection() {
