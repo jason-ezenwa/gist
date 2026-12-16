@@ -33,6 +33,7 @@ export class ProfileService {
     { genres, recapStyle }: CreateProfileRequest,
   ): Promise<ProfileDocument> {
     const profile = new Profile();
+
     profile.user = new Types.ObjectId(userId);
     profile.genres = genres;
     profile.recapStyle = recapStyle;

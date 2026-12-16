@@ -80,7 +80,9 @@ function ProfileControls() {
   const [roles, setRoles] = useState(['Research', 'Planning'])
   const [setups, setSetups] = useState<string[]>(['email'])
   const [genres, setGenres] = useState<string[]>(['romance'])
+
   const [file, setFile] = useState<File | null>(null)
+
   const [country, setCountry] = useState('NG')
   const [currency, setCurrency] = useState('USD')
 
