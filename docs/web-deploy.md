@@ -72,7 +72,6 @@ for checks the same way, through its "after CI checks pass" setting.
 | Secret | `CLOUDFLARE_API_TOKEN` | The token from step 2 |
 | Secret | `CLOUDFLARE_ACCOUNT_ID` | The ID in the dashboard URL, `dash.cloudflare.com/<account id>/…` |
 | Variable | `VITE_API_URL` | Same as the Pages variable |
-| Variable | `CLOUDFLARE_PAGES_PROJECT` | The Pages project's name. The deploy job is skipped until it is set |
 
 Vite inlines `VITE_*` values at build time. After changing one, redeploy from
 **Actions → Web CI → Run workflow** on `main`: pushes only run the workflow
