@@ -2,11 +2,6 @@ import type { SessionBook, SessionChapter } from '@gist/contracts';
 import type { SessionContext } from '../common/common.types';
 import type { MESSAGE_ROLES } from './sessions.constants';
 
-export type MonthlyPeriod = {
-  start: Date;
-  resetsAt: Date;
-};
-
 // The book and chapter a chat is about, from the session, never the model.
 export type ChatContext = SessionContext & {
   bookId: string;

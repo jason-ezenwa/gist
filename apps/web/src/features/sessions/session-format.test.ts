@@ -1,11 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { chapterMarkerLabel, formatResetDate, openerFor } from './session-format'
-
-describe('formatResetDate', () => {
-  it('reads the reset in UTC, so the first of the month never shows as the last day of the one before', () => {
-    expect(formatResetDate('2026-12-01T00:00:00.000Z')).toBe('December 1')
-  })
-})
+import { chapterMarkerLabel, openerFor } from './session-format'
 
 describe('openerFor', () => {
   it('asks to talk about the chapter by its name', () => {

@@ -9,10 +9,10 @@ import {
 } from 'ai';
 import { ANTHROPIC } from '../../ai/ai.constants';
 import { errorName } from '../../common/error-name';
-import { AGENT_MODEL } from '../../sessions/agent/agent.constants';
 import {
   RECAP_ATTEMPTS,
   RECAP_MAX_OUTPUT_TOKENS,
+  RECAP_MODEL,
   RECAP_PROMPT,
 } from './recaps.constants';
 import type {
@@ -50,7 +50,7 @@ export class RecapWriterService {
 
       try {
         const result = await generateText({
-          model: this.anthropic(AGENT_MODEL),
+          model: this.anthropic(RECAP_MODEL),
           output: Output.object({ schema: recapOutputSchema }),
           system: RECAP_PROMPT,
           prompt: recapPrompt(input),

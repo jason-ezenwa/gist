@@ -1,14 +1,16 @@
 import { AGENT_PERSONA } from '@gist/contracts';
 import { z } from 'zod';
 
-export const AGENT_MODEL = 'claude-sonnet-5-5';
+// Chats run on Haiku; recaps keep their own model (RECAP_MODEL).
+export const AGENT_MODEL = 'claude-haiku-5-5';
 
 export const AGENT_EFFORT = 'medium';
 
 export const AGENT_MAX_STEPS = 10;
 
-// Input tokens at which Claude summarises the earlier history.
-export const COMPACTION_TRIGGER_TOKENS = 100_000;
+// Input tokens at which Claude summarises the earlier history; under
+// Haiku's 100k price step, so a chat's requests stay at the lower rate.
+export const COMPACTION_TRIGGER_TOKENS = 90_000;
 
 export const COMPACTION_INSTRUCTIONS = `Summarise the earlier conversation so the chat can carry on without it. Keep:
 - the reader's questions, views and theories, in their own words;

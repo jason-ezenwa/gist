@@ -59,7 +59,8 @@ export function signInAs({ profile = true, user = TEST_USER }: { profile?: boole
     http.get(apiUrl('/api/sessions'), () => HttpResponse.json({ items: [], nextCursor: null })),
     http.get(apiUrl('/api/usage'), () =>
       HttpResponse.json({
-        sessions: { used: 0, limit: 10, resetsAt: '2026-12-01T00:00:00.000Z' },
+        sessions: { used: 0, limit: 20, resetsAt: '2026-12-01T00:00:00.000Z' },
+        chapters: { used: 0, limit: 40, resetsAt: '2026-12-01T00:00:00.000Z' },
       }),
     ),
   )

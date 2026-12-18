@@ -27,6 +27,7 @@ import {
   buildStorageFolder,
 } from '../storage/storage.utils';
 import { SessionsService } from '../sessions/sessions.service';
+import { UsageService } from '../usage/usage.service';
 import { AnalysisService } from './analysis/analysis.service';
 import { Book, BookDocument } from './book.schema';
 import {
@@ -136,6 +137,7 @@ export class BooksService {
     private readonly readingService: ReadingService,
     private readonly recapsService: RecapsService,
     private readonly sessionsService: SessionsService,
+    private readonly usageService: UsageService,
   ) {}
 
   // A draft for the preview. A file already on the shelf costs nothing.
@@ -342,6 +344,9 @@ export class BooksService {
     const finishedAt = new Date();
 
     const recap = await this.connection.transaction(async (session) => {
+      // Each finish writes a recap, so finishes are capped per calendar month.
+      await this.usageService.take(userId, 'chapters', session);
+
       // Of two finishes at once, only one sets it.
       const { modifiedCount } = await this.chapterModel.updateOne(
         { _id: chapter._id, finishedAt: { $exists: false } },

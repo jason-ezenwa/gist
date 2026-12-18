@@ -5,6 +5,7 @@ import { ReadingModule } from '../books/reading.module';
 import { RecapsModule } from '../books/recaps/recaps.module';
 import { ProfileGateModule } from '../profile/profile-gate.module';
 import { ProfileModule } from '../profile/profile.module';
+import { UsageModule } from '../usage/usage.module';
 import { AgentToolsFactory } from './agent/agent-tools.factory';
 import { AgentService } from './agent/agent.service';
 import { ChapterSessionController } from './chapter-session.controller';
@@ -13,7 +14,6 @@ import { AgentSession, AgentSessionSchema } from './session.schema';
 import { SessionsController } from './sessions.controller';
 import { SessionsService } from './sessions.service';
 import { TurnLockReset } from './turn-lock-reset';
-import { UsageController } from './usage.controller';
 
 // Reads books through ReadingModule and RecapsModule and never imports
 // BooksModule, which imports this one to remove a book's chats.
@@ -28,8 +28,9 @@ import { UsageController } from './usage.controller';
     ProfileModule,
     ReadingModule,
     RecapsModule,
+    UsageModule,
   ],
-  controllers: [SessionsController, ChapterSessionController, UsageController],
+  controllers: [SessionsController, ChapterSessionController],
   providers: [SessionsService, AgentService, AgentToolsFactory, TurnLockReset],
   exports: [SessionsService],
 })

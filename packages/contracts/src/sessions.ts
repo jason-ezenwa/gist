@@ -3,7 +3,7 @@ export const SESSION_STATUSES = ["working", "ready"] as const;
 export type SessionStatus = (typeof SESSION_STATUSES)[number];
 
 export const SESSION_LIMITS = {
-  sessionsPerMonth: 10,
+  sessionsPerMonth: 20,
   userMessagesPerSession: 40,
   turnMessageMaxLength: 30_000,
   messageIdMaxLength: 100,
@@ -88,6 +88,7 @@ export type UsageCount = { used: number; limit: number; resetsAt: string };
 
 export type UsageResponse = {
   sessions: UsageCount;
+  chapters: UsageCount;
 };
 
 // The 429 body for `monthly-session-limit`.

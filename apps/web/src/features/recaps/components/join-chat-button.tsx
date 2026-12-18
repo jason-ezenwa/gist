@@ -1,20 +1,15 @@
-import { SESSION_LIMITS, type MonthlySessionLimitError } from '@gist/contracts'
+import { SESSION_LIMITS } from '@gist/contracts'
 import { useNavigate } from 'react-router'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { useJoinChapterChat } from '@/features/sessions/hooks/use-sessions'
-import { formatResetDate } from '@/features/sessions/session-format'
-import { ApiError } from '@/lib/api/api-fetch'
+import { monthlyLimitOf } from '@/lib/api/monthly-limit'
 import { chapterChatPath } from '@/lib/auth/auth.constants'
 import { cn } from '@/lib/utils'
 
 function joinError(error: unknown): string {
-  if (error instanceof ApiError && error.code === 'monthly-session-limit') {
-    const body: Partial<Record<keyof MonthlySessionLimitError, unknown>> = error.body ?? {}
-    const limit = typeof body.limit === 'number' ? body.limit : SESSION_LIMITS.sessionsPerMonth
-    const resetsAt = typeof body.resetsAt === 'string' ? ` More on ${formatResetDate(body.resetsAt)}.` : ''
-    return `You've used all ${limit} chats this month.${resetsAt}`
-  }
+  const cap = monthlyLimitOf(error, 'monthly-session-limit', SESSION_LIMITS.sessionsPerMonth)
+  if (cap) return `You've used all ${cap.limit} chats this month.${cap.resetsOn}`
 
   return "We couldn't open the chat. Try again."
 }

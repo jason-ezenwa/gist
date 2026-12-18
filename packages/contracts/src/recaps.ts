@@ -12,6 +12,11 @@ export const RECAP_LIMITS = {
   maxPreview: 3,
 } as const;
 
+// Each finish writes a recap, so finishes are capped per UTC calendar month.
+export const CHAPTER_LIMITS = {
+  finishedPerMonth: 40,
+} as const;
+
 export const RECAP_ERROR_CODES = [
   // Only the next unfinished chapter can be finished.
   "chapter-not-next",
@@ -22,6 +27,15 @@ export const RECAP_ERROR_CODES = [
 ] as const;
 
 export type RecapErrorCode = (typeof RECAP_ERROR_CODES)[number];
+
+// The 429 body for `monthly-chapter-limit`.
+export type MonthlyChapterLimitError = {
+  code: "monthly-chapter-limit";
+  message: string;
+  used: number;
+  limit: number;
+  resetsAt: string;
+};
 
 const speaker = z.string().trim().min(1).describe("A name from cast, written exactly as it is there");
 

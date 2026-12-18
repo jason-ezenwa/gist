@@ -3,6 +3,7 @@ import { MongooseModule } from '@nestjs/mongoose';
 import { ProfileGateModule } from '../profile/profile-gate.module';
 import { SessionsModule } from '../sessions/sessions.module';
 import { StorageModule } from '../storage/storage.module';
+import { UsageModule } from '../usage/usage.module';
 import { AnalysisModule } from './analysis/analysis.module';
 import { Book, BookSchema } from './book.schema';
 import { BooksController } from './books.controller';
@@ -24,6 +25,7 @@ import { RecapsModule } from './recaps/recaps.module';
     ReadingModule,
     RecapsModule,
     SessionsModule,
+    UsageModule,
   ],
   controllers: [BooksController],
   providers: [BooksService],
