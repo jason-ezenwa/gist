@@ -8,6 +8,7 @@ import {
 } from '@nestjs/common';
 import { InjectConnection, InjectModel } from '@nestjs/mongoose';
 import {
+  CHAPTER_LIMITS,
   SESSION_LIMITS,
   type MonthlySessionLimitError,
   type SessionDetail,
@@ -235,11 +236,17 @@ export class SessionsService {
     const { start, resetsAt } = monthlyPeriod(new Date());
 
     const sessions = await this.countCreatedSince(userId, start);
+    const chapters = await this.readingService.countFinishedSince(userId, start);
 
     return {
       sessions: {
         used: sessions,
         limit: SESSION_LIMITS.sessionsPerMonth,
+        resetsAt: resetsAt.toISOString(),
+      },
+      chapters: {
+        used: chapters,
+        limit: CHAPTER_LIMITS.finishedPerMonth,
         resetsAt: resetsAt.toISOString(),
       },
     };

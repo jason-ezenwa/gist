@@ -241,7 +241,7 @@ describe('Sessions (integration)', () => {
       await join(other.cookie, mixed).expect(404);
     });
 
-    it('allows 10 chats a calendar month', async () => {
+    it('allows 20 chats a calendar month', async () => {
       const { cookie, userId, book } = await onboardedUser();
       const monthStart = new Date('2026-11-01T00:00:00.000Z');
       const resetsAt = '2026-12-01T00:00:00.000Z';
@@ -261,24 +261,22 @@ describe('Sessions (integration)', () => {
         new Date('2026-10-31T23:59:59.999Z'),
       ]);
 
-      await seedSessions(userId, book.bookId, Array(9).fill(monthStart));
+      await seedSessions(userId, book.bookId, Array(19).fill(monthStart));
 
       await join(cookie, book, 0).expect(201);
 
-      const eleventh = await join(cookie, book, 1).expect(429);
+      const twentyFirst = await join(cookie, book, 1).expect(429);
 
-      expect(eleventh.body).toMatchObject({
+      expect(twentyFirst.body).toMatchObject({
         code: 'monthly-session-limit',
-        used: 10,
-        limit: 10,
+        used: 20,
+        limit: 20,
         resetsAt,
       });
 
       const usage = await api('get', '/usage', cookie);
 
-      expect(usage.body).toEqual({
-        sessions: { used: 10, limit: 10, resetsAt },
-      });
+      expect(usage.body.sessions).toEqual({ used: 20, limit: 20, resetsAt });
     });
 
     it('needs a profile', async () => {

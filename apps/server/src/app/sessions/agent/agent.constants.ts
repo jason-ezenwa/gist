@@ -1,7 +1,7 @@
 import { AGENT_PERSONA } from '@gist/contracts';
 import { z } from 'zod';
 
-export const AGENT_MODEL = 'claude-sonnet-5-5';
+export const AGENT_MODEL = 'claude-haiku-5-5';
 
 export const AGENT_EFFORT = 'medium';
 

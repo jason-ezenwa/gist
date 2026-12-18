@@ -1,5 +1,7 @@
 import { untrustedContentRule } from '../../sessions/agent/agent.constants';
 
+export const RECAP_MODEL = 'claude-sonnet-5-5';
+
 // The recap call gets one more try after a failed or broken answer.
 export const RECAP_ATTEMPTS = 2;
 

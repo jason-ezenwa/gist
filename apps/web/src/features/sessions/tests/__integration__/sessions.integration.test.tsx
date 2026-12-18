@@ -574,7 +574,7 @@ describe('Joining a chapter chat (integration)', () => {
     server.use(
       http.post(apiUrl(`/api/books/book-1/chapters/chapter-2/session`), () =>
         HttpResponse.json(
-          { code: 'monthly-session-limit', message: 'Limit', used: 10, limit: 10, resetsAt: '2027-01-01T00:00:00.000Z' },
+          { code: 'monthly-session-limit', message: 'Limit', used: 20, limit: 20, resetsAt: '2027-01-01T00:00:00.000Z' },
           { status: 429 },
         ),
       ),
@@ -583,6 +583,6 @@ describe('Joining a chapter chat (integration)', () => {
     openChat()
     await userEvent.click(await screen.findByRole('button', { name: 'Join the chat' }))
 
-    expect(await screen.findByText("You've used all 10 chats this month. More on January 1.")).toBeInTheDocument()
+    expect(await screen.findByText("You've used all 20 chats this month. More on January 1.")).toBeInTheDocument()
   })
 })

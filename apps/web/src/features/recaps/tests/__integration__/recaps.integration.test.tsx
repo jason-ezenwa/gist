@@ -156,6 +156,26 @@ describe('Finishing a chapter (integration)', () => {
     expect(await screen.findByText('That chapter was already finished.')).toBeInTheDocument()
     expect(router.state.location.pathname).toBe(BOOK_PATH)
   })
+
+  it('says when the monthly chapter limit is reached', async () => {
+    signInAs()
+    serveBook()
+
+    server.use(
+      http.patch(apiUrl(`/api/books/${BOOK_ID}/chapters/chapter-3`), () =>
+        HttpResponse.json(
+          { code: 'monthly-chapter-limit', message: 'Limit', used: 40, limit: 40, resetsAt: '2027-01-01T00:00:00.000Z' },
+          { status: 429 },
+        ),
+      ),
+    )
+
+    const router = renderRoute(BOOK_PATH)
+    await userEvent.click(await screen.findByRole('button', { name: 'I’ve finished chapter 3' }))
+
+    expect(await screen.findByText("You've finished all 40 chapters for this month. More on January 1.")).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe(BOOK_PATH)
+  })
 })
 
 describe('Finishing a chapter while the cached book is behind (integration)', () => {

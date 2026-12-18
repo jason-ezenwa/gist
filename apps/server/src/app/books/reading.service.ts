@@ -74,6 +74,14 @@ export class ReadingService {
     return matchedCount > 0;
   }
 
+  // Chapters removed with their book no longer count.
+  countFinishedSince(userId: string, start: Date): Promise<number> {
+    return this.chapterModel.countDocuments({
+      user: new Types.ObjectId(userId),
+      finishedAt: { $gte: start },
+    });
+  }
+
   chapterText(
     chapterId: Types.ObjectId,
   ): Promise<Pick<Chapter, 'text'> | null> {
