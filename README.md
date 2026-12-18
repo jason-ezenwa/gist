@@ -74,11 +74,12 @@ Choices that shape how Gist runs, and where to change them.
 | Choice | Value | Where |
 | --- | --- | --- |
 | CI deploys | Web on Cloudflare Pages through `wrangler` (project `gist`) once checks pass; API on Render, which deploys after checks pass | `.github/workflows/web.yml`, [docs/web-deploy.md](docs/web-deploy.md) |
-| Usage caps | 10 sessions per user per UTC month; 40 user messages per session | `SESSION_LIMITS` in `packages/contracts/src/sessions.ts` |
+| Usage caps | Per reader per UTC month: 40 chapter finishes and 20 chats, counted up and never given back; 40 reader messages per chat | `CHAPTER_LIMITS` in `packages/contracts/src/recaps.ts`, `SESSION_LIMITS` in `packages/contracts/src/sessions.ts`, `apps/server/src/app/usage` |
+| Beta spots | 12 invited readers (`pnpm invite add --force` goes past it) | `BETA_SPOTS` in `beta-invites.constants.ts` |
 | Rate limits | Sign-up, verification resends and password resets: 3 per 15 minutes per IP; uploads: 10 per hour per user | `apps/server/src/lib/auth-rate-limit.constants.ts`, `apps/server/src/app/throttle/throttle.constants.ts` |
 | Client IP | Read from the header named by `TRUSTED_CLIENT_IP_HEADER` (`cf-connecting-ip` on Render) | `apps/server/src/lib/client-ip` |
-| Compaction | Claude summarises the history at 100,000 input tokens | `COMPACTION_TRIGGER_TOKENS` and `COMPACTION_INSTRUCTIONS` in `agent.constants.ts` |
-| Models | `claude-sonnet-5-5` at medium effort, up to 10 steps a turn | `AGENT_MODEL`, `AGENT_EFFORT`, `AGENT_MAX_STEPS` in `agent.constants.ts` |
+| Compaction | Claude summarises the history at 90,000 input tokens | `COMPACTION_TRIGGER_TOKENS` and `COMPACTION_INSTRUCTIONS` in `agent.constants.ts` |
+| Models | Chats on `claude-haiku-5-5` at medium effort, up to 10 steps a turn; recaps on `claude-sonnet-5-5` | `AGENT_MODEL`, `AGENT_EFFORT`, `AGENT_MAX_STEPS` in `agent.constants.ts`; `RECAP_MODEL` in `recaps.constants.ts` |
 | Model disclosure | The agent may say it is built on Anthropic's technology only when asked | `AGENT_PERSONA` in `app-config.ts` |
 | Uploads | Books as EPUB or PDF up to 50 MB; covers as JPEG, PNG or WebP up to 5 MB; under `pending/` until committed, in Cloudflare R2 | `UPLOAD_PURPOSES` in `packages/contracts/src/uploads.ts`, [docs/r2-setup.md](docs/r2-setup.md) |
 | Email | Resend, from `APP_CONFIG.email.from` (`EMAIL_FROM` overrides it); strict verification (no session until verified) | `apps/server/src/lib/email`, `apps/server/src/lib/auth.ts` |

@@ -3,15 +3,15 @@ import type { UsageResponse } from '@gist/contracts';
 import type { SessionUser } from '../common/common.types';
 import { CurrentUser } from '../common/current-user.decorator';
 import { RequireProfileGuard } from '../profile/require-profile.guard';
-import { SessionsService } from './sessions.service';
+import { UsageService } from './usage.service';
 
 @Controller('usage')
 @UseGuards(RequireProfileGuard)
 export class UsageController {
-  constructor(private readonly sessionsService: SessionsService) {}
+  constructor(private readonly usageService: UsageService) {}
 
   @Get()
   async get(@CurrentUser() user: SessionUser): Promise<UsageResponse> {
-    return this.sessionsService.usage(user.id);
+    return this.usageService.usage(user.id);
   }
 }

@@ -1,6 +1,5 @@
 import {
   BadRequestException,
-  HttpException,
   HttpStatus,
   Injectable,
   Logger,
@@ -8,13 +7,10 @@ import {
 } from '@nestjs/common';
 import { InjectConnection, InjectModel } from '@nestjs/mongoose';
 import {
-  CHAPTER_LIMITS,
   SESSION_LIMITS,
-  type MonthlySessionLimitError,
   type SessionDetail,
   type SessionPage,
   type SessionSummary,
-  type UsageResponse,
 } from '@gist/contracts';
 import type { UIMessage } from 'ai';
 import { ClientSession, Connection, Model, Types } from 'mongoose';
@@ -27,6 +23,7 @@ import type { ListSessionsDto } from './dto/list-sessions.dto';
 import type { TurnMessageDto } from './dto/run-turn.dto';
 import { Message, MessageDocument, MessageUsage } from './message.schema';
 import { AgentSession, AgentSessionDocument } from './session.schema';
+import { UsageService } from '../usage/usage.service';
 import { sessionError, turnRunningError } from './session-errors';
 import type {
   ChatSubjects,
@@ -36,7 +33,6 @@ import type {
 } from './sessions.types';
 import {
   lastMessageOf,
-  monthlyPeriod,
   toSessionDetail,
   toSessionSummary,
 } from './sessions.utils';
@@ -52,6 +48,7 @@ export class SessionsService {
     private readonly messageModel: Model<MessageDocument>,
     @InjectConnection() private readonly connection: Connection,
     private readonly readingService: ReadingService,
+    private readonly usageService: UsageService,
     private readonly recapsService: RecapsService,
   ) {}
 
@@ -104,8 +101,6 @@ export class SessionsService {
       );
     }
 
-    await this.assertUnderMonthlyCap(userId);
-
     const session = new AgentSession();
     session.user = new Types.ObjectId(userId);
     session.book = book._id;
@@ -117,6 +112,8 @@ export class SessionsService {
       // Writing to the chapter in the same transaction makes a book removal
       // running at once conflict with this insert, so no chat outlives its book.
       const created = await this.connection.transaction(async (transaction) => {
+        await this.usageService.take(userId, 'sessions', transaction);
+
         const saved = await new this.sessionModel(session).save({
           session: transaction,
         });
@@ -230,26 +227,6 @@ export class SessionsService {
       { book: bookId },
       { session: transaction },
     );
-  }
-
-  async usage(userId: string): Promise<UsageResponse> {
-    const { start, resetsAt } = monthlyPeriod(new Date());
-
-    const sessions = await this.countCreatedSince(userId, start);
-    const chapters = await this.readingService.countFinishedSince(userId, start);
-
-    return {
-      sessions: {
-        used: sessions,
-        limit: SESSION_LIMITS.sessionsPerMonth,
-        resetsAt: resetsAt.toISOString(),
-      },
-      chapters: {
-        used: chapters,
-        limit: CHAPTER_LIMITS.finishedPerMonth,
-        resetsAt: resetsAt.toISOString(),
-      },
-    };
   }
 
   // One atomic update takes the lock, so of two overlapping turns only one
@@ -424,43 +401,6 @@ export class SessionsService {
 
       return true;
     });
-  }
-
-  private async assertUnderMonthlyCap(userId: string): Promise<void> {
-    const { start, resetsAt } = monthlyPeriod(new Date());
-    const used = await this.countCreatedSince(userId, start);
-    const limit = SESSION_LIMITS.sessionsPerMonth;
-
-    if (used < limit) return;
-
-    this.logger.warn('Monthly session limit reached', { userId, used, limit });
-
-    const body: MonthlySessionLimitError = {
-      code: 'monthly-session-limit',
-      message: 'You have used every session for this month',
-      used,
-      limit,
-      resetsAt: resetsAt.toISOString(),
-    };
-
-    throw new HttpException(
-      { statusCode: HttpStatus.TOO_MANY_REQUESTS, ...body },
-      HttpStatus.TOO_MANY_REQUESTS,
-    );
-  }
-
-  // Sessions removed with their book no longer count.
-  countCreatedSince(
-    userId: string,
-    start: Date,
-    transaction?: ClientSession,
-  ): Promise<number> {
-    return this.sessionModel
-      .countDocuments({
-        ...this.ownedBy(userId),
-        createdAt: { $gte: start },
-      })
-      .session(transaction ?? null);
   }
 
   // The claim matched nothing; the session says why. A lock released since

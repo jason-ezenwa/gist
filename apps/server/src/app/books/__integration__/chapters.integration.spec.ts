@@ -18,6 +18,7 @@ import {
   recapOutput,
   seedBook,
   seedFinished,
+  seedMonthlyUsage,
   seedOnboarded,
   type SeededBook,
 } from '../../../../test/integration/session-fixtures';
@@ -26,7 +27,6 @@ import {
   TEST_ORIGIN,
 } from '../../../lib/__integration__/sign-up.fixture';
 import { RecapReset } from '../recaps/recap-reset';
-import { RECAP_MODEL } from '../recaps/recaps.constants';
 
 describe('Chapters and recaps (integration)', () => {
   let app: INestApplication;
@@ -105,7 +105,7 @@ describe('Chapters and recaps (integration)', () => {
       });
 
       const [sent] = fakeAnthropicApi.requests;
-      expect(sent.model).toBe(RECAP_MODEL);
+      expect(sent.model).toBe('claude-sonnet-5-5');
       expect(sentPrompt(0)).toContain(chapterText(1));
       expect(sentPrompt(0)).toContain('Messy');
 
@@ -174,58 +174,77 @@ describe('Chapters and recaps (integration)', () => {
       await finish(cookie, book, 1).expect(200);
     });
 
-    it('allows 40 chapter finishes a calendar month, across books', async () => {
-      const { cookie, userId, book } = await reader();
-      const other = await seedBook(userId, { chapters: 40, title: 'The Deluge' });
+    describe('monthly cap', () => {
+      // Seconds into a new UTC month, so the boundary is what's tested.
+      const intoNovember = () => {
+        vi.useFakeTimers({
+          toFake: ['Date'],
+          now: new Date('2026-11-01T00:00:05Z'),
+        });
+
+        onTestFinished(() => {
+          vi.useRealTimers();
+        });
+      };
+
       const resetsAt = '2026-12-01T00:00:00.000Z';
 
-      // Seconds into a new UTC month, so the boundary is what's tested.
-      vi.useFakeTimers({
-        toFake: ['Date'],
-        now: new Date('2026-11-01T00:00:05Z'),
+      it('allows 40 finishes a calendar month, and removing a book gives none back', async () => {
+        const { cookie, userId, book } = await reader();
+        intoNovember();
+
+        // Last month's full count doesn't carry over.
+        await seedMonthlyUsage(userId, new Date('2026-10-01T00:00:00Z'), {
+          chaptersFinished: 40,
+        });
+
+        await seedMonthlyUsage(userId, new Date('2026-11-01T00:00:00Z'), {
+          chaptersFinished: 39,
+        });
+
+        // No reply queued: the recap stays writing.
+        await finish(cookie, book, 0).expect(200);
+
+        const fortyFirst = await finish(cookie, book, 1).expect(429);
+
+        expect(fortyFirst.body).toMatchObject({
+          code: 'monthly-chapter-limit',
+          used: 40,
+          limit: 40,
+          resetsAt,
+        });
+
+        const detail = await api('get', `/books/${book.bookId}`, cookie);
+        expect(detail.body.finishedCount).toBe(1);
+
+        await api('delete', `/books/${book.bookId}`, cookie).expect(204);
+
+        const again = await seedBook(userId);
+        await finish(cookie, again, 0).expect(429);
+
+        const usage = await api('get', '/usage', cookie);
+        expect(usage.body.chapters).toEqual({ used: 40, limit: 40, resetsAt });
       });
 
-      onTestFinished(() => {
-        vi.useRealTimers();
+      it('lets only one of two finishes at once take the last one', async () => {
+        const { cookie, userId, book } = await reader();
+        const other = await seedBook(userId, { title: 'The Deluge' });
+        intoNovember();
+
+        await seedMonthlyUsage(userId, new Date('2026-11-01T00:00:00Z'), {
+          chaptersFinished: 39,
+        });
+
+        const statuses = await Promise.all([
+          finish(cookie, book, 0).then((res) => res.status),
+          finish(cookie, other, 0).then((res) => res.status),
+        ]);
+
+        expect(statuses.sort()).toEqual([200, 429]);
+
+        const usage = await api('get', '/usage', cookie);
+        expect(usage.body.chapters.used).toBe(40);
       });
-
-      const finishOther = (ids: string[], finishedAt: Date) =>
-        getTestDatabase()
-          .collection('chapters')
-          .updateMany(
-            { _id: { $in: ids.map((id) => new Types.ObjectId(id)) } },
-            { $set: { finishedAt } },
-          );
-
-      // One from the last moment of the previous month, which doesn't count.
-      await finishOther(
-        other.chapterIds.slice(0, 1),
-        new Date('2026-10-31T23:59:59.999Z'),
-      );
-
-      await finishOther(
-        other.chapterIds.slice(1, 40),
-        new Date('2026-11-01T00:00:00.000Z'),
-      );
-
-      // No reply queued: the recap stays writing.
-      await finish(cookie, book, 0).expect(200);
-
-      const fortyFirst = await finish(cookie, book, 1).expect(429);
-
-      expect(fortyFirst.body).toMatchObject({
-        code: 'monthly-chapter-limit',
-        used: 40,
-        limit: 40,
-        resetsAt,
-      });
-
-      const usage = await api('get', '/usage', cookie);
-
-      expect(usage.body.chapters).toEqual({ used: 40, limit: 40, resetsAt });
-
-      const detail = await api('get', `/books/${book.bookId}`, cookie);
-      expect(detail.body.finishedCount).toBe(1);
     });
 
     it('refuses any other body with 400', async () => {

@@ -27,6 +27,7 @@ import {
   seedBook,
   seedFinished,
   seedOnboarded,
+  seedMonthlyUsage,
   seedSessions,
   setSession,
   type SeededBook,
@@ -112,7 +113,7 @@ describe('Sessions (integration)', () => {
   });
 
   const api = (
-    method: 'get' | 'post' | 'patch',
+    method: 'get' | 'post' | 'patch' | 'delete',
     path: string,
     cookie: string[],
   ) =>
@@ -241,9 +242,8 @@ describe('Sessions (integration)', () => {
       await join(other.cookie, mixed).expect(404);
     });
 
-    it('allows 20 chats a calendar month', async () => {
+    it('allows 20 chats a calendar month, and removing a book gives none back', async () => {
       const { cookie, userId, book } = await onboardedUser();
-      const monthStart = new Date('2026-11-01T00:00:00.000Z');
       const resetsAt = '2026-12-01T00:00:00.000Z';
 
       // Seconds into a new UTC month, so the boundary is what's tested.
@@ -256,12 +256,14 @@ describe('Sessions (integration)', () => {
         vi.useRealTimers();
       });
 
-      // One from the last moment of the previous month, which doesn't count.
-      await seedSessions(userId, book.bookId, [
-        new Date('2026-10-31T23:59:59.999Z'),
-      ]);
+      // Last month's full count doesn't carry over.
+      await seedMonthlyUsage(userId, new Date('2026-10-01T00:00:00Z'), {
+        sessionsCreated: 20,
+      });
 
-      await seedSessions(userId, book.bookId, Array(19).fill(monthStart));
+      await seedMonthlyUsage(userId, new Date('2026-11-01T00:00:00Z'), {
+        sessionsCreated: 19,
+      });
 
       await join(cookie, book, 0).expect(201);
 
@@ -273,6 +275,12 @@ describe('Sessions (integration)', () => {
         limit: 20,
         resetsAt,
       });
+
+      await api('delete', `/books/${book.bookId}`, cookie).expect(204);
+
+      const next = await seedBook(userId, { title: 'The Deluge' });
+      await seedFinished(userId, next, 1);
+      await join(cookie, next, 0).expect(429);
 
       const usage = await api('get', '/usage', cookie);
 
@@ -651,7 +659,7 @@ describe('Sessions (integration)', () => {
       ]);
     });
 
-    it('asks Sonnet with medium effort, cached system messages, the tools and compaction at 100k', async () => {
+    it('asks Haiku with medium effort, cached system messages, the tools and compaction at 90k', async () => {
       const { cookie, id } = await startedChat();
       fakeAnthropicApi.reply(textReply('Hello.'));
 
@@ -659,7 +667,7 @@ describe('Sessions (integration)', () => {
 
       const [sent] = fakeAnthropicApi.requests;
 
-      expect(sent.model).toBe(AGENT_MODEL);
+      expect(sent.model).toBe('claude-haiku-5-5');
       expect(sent.output_config?.effort).toBe('medium');
       expect(sent.system).toHaveLength(3);
       expect(sent.system?.[1].text).toContain('The Duchess Affair');

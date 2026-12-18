@@ -130,6 +130,25 @@ export const recapOutput = (position = 1) => ({
   preview: [1, 2],
 });
 
+// A reader's counts for the UTC month starting at `month`, as finishes and new chats leave them.
+export async function seedMonthlyUsage(
+  userId: string,
+  month: Date,
+  counts: { chaptersFinished?: number; sessionsCreated?: number },
+): Promise<void> {
+  await getTestDatabase()
+    .collection('monthly-usage')
+    .insertOne({
+      user: new Types.ObjectId(userId),
+      month,
+      chaptersFinished: 0,
+      sessionsCreated: 0,
+      ...counts,
+      createdAt: month,
+      updatedAt: month,
+    });
+}
+
 export async function seedSessions(
   userId: string,
   bookId: string,

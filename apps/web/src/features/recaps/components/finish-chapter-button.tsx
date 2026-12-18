@@ -1,24 +1,18 @@
-import { CHAPTER_LIMITS, type ChapterLabel, type MonthlyChapterLimitError } from '@gist/contracts'
+import { CHAPTER_LIMITS, type ChapterLabel } from '@gist/contracts'
 import { useNavigate } from 'react-router'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
-import { formatResetDate } from '@/features/sessions/session-format'
 import { ApiError } from '@/lib/api/api-fetch'
+import { monthlyLimitOf } from '@/lib/api/monthly-limit'
 import { chapterRecapPath } from '@/lib/auth/auth.constants'
 import { cn } from '@/lib/utils'
 import { useFinishChapter } from '../hooks/use-recaps'
 
 function finishError(error: unknown): string {
-  if (!(error instanceof ApiError)) return "We couldn't finish this chapter. Try again."
+  if (error instanceof ApiError && error.code === 'chapter-not-next') return 'That chapter was already finished.'
 
-  if (error.code === 'chapter-not-next') return 'That chapter was already finished.'
-
-  if (error.code === 'monthly-chapter-limit') {
-    const body: Partial<Record<keyof MonthlyChapterLimitError, unknown>> = error.body ?? {}
-    const limit = typeof body.limit === 'number' ? body.limit : CHAPTER_LIMITS.finishedPerMonth
-    const resetsAt = typeof body.resetsAt === 'string' ? ` More on ${formatResetDate(body.resetsAt)}.` : ''
-    return `You've finished all ${limit} chapters for this month.${resetsAt}`
-  }
+  const cap = monthlyLimitOf(error, 'monthly-chapter-limit', CHAPTER_LIMITS.finishedPerMonth)
+  if (cap) return `You've finished all ${cap.limit} chapters for this month.${cap.resetsOn}`
 
   return "We couldn't finish this chapter. Try again."
 }

@@ -24,8 +24,6 @@ export const RECAP_ERROR_CODES = [
   "recap-not-failed",
   // A chapter's chat opens once its recap is ready.
   "recap-not-ready",
-  // Every chapter finish for this month is used.
-  "monthly-chapter-limit",
 ] as const;
 
 export type RecapErrorCode = (typeof RECAP_ERROR_CODES)[number];

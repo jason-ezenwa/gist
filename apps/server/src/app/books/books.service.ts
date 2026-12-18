@@ -1,7 +1,6 @@
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { InjectConnection, InjectModel } from '@nestjs/mongoose';
 import {
-  CHAPTER_LIMITS,
   UPLOAD_PURPOSES,
   type AddBookResponse,
   type BookChapter,
@@ -28,7 +27,7 @@ import {
   buildStorageFolder,
 } from '../storage/storage.utils';
 import { SessionsService } from '../sessions/sessions.service';
-import { monthlyPeriod } from '../sessions/sessions.utils';
+import { UsageService } from '../usage/usage.service';
 import { AnalysisService } from './analysis/analysis.service';
 import { Book, BookDocument } from './book.schema';
 import {
@@ -73,10 +72,7 @@ import {
 } from './books.utils';
 import { Chapter, ChapterDocument } from './chapter.schema';
 import { ReadingService } from './reading.service';
-import {
-  monthlyChapterLimitError,
-  recapError,
-} from './recaps/recaps.errors';
+import { recapError } from './recaps/recaps.errors';
 import { RecapsService } from './recaps/recaps.service';
 import { toRecapResponse, toRecapSummary } from './recaps/recaps.utils';
 
@@ -141,6 +137,7 @@ export class BooksService {
     private readonly readingService: ReadingService,
     private readonly recapsService: RecapsService,
     private readonly sessionsService: SessionsService,
+    private readonly usageService: UsageService,
   ) {}
 
   // A draft for the preview. A file already on the shelf costs nothing.
@@ -344,11 +341,12 @@ export class BooksService {
 
     if (!next) throw chapterNotNext();
 
-    await this.assertUnderMonthlyCap(userId);
-
     const finishedAt = new Date();
 
     const recap = await this.connection.transaction(async (session) => {
+      // Each finish writes a recap, so finishes are capped per calendar month.
+      await this.usageService.take(userId, 'chapters', session);
+
       // Of two finishes at once, only one sets it.
       const { modifiedCount } = await this.chapterModel.updateOne(
         { _id: chapter._id, finishedAt: { $exists: false } },
@@ -379,23 +377,6 @@ export class BooksService {
       chapter: this.toBookChapter({ ...chapter, finishedAt }, toRecapSummary(recap)),
       recap: toRecapResponse(recap),
     };
-  }
-
-  // Each finish writes a recap, so finishes are capped per calendar month.
-  private async assertUnderMonthlyCap(userId: string): Promise<void> {
-    const { start, resetsAt } = monthlyPeriod(new Date());
-    const used = await this.readingService.countFinishedSince(userId, start);
-    const limit = CHAPTER_LIMITS.finishedPerMonth;
-
-    if (used < limit) return;
-
-    this.logger.warn('Monthly chapter limit reached', { userId, used, limit });
-
-    throw monthlyChapterLimitError({
-      used,
-      limit,
-      resetsAt: resetsAt.toISOString(),
-    });
   }
 
   // "Remove from shelf": the book with everything about it, then its files.

@@ -1,4 +1,3 @@
-import { UTCDate } from '@date-fns/utc';
 import {
   SESSION_LIMITS,
   type SessionDetail,
@@ -6,16 +5,8 @@ import {
   type SessionSummary,
 } from '@gist/contracts';
 import type { UIMessage } from 'ai';
-import { addMonths, startOfMonth } from 'date-fns';
 import type { AgentSessionDocument } from './session.schema';
-import type { ChatSubjects, MonthlyPeriod } from './sessions.types';
-
-// The UTC calendar month `now` falls in.
-export function monthlyPeriod(now: Date): MonthlyPeriod {
-  const start = startOfMonth(new UTCDate(now));
-
-  return { start: new Date(start), resetsAt: new Date(addMonths(start, 1)) };
-}
+import type { ChatSubjects } from './sessions.types';
 
 // Claude's compaction summary goes back to the API but never to the screen.
 export function isCompactionPart(part: UIMessage['parts'][number]): boolean {
