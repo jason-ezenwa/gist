@@ -1,9 +1,10 @@
 import { PageHeader } from '@/components/app-frame/page-header'
+import { InstallAppRow } from '@/features/install-app/components/install-app-row'
 import { AccountDetails } from '@/features/profile/components/account-details'
 import { ReadingPreferences } from '@/features/profile/components/reading-preferences'
 import { SignOutRow } from '@/features/profile/components/sign-out-row'
 
-// The You tab: who is signed in, their reading preferences, and the account group with Sign out.
+// The You tab: who is signed in, their reading preferences, installing the app, and the account group with Sign out.
 export function ProfilePage() {
   return (
     <>
@@ -12,6 +13,7 @@ export function ProfilePage() {
         <div className="flex w-full max-w-180 flex-col gap-6">
           <AccountDetails />
           <ReadingPreferences />
+          <InstallAppRow />
           <SignOutRow />
         </div>
       </div>

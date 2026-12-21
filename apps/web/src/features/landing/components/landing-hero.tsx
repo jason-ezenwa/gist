@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 import { Button } from '@/components/ui/button'
+import { InstallAppButton } from '@/features/install-app/components/install-app-button'
 import { PATHS } from '@/lib/auth/auth.constants'
 import { LANDING_COPY } from '../landing.constants'
 import { LandingHeader } from './landing-header'
@@ -28,10 +29,11 @@ export function LandingHero() {
             </span>
           </h1>
           <p className="max-w-130 text-lede text-muted-foreground">{LANDING_COPY.lede}</p>
-          <div className="pt-2">
+          <div className="flex flex-wrap justify-center gap-2 pt-2 md:gap-2.5">
             <Button asChild variant="primary" size="xl">
               <Link to={PATHS.signUp}>Get started</Link>
             </Button>
+            <InstallAppButton />
           </div>
         </div>
         <PhoneFrame className="mt-14 md:hidden">
