@@ -1,3 +1,4 @@
+import { APP_CONFIG } from '@gist/contracts'
 import { Button } from '@/components/ui/button'
 import { InstallApp } from './install-app'
 
@@ -6,7 +7,7 @@ export function InstallAppButton() {
   return (
     <InstallApp>
       <Button variant="secondary" size="xl">
-        Install app
+        Install {APP_CONFIG.name}
       </Button>
     </InstallApp>
   )
