@@ -20,8 +20,9 @@ export function OnboardingPage() {
   }
 
   return (
-    <main className="flex min-h-svh flex-col px-6 pt-6 pb-8 sm:items-center sm:pb-16">
-      <div className="flex h-12 items-center sm:self-stretch">
+    <main className="flex min-h-svh flex-col px-6 pb-8 sm:items-center sm:pt-6 sm:pb-16">
+      {/* Pinned, full width and opaque on phones so iOS doesn't blur it in the installed app, as in PageHeader. */}
+      <div className="sticky top-0 z-10 -mx-6 flex h-18 shrink-0 items-center bg-background px-6 pt-6 sm:static sm:mx-0 sm:h-12 sm:self-stretch sm:p-0">
         <Wordmark />
       </div>
       {saved ? <OnboardingWelcome /> : <OnboardingForm onSaved={onSaved} onAlreadyOnboarded={onAlreadyOnboarded} />}
