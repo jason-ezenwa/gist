@@ -4,11 +4,11 @@ import { Link } from 'react-router'
 import { Button } from '@/components/ui/button'
 import type { PageHeaderProps } from './app-frame.types'
 
-// The top of a page. On phones it is the top bar: a centred title and the actions. From md up the title
-// sits at the start, after any breadcrumbs.
+// The top of a page. On phones it is the top bar, pinned, opaque and full width so iOS doesn't blur it in the installed app.
+// From md up the title sits at the start, after any breadcrumbs.
 export function PageHeader({ title, sub, badge, crumbs = [], back, actions }: PageHeaderProps) {
   return (
-    <header className="flex h-14 shrink-0 items-center gap-1 px-1.5 md:h-12 md:gap-2.5 md:border-b md:border-border-soft md:px-4">
+    <header className="sticky top-0 z-10 flex h-14 shrink-0 items-center gap-1 bg-background px-1.5 md:static md:h-12 md:gap-2.5 md:border-b md:border-border-soft md:px-4">
       {back ? (
         <Button asChild variant="ghost" size="icon-touch" className="md:hidden">
           <Link to={back.to} aria-label={`Back to ${back.label}`}>
