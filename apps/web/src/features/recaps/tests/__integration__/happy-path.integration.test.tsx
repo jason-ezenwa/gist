@@ -12,6 +12,8 @@ import { readyRecap, recapSummary } from './recap-fixtures'
 
 const OTHER_BOOK = shelfBook({ id: 'book-2', title: 'Small Fires' })
 const POLL_WAIT = { timeout: 5000 }
+// Two recaps are each polled for in real time, so the whole flow needs longer than Vitest's 5 seconds.
+const FLOW_TIMEOUT = 15_000
 
 // The API as one reader's data: finishing a chapter starts its recap, which is written by the next read;
 // joining creates the chapter's chat, and each turn stores the message and a reply about that chapter.
@@ -160,5 +162,5 @@ describe('Recaps and chapter chat, end to end (integration)', () => {
 
     await userEvent.click(screen.getByRole('tab', { name: 'Small Fires' }))
     expect(await screen.findByText('No chats yet')).toBeInTheDocument()
-  })
+  }, FLOW_TIMEOUT)
 })
