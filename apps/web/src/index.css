@@ -120,8 +120,6 @@
   --cover-butter-mark: var(--butter-deep);
   --cover-lilac: var(--lilac);
   --cover-lilac-mark: var(--lilac-deep);
-  /* A phone's body on the landing page. */
-  --device: var(--ink);
 
   --border: var(--line);
   --border-strong: var(--line-strong);
@@ -160,7 +158,7 @@
   --shadow-cover: 0 1px 2px rgb(26 26 26 / 0.08), 0 8px 20px -8px rgb(26 26 26 / 0.25);
   --shadow-cover-lg: 0 1px 2px rgb(26 26 26 / 0.08), 0 12px 32px -8px rgb(26 26 26 / 0.28);
   /* Landing page only: a phone and a browser window, lifted off the painting behind them. */
-  --shadow-device: 0 24px 48px rgb(26 26 26 / 0.18);
+  --shadow-device: 0 0 0 1px rgb(26 26 26 / 0.08), 0 24px 48px rgb(26 26 26 / 0.18);
   --shadow-browser: 0 0 0 1px rgb(26 26 26 / 0.08), 0 40px 80px rgb(20 24 40 / 0.35);
 
   /* The welcome after onboarding: the card tilts in, then the greeting rises. */
@@ -271,7 +269,6 @@
   --color-cover-butter-mark: var(--cover-butter-mark);
   --color-cover-lilac: var(--cover-lilac);
   --color-cover-lilac-mark: var(--cover-lilac-mark);
-  --color-device: var(--device);
   --color-border: var(--border);
   --color-border-strong: var(--border-strong);
   --color-border-dashed: var(--line-dashed);
@@ -289,9 +286,8 @@
   --radius-tag: 6px;
   --radius-touch: 14px;
   --radius-group: 20px;
-  /* Landing page: a phone's body and screen, and a browser window. */
-  --radius-device: 48px;
-  --radius-device-screen: 40px;
+  /* Landing page: a phone's screen, and a browser window. */
+  --radius-device: 40px;
   --radius-browser: 16px;
 }
 
