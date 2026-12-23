@@ -2,12 +2,14 @@ import { NAV_ITEMS } from '@gist/contracts'
 import { ArrowLeftIcon } from '@phosphor-icons/react/dist/csr/ArrowLeft'
 import type { ReactNode } from 'react'
 import { NAV_ICON_COMPONENTS } from '@/components/app-frame/app-frame.constants'
+import { PhoneStatusBar } from './phone-status-bar'
 
-// A signed-in phone screen, drawn at 390 × 844: the top bar of a pushed screen, the page, and the tab bar
-// with Shelf current. Breakpoints never apply here, as it is always a phone, whatever the window.
+// A signed-in phone screen, drawn at 390 × 844: the status bar, the top bar of a pushed screen, the page,
+// and the tab bar with Shelf current. Breakpoints never apply here, as it is always a phone, whatever the window.
 export function PhoneScreen({ title, actions, children }: { title: string; actions: ReactNode; children: ReactNode }) {
   return (
     <div className="flex size-full flex-col overflow-hidden bg-background text-foreground">
+      <PhoneStatusBar />
       <div className="flex h-14 shrink-0 items-center gap-1 px-1.5">
         <span className="flex size-11 shrink-0 items-center justify-center">
           <ArrowLeftIcon className="size-5" />

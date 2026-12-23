@@ -16,7 +16,7 @@ export function LandingHero() {
   return (
     <section
       aria-labelledby="landing-title"
-      className="relative h-200 overflow-hidden md:h-245 lg:h-275 xl:h-295 md:[--browser-scale:0.46] [--phone-scale:0.78] lg:[--browser-scale:0.62] xl:[--browser-scale:0.76]"
+      className="relative h-210 overflow-hidden md:h-245 lg:h-275 xl:h-295 md:[--browser-scale:0.46] [--phone-scale:0.78] lg:[--browser-scale:0.62] xl:[--browser-scale:0.76]"
     >
       <PaintedBackdrop />
       <div className="relative mx-auto max-w-320 md:px-10">
