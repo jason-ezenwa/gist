@@ -2,6 +2,7 @@ import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
+import { WAITLIST_URL } from '@/lib/auth/auth.constants'
 import { apiUrl } from '@/test/integration/handlers'
 import { renderRoute, TEST_USER } from '@/test/integration/render-route'
 import { server } from '@/test/integration/server'
@@ -93,7 +94,7 @@ describe('Sign up (integration)', () => {
     expect(screen.getByLabelText('Name')).toHaveAttribute('aria-invalid', 'true')
   })
 
-  it('tells an email that is not invited it is a private beta', async () => {
+  it('points an email that is not invited to the waitlist', async () => {
     server.use(
       http.post(apiUrl('/api/auth/sign-up/email'), () =>
         HttpResponse.json({ code: 'NOT_INVITED', message: 'Not invited.' }, { status: 403 }),
@@ -104,8 +105,11 @@ describe('Sign up (integration)', () => {
     await fillAndSubmit()
 
     expect(
-      await screen.findByText("Gist is in private beta, and this email isn't on the invite list yet."),
+      await screen.findByText(
+        "Gist is in private beta, and this email isn't on the invite list yet. Join the waitlist and we'll let you know when a spot opens.",
+      ),
     ).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Join the waitlist' })).toHaveAttribute('href', WAITLIST_URL)
     expect(router.state.location.pathname).toBe('/sign-up')
   })
 

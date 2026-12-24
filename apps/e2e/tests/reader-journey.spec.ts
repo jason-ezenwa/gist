@@ -26,8 +26,8 @@ async function emailedLink(to: string): Promise<string> {
 
 test('a new reader signs up, adds a book, finishes a chapter, reads its recap and chats about it', async ({ page }) => {
   await page.goto('/')
-  // The hero's button; the top bar has one too from md.
-  await page.getByRole('link', { name: 'Get started' }).last().click()
+  await page.getByRole('link', { name: 'Sign in' }).click()
+  await page.getByRole('link', { name: 'Create an account' }).click()
 
   await page.getByLabel('Name').fill('Ada Obi')
   await page.getByLabel('Email').fill(EMAIL)

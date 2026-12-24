@@ -5,6 +5,9 @@ export const PASSWORD_MAX_LENGTH = 128
 export const TOO_MANY_REQUESTS_STATUS = 429
 export const RATE_LIMITED_MESSAGE = 'Too many attempts. Try again in a few minutes.'
 
+// The beta waitlist form, for anyone without an invite.
+export const WAITLIST_URL = 'https://forms.gle/VCGyc7nCuAsdPhyJA'
+
 export const PATHS = {
   // Open to everyone, signed in or not.
   landing: '/',
