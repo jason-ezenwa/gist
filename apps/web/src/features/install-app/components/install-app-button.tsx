@@ -2,7 +2,7 @@ import { APP_CONFIG } from '@gist/contracts'
 import { Button } from '@/components/ui/button'
 import { InstallApp } from './install-app'
 
-// The landing hero's second action, beside Get started.
+// The landing hero's second action, beside Join the waitlist.
 export function InstallAppButton() {
   return (
     <InstallApp>

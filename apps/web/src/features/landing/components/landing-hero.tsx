@@ -1,7 +1,6 @@
-import { Link } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { InstallAppButton } from '@/features/install-app/components/install-app-button'
-import { PATHS } from '@/lib/auth/auth.constants'
+import { WAITLIST_URL } from '@/lib/auth/auth.constants'
 import { LANDING_COPY } from '../landing.constants'
 import { LandingHeader } from './landing-header'
 import { PaintedBackdrop } from './painted-backdrop'
@@ -31,7 +30,9 @@ export function LandingHero() {
           <p className="max-w-130 text-lede text-muted-foreground">{LANDING_COPY.lede}</p>
           <div className="flex flex-wrap justify-center gap-2 pt-2 md:gap-2.5">
             <Button asChild variant="primary" size="xl">
-              <Link to={PATHS.signUp}>Get started</Link>
+              <a href={WAITLIST_URL} target="_blank" rel="noreferrer">
+                Join the waitlist
+              </a>
             </Button>
             <InstallAppButton />
           </div>

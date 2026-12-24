@@ -1,7 +1,7 @@
 import { Link } from 'react-router'
 import { Wordmark } from '@/components/brand/wordmark'
 import { Button } from '@/components/ui/button'
-import { PATHS } from '@/lib/auth/auth.constants'
+import { PATHS, WAITLIST_URL } from '@/lib/auth/auth.constants'
 
 export function LandingHeader() {
   return (
@@ -12,7 +12,9 @@ export function LandingHeader() {
           <Link to={PATHS.signIn}>Sign in</Link>
         </Button>
         <Button asChild variant="primary" size="xl" className="max-md:hidden">
-          <Link to={PATHS.signUp}>Get started</Link>
+          <a href={WAITLIST_URL} target="_blank" rel="noreferrer">
+            Join the waitlist
+          </a>
         </Button>
       </nav>
     </header>
