@@ -1,4 +1,4 @@
-import { APP_CONFIG } from '@gist/contracts'
+import { APP_CONFIG, type SessionDetail } from '@gist/contracts'
 import { cleanup, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
@@ -10,6 +10,7 @@ import { setViewport } from '@/test/integration/viewport'
 import {
   CHAT_PATH,
   detail,
+  droppedUiStream,
   emptySession,
   FIRST_MESSAGE,
   OPENER,
@@ -176,7 +177,7 @@ describe('Chapter chat (integration)', () => {
     expect(turnsSent).toBe(0)
   })
 
-  it('puts a message the server never stored back in the composer when Retry finds nothing to answer', async () => {
+  it('puts a message the server never stored back in the composer when the connection drops', async () => {
     signInAs()
     serveChapterChat(detail())
     const turns: unknown[] = []
@@ -184,18 +185,16 @@ describe('Chapter chat (integration)', () => {
     server.use(
       http.post(apiUrl(`/api/sessions/${SESSION_ID}/turns`), async ({ request }) => {
         turns.push(await request.json())
-        if (turns.length === 1) return HttpResponse.error()
-        return HttpResponse.json({ statusCode: 400, code: 'nothing-to-answer', message: 'Nothing to answer' }, { status: 400 })
+        return HttpResponse.error()
       }),
     )
 
     openChat()
 
     await userEvent.type(await screen.findByRole('textbox', { name: 'Message' }), 'Make it shorter{Enter}')
-    await userEvent.click(await screen.findByRole('button', { name: 'Retry' }))
 
     await waitFor(() => expect(screen.getByRole('textbox', { name: 'Message' })).toHaveValue('Make it shorter'))
-    expect(turns).toEqual([{ message: { id: expect.any(String), text: 'Make it shorter' } }, {}])
+    expect(turns).toEqual([{ message: { id: expect.any(String), text: 'Make it shorter' } }])
     expect(screen.queryByRole('button', { name: 'Retry' })).not.toBeInTheDocument()
   })
 
@@ -341,6 +340,51 @@ describe('Chapter chat (integration)', () => {
     // In one check: the streamed reply is redrawn from the stored session once it lands.
     await waitFor(() => expect(screen.getByText(REPLY_TEXT)).toBeInTheDocument())
     expect(turns).toEqual([SENT_OPENER, {}])
+  })
+})
+
+describe('Losing the connection mid-reply (integration)', () => {
+  // An empty chat whose turn stores the opener, then drops its stream. `status`: the server's from then on.
+  function serveDropped(status: SessionDetail['status']) {
+    const state = { session: emptySession() }
+    serveChapter(state.session)
+
+    server.use(
+      http.get(apiUrl(`/api/sessions/${SESSION_ID}`), () => HttpResponse.json(state.session)),
+      http.post(apiUrl(`/api/sessions/${SESSION_ID}/turns`), async ({ request }) => {
+        const { message } = (await request.json()) as { message: { id: string } }
+        state.session = detail({ status, messages: [userMessage(message.id, OPENER)] })
+        return droppedUiStream(readTurnChunks().slice(0, 4))
+      }),
+    )
+
+    return state
+  }
+
+  it('waits for a reply the server is still writing, then shows it, with no error', async () => {
+    signInAs()
+    const state = serveDropped('working')
+
+    openChat()
+
+    await waitFor(() => expect(state.session.messages).toHaveLength(1))
+    expect(await screen.findByText('Thinking')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Retry' })).not.toBeInTheDocument()
+
+    state.session = detail({ messages: [...state.session.messages, readReplyMessage()] })
+
+    expect(await screen.findByText(REPLY_TEXT, {}, { timeout: 5000 })).toBeInTheDocument()
+    expect(screen.queryByText('Something went wrong. Try again.')).not.toBeInTheDocument()
+  })
+
+  it('offers a retry when the server lost the reply too', async () => {
+    signInAs()
+    serveDropped('ready')
+
+    openChat()
+
+    expect(await screen.findByText("This message hasn't been answered.")).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Retry' })).toBeInTheDocument()
   })
 })
 

@@ -12,7 +12,8 @@ import { useRefreshSessionLists } from '../../hooks/use-sessions'
 
 // A refused request carries its code in the response; a turn that failed while streaming, as the error's text.
 function errorCode(error: Error | undefined): TurnErrorCode | null {
-  if (!error) return null
+  // A lost connection isn't a failed turn: the server finishes the reply, and the session query shows it.
+  if (!error || error instanceof TypeError) return null
   if (!APICallError.isInstance(error)) return isOneOf(SESSION_ERROR_CODES, error.message) ? error.message : 'failed'
   if (!error.responseBody) return 'failed'
 
@@ -87,11 +88,11 @@ export function useSessionChat(session: SessionDetail, fresh: boolean, opener: s
         }
 
         const last = created.messages.at(-1)
-        const refused = code && REFUSED_TURN_CODES.has(code) && last?.role === 'user'
+        const refused = (!code || REFUSED_TURN_CODES.has(code)) && last?.role === 'user'
 
         if (!refused) {
-          // A reply the server dropped before it showed anything isn't drawn as an empty turn.
-          if (last?.role === 'assistant' && messageBlocks(last).length === 0) created.messages = created.messages.slice(0, -1)
+          // Neither a reply cut short by a lost connection nor an empty one stays; the stored one takes its place.
+          if (last?.role === 'assistant' && (!code || messageBlocks(last).length === 0)) created.messages = created.messages.slice(0, -1)
           void queryClient.invalidateQueries({ queryKey: SESSION_QUERY_KEYS.detail(session.id) })
           return
         }
