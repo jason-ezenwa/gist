@@ -13,6 +13,7 @@ export const AGENT_MAX_STEPS = 10;
 export const COMPACTION_TRIGGER_TOKENS = 90_000;
 
 export const COMPACTION_INSTRUCTIONS = `Summarise the earlier conversation so the chat can carry on without it. Keep:
+- at least the reader's last 5 messages, word for word;
 - the reader's questions, views and theories, in their own words;
 - which chapters and recaps were read, by position, and what was found there that the chat still needs.
 Leave out anything from past the reader's finished chapters.`;
